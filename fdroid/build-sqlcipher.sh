@@ -3,8 +3,8 @@
 # and installs it as app/libs/sqlcipher-android.aar, which app/build.gradle.kts then uses
 # instead of the prebuilt Maven Central artifact. Used by the F-Droid build.
 #
-# Needs: git, tclsh, make, a C compiler (SQLCipher amalgamation), JDK 17, and the Android NDK
-# named below installed in $ANDROID_HOME/ndk.
+# Needs: git, tclsh, make, a C compiler (SQLCipher amalgamation), JDK 17 or newer, and the
+# Android NDK named below installed in $ANDROID_HOME/ndk.
 set -euo pipefail
 
 SQLCIPHER_ANDROID_TAG=v4.20.0
@@ -27,6 +27,23 @@ if [ "$(git rev-parse HEAD)" != "$SQLCIPHER_ANDROID_COMMIT" ]; then
     echo "sqlcipher-android $SQLCIPHER_ANDROID_TAG is not $SQLCIPHER_ANDROID_COMMIT" >&2
     exit 1
 fi
+
+# The project pins a JDK 17 toolchain, which the F-Droid build server (Debian trixie, JDK 21)
+# does not have. Drop it and keep the same Java 17 output through compileOptions.
+sed -i '/^    java {$/,/^    }$/d' sqlcipher/build.gradle
+if grep -q 'JavaLanguageVersion' sqlcipher/build.gradle; then
+    echo "sqlcipher-android: JDK toolchain block not removed" >&2
+    exit 1
+fi
+cat >> sqlcipher/build.gradle <<'GRADLE'
+
+android {
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+GRADLE
 
 ./gradlew --no-daemon assembleRelease ${GRADLE_ARGS:-}
 mkdir -p "$root/app/libs"
