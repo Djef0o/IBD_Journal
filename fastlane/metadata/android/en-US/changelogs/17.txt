@@ -1,0 +1,1 @@
+Technical: reproducible build for F-Droid

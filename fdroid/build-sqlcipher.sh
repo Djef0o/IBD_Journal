@@ -45,6 +45,11 @@ android {
 }
 GRADLE
 
+# The linker's build ID is a hash of the unstripped output, whose debug info holds the NDK path:
+# it differs between machines although the stripped libraries are otherwise identical, so the
+# F-Droid build would not match the published APK. Leave it out.
+echo 'APP_LDFLAGS += -Wl,--build-id=none' >> sqlcipher/src/main/jni/Application.mk
+
 ./gradlew --no-daemon assembleRelease ${GRADLE_ARGS:-}
 mkdir -p "$root/app/libs"
 cp sqlcipher/build/outputs/aar/sqlcipher-android-*-release.aar "$root/app/libs/sqlcipher-android.aar"
