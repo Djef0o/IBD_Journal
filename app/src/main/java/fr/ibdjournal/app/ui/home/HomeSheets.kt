@@ -18,7 +18,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,6 +38,7 @@ import fr.ibdjournal.app.data.model.MealType
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.labelRes
 import fr.ibdjournal.app.ui.calendar.BristolIcon
+import fr.ibdjournal.app.ui.security.AppModalBottomSheet
 
 /**
  * Quick stool entry: the 8 Bristol types or a false urge, one button.
@@ -55,7 +55,7 @@ fun QuickStoolSheet(
     var selected by remember { mutableIntStateOf(4) }
     val subtitle = stringResource(R.string.nav_home) + " · " + DateFormats.time(System.currentTimeMillis())
 
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -219,7 +219,7 @@ fun MealTypeSheet(
     onPick: (MealType) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,

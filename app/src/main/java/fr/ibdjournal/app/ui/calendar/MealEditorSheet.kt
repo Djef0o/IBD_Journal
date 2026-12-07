@@ -30,7 +30,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.ModalBottomSheetDefaults
@@ -61,6 +60,7 @@ import fr.ibdjournal.app.data.model.Meal
 import fr.ibdjournal.app.data.model.MealType
 import fr.ibdjournal.app.data.model.Product
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.security.AppModalBottomSheet
 import fr.ibdjournal.app.ui.theme.IBDJournalTheme
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.labelRes
@@ -91,7 +91,7 @@ fun MealEditorSheet(
         uri?.let(onPhotoPicked)
     }
 
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
@@ -302,7 +302,8 @@ fun ScannedProductCard(product: Product, onRemove: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                product.nutriscore?.let { score ->
+                // Open Food Facts answers "unknown" or "not-applicable" when there is no grade.
+                product.nutriscore?.takeIf { it.lowercase() in NUTRISCORE_GRADES }?.let { score ->
                     Text(
                         text = stringResource(R.string.nutriscore, score.uppercase()),
                         style = MaterialTheme.typography.labelMedium,
@@ -320,6 +321,8 @@ fun ScannedProductCard(product: Product, onRemove: () -> Unit) {
         }
     }
 }
+
+private val NUTRISCORE_GRADES = setOf("a", "b", "c", "d", "e")
 
 /** Nutri-Score color: A/B green, C yellow, D orange, E red. */
 @Composable

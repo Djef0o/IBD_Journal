@@ -26,6 +26,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -53,6 +54,7 @@ import fr.ibdjournal.app.ui.calendar.CalendarViewModel
 import fr.ibdjournal.app.ui.theme.IBDJournalTheme
 import fr.ibdjournal.app.ui.theme.isDark
 import fr.ibdjournal.app.security.VaultState
+import fr.ibdjournal.app.ui.security.LocalLocked
 import fr.ibdjournal.app.ui.security.LockScreen
 import fr.ibdjournal.app.ui.security.SecurityUpgradeScreen
 import fr.ibdjournal.app.ui.security.SecurityViewModel
@@ -103,18 +105,23 @@ class MainActivity : AppCompatActivity() {
 
             IBDJournalTheme(appearance) {
                 val locked = vaultState == VaultState.LOCKED
-                Box(Modifier.fillMaxSize()) {
-                    // Locked: the screens stay composed below (drafts kept) but hidden.
-                    Box(Modifier.fillMaxSize().then(if (locked) Modifier.clearAndSetSemantics {} else Modifier)) {
-                        when {
-                            loadedAppearance == null || onboardingDone == null -> Surface(Modifier.fillMaxSize()) {}
-                            onboardingDone == false -> OnboardingScreen(onFinish = viewModel::finishOnboarding, security = security)
-                            // Update from a version without encryption: PIN before anything else.
-                            security.setupVisible(vaultState, setupPhase) -> SecurityUpgradeScreen(security)
-                            else -> MainScaffold(launchRequests, locked)
+                // Dialogs and sheets are windows above the activity: while locked they leave
+                // the composition (see LocalLocked) instead of staying on top of the PIN screen.
+                CompositionLocalProvider(LocalLocked provides locked) {
+                    Box(Modifier.fillMaxSize()) {
+                        // Locked: the screens stay composed below (state kept) but hidden.
+                        Box(Modifier.fillMaxSize().then(if (locked) Modifier.clearAndSetSemantics {} else Modifier)) {
+                            when {
+                                loadedAppearance == null || onboardingDone == null -> Surface(Modifier.fillMaxSize()) {}
+                                onboardingDone == false -> OnboardingScreen(onFinish = viewModel::finishOnboarding, security = security)
+                                // Update from a version without encryption: PIN before anything else.
+                                security.setupVisible(vaultState, setupPhase) -> SecurityUpgradeScreen(security)
+                                else -> MainScaffold(launchRequests, locked)
+                            }
                         }
+                        // The lock screen's own dialogs (urgent need card, emergency sheet) must show.
+                        if (locked) CompositionLocalProvider(LocalLocked provides false) { LockScreen(security) }
                     }
-                    if (locked) LockScreen(security)
                 }
             }
         }

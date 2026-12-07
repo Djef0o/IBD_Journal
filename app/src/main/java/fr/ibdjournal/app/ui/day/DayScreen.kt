@@ -49,6 +49,7 @@ import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Flare
 import fr.ibdjournal.app.data.model.Meal
 import fr.ibdjournal.app.data.model.Stool
+import fr.ibdjournal.app.ui.summaryText
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.calendar.BristolIcon
 import fr.ibdjournal.app.ui.calendar.CalendarViewModel
@@ -405,7 +406,7 @@ private fun MealRow(meal: Meal, onClick: () -> Unit, onDelete: () -> Unit) {
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = meal.description.ifBlank { "—" },
+                text = meal.summaryText(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

@@ -38,7 +38,6 @@ import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -87,6 +86,7 @@ import fr.ibdjournal.app.data.NotificationSettings
 import fr.ibdjournal.app.data.ThemeMode
 import fr.ibdjournal.app.data.ThemePalette
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.security.AppAlertDialog
 import fr.ibdjournal.app.ui.theme.IBDJournalTheme
 import fr.ibdjournal.app.domain.localDateTimeAt
 import fr.ibdjournal.app.domain.isBackupOverdue
@@ -385,7 +385,7 @@ fun SettingsContent(
             initialMinute = settings.minute,
             is24Hour = DateFormat.is24HourFormat(context),
         )
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showTimePicker = false },
             confirmButton = {
                 TextButton(
@@ -546,7 +546,7 @@ private fun BackupSection(viewModel: SettingsViewModel = hiltViewModel()) {
 
     when (val current = state) {
         BackupState.Idle -> Unit
-        BackupState.CsvWarning -> AlertDialog(
+        BackupState.CsvWarning -> AppAlertDialog(
             onDismissRequest = viewModel::dismissBackup,
             title = { Text(stringResource(R.string.csv_warning_title)) },
             text = { Text(stringResource(R.string.csv_warning_text)) },
@@ -569,7 +569,7 @@ private fun BackupSection(viewModel: SettingsViewModel = hiltViewModel()) {
             },
             onDismiss = viewModel::dismissBackup,
         )
-        is BackupState.Working -> AlertDialog(
+        is BackupState.Working -> AppAlertDialog(
             onDismissRequest = {},
             confirmButton = {},
             text = {
@@ -589,7 +589,7 @@ private fun BackupSection(viewModel: SettingsViewModel = hiltViewModel()) {
             onConfirm = viewModel::importWithPassword,
             onDismiss = viewModel::dismissBackup,
         )
-        is BackupState.Finished -> AlertDialog(
+        is BackupState.Finished -> AppAlertDialog(
             onDismissRequest = viewModel::dismissBackup,
             text = { Text(stringResource(current.message)) },
             confirmButton = {
@@ -605,7 +605,7 @@ private fun ExportPasswordDialog(csv: Boolean, onConfirm: (String) -> Unit, onDi
     var confirmation by remember { mutableStateOf("") }
     val tooShort = password.length < MIN_PASSWORD_LENGTH
     val mismatch = confirmation.isNotEmpty() && confirmation != password
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (csv) R.string.csv_password_title else R.string.backup_export_title)) },
         text = {
@@ -648,7 +648,7 @@ private fun ExportPasswordDialog(csv: Boolean, onConfirm: (String) -> Unit, onDi
 @Composable
 private fun ImportPasswordDialog(wrongPassword: Boolean, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
     var password by remember { mutableStateOf("") }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.backup_import_title)) },
         text = {

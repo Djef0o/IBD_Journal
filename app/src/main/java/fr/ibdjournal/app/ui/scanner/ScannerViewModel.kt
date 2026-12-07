@@ -39,40 +39,46 @@ class ScannerViewModel @Inject constructor(
     private val _state = MutableStateFlow<ScanState>(ScanState.Waiting)
     val state: StateFlow<ScanState> = _state.asStateFlow()
 
-    private var processing = false
     private var lookupJob: Job? = null
+    private var candidate: String? = null
+    private var candidateReads = 0
 
     /**
      * This ViewModel lives as long as the host screen (home, day), not the
      * scanner: we start from a blank state on each close, otherwise the previous
-     * scan's product reappears on the next open.
+     * scan's product reappears on the next open. Also what "Scan again" does.
      */
     fun reset() {
         lookupJob?.cancel()
         lookupJob = null
-        processing = false
+        candidate = null
+        candidateReads = 0
         _state.value = ScanState.Waiting
     }
 
     /** Called by the image analyzer for each detected barcode (several times per second). */
     fun onBarcodeDetected(barcode: String) {
-        // The same code stays in frame while the result is displayed:
-        // no need to relaunch the lookup (and flicker the state) on every frame.
-        val shown = when (val current = _state.value) {
-            is ScanState.Found -> current.product.barcode
-            is ScanState.NotFound -> current.barcode
-            else -> null
+        // A result stays on screen until "Scan again": the code is still in frame, and a
+        // later misread of another one must not replace what the user is looking at.
+        if (_state.value != ScanState.Waiting) return
+        // The same code on consecutive reads: a single misread does not trigger a lookup.
+        if (barcode != candidate) {
+            candidate = barcode
+            candidateReads = 1
+            return
         }
-        if (processing || barcode == shown) return
-        processing = true
+        if (++candidateReads < CONFIRMING_READS) return
         _state.value = ScanState.Scanning
         lookupJob = viewModelScope.launch {
             _state.value = when (val result = repository.lookupProduct(barcode)) {
                 is ProductLookup.Found -> ScanState.Found(result.product)
                 is ProductLookup.NotFound -> ScanState.NotFound(barcode)
             }
-            processing = false
         }
+    }
+
+    private companion object {
+        const val CONFIRMING_READS = 2
     }
 }
 
@@ -94,6 +100,7 @@ private fun ScannerScreenPreview() {
             onClose = {},
             onProductScanned = {},
             onBarcodeDetected = {},
+            onScanAgain = {},
             cameraPreview = {
                 Box(
                     Modifier

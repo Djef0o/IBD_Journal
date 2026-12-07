@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MedicalInformation
 import androidx.compose.material.icons.outlined.Wc
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -18,11 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.ibdjournal.app.R
+import fr.ibdjournal.app.ui.security.AppAlertDialog
 
 /** Two big choices: the card to show to a stranger, or the medical information sheet. */
 @Composable
 fun EmergencyChooserDialog(onDismiss: () -> Unit, onUrgentCard: () -> Unit, onSheet: () -> Unit) {
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.emergency_chooser_title)) },
         text = {

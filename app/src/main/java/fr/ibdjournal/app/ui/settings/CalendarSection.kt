@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -56,6 +55,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import fr.ibdjournal.app.ui.security.AppAlertDialog
 
 @HiltViewModel
 class CalendarSettingsViewModel @Inject constructor(
@@ -199,7 +199,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
     }
 
     if (choosing) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { choosing = false },
             title = { Text(stringResource(R.string.calendar_target)) },
             text = {
@@ -236,7 +236,7 @@ fun CalendarSection(modifier: Modifier = Modifier) {
     }
 
     if (confirmingPrivacy) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmingPrivacy = false },
             title = { Text(stringResource(R.string.calendar_privacy_title)) },
             text = {

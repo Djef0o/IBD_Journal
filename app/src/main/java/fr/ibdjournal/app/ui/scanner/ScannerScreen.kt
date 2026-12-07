@@ -2,7 +2,6 @@ package fr.ibdjournal.app.ui.scanner
 
 import android.Manifest
 import android.content.pm.PackageManager
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -56,6 +55,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.tooling.preview.Preview as ComposePreview
+import fr.ibdjournal.app.ui.security.AppDialog
 import fr.ibdjournal.app.ui.theme.IBDJournalTheme
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Product
@@ -82,7 +82,7 @@ fun ScannerScreen(
         onDispose { viewModel.reset() }
     }
 
-    Dialog(
+    AppDialog(
         onDismissRequest = onClose,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
@@ -94,6 +94,7 @@ fun ScannerScreen(
             onClose = onClose,
             onProductScanned = onProductScanned,
             onBarcodeDetected = viewModel::onBarcodeDetected,
+            onScanAgain = viewModel::reset,
             cameraPreview = { onDetected ->
                 CameraPreview(
                     onBarcodeDetected = onDetected,
@@ -110,6 +111,7 @@ fun ScannerContent(
     onClose: () -> Unit,
     onProductScanned: (Product) -> Unit,
     onBarcodeDetected: (String) -> Unit,
+    onScanAgain: () -> Unit,
     cameraPreview: @Composable (onBarcodeDetected: (String) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -188,6 +190,9 @@ fun ScannerContent(
                     ) {
                         Text(stringResource(R.string.use_product))
                     }
+                    OutlinedButton(onClick = onScanAgain, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.scan_again))
+                    }
                 }
             }
 
@@ -211,6 +216,9 @@ fun ScannerContent(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(stringResource(R.string.use_barcode_anyway))
+                    }
+                    OutlinedButton(onClick = onScanAgain, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.scan_again))
                     }
                 }
             }
@@ -236,6 +244,7 @@ private fun ScannerContentPreview() {
             onClose = {},
             onProductScanned = {},
             onBarcodeDetected = {},
+            onScanAgain = {},
             cameraPreview = {
                 Box(
                     Modifier

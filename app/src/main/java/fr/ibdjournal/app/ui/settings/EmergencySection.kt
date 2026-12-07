@@ -12,13 +12,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.MedicalInformation
 import androidx.compose.material.icons.outlined.Wc
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -43,6 +41,8 @@ import fr.ibdjournal.app.data.model.EmergencyInfo
 import fr.ibdjournal.app.ui.emergency.EmergencySheet
 import fr.ibdjournal.app.ui.emergency.EmergencyViewModel
 import fr.ibdjournal.app.ui.emergency.UrgentNeedCard
+import fr.ibdjournal.app.ui.security.AppAlertDialog
+import fr.ibdjournal.app.ui.security.AppModalBottomSheet
 
 /**
  * Emergency sheet fields, lock screen access and previews of the two emergency screens.
@@ -122,7 +122,7 @@ fun EmergencySection(modifier: Modifier = Modifier) {
     }
 
     if (confirmLockScreen) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmLockScreen = false },
             title = { Text(stringResource(R.string.emergency_lock_confirm_title)) },
             text = { Text(stringResource(R.string.emergency_lock_confirm_text)) },
@@ -152,7 +152,7 @@ private fun EmergencyEditorSheet(info: EmergencyInfo, onDismiss: () -> Unit, onS
     var contactPhone by remember { mutableStateOf(info.contactPhone) }
     var notes by remember { mutableStateOf(info.notes) }
 
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,

@@ -10,7 +10,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +53,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
 import kotlinx.datetime.yearsUntil
+import fr.ibdjournal.app.ui.security.AppAlertDialog
 
 @HiltViewModel
 class ProfileSettingsViewModel @Inject constructor(
@@ -127,7 +127,7 @@ private fun ProfileEditDialog(
     var diagnosis by remember { mutableStateOf(profile.diagnosis) }
     var pickDate by remember { mutableStateOf(false) }
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.profile_edit)) },
         text = {

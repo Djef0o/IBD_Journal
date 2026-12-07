@@ -1,0 +1,1 @@
+Fixed: a crash when scanning a barcode after the auto-lock; dialogs and the scanner now close when the journal locks. The scanner keeps its first result and offers "Scan again". The PIN setup buttons no longer fall off screen. An unknown Nutri-Score is hidden, and a meal with only a scanned product shows its name.

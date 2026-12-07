@@ -15,7 +15,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -33,6 +32,7 @@ import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.notification.ReminderData
 import fr.ibdjournal.app.ui.DateFormats
 import kotlinx.datetime.yearsUntil
+import fr.ibdjournal.app.ui.security.AppModalBottomSheet
 
 /** What the emergency sheet displays: profile identity and diagnosis, emergency fields, treatments. */
 data class EmergencyData(
@@ -66,7 +66,7 @@ fun EmergencySheet(data: EmergencyData, onDismiss: () -> Unit) {
         info.contactName, info.contactPhone, info.notes).all { it.isBlank() } &&
         born == null && treatments.isEmpty()
 
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,

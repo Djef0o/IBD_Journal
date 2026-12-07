@@ -38,7 +38,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -89,6 +88,7 @@ import fr.ibdjournal.app.ui.display
 import fr.ibdjournal.app.ui.displayValue
 import fr.ibdjournal.app.ui.formatLabValue
 import fr.ibdjournal.app.ui.labelRes
+import fr.ibdjournal.app.ui.security.AppModalBottomSheet
 import fr.ibdjournal.app.ui.settings.settingsRowColors
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -886,7 +886,7 @@ private fun LabChart(test: LabTest, points: List<LabResult>, reference: Referenc
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LabSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,

@@ -27,9 +27,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import fr.ibdjournal.app.R
+import fr.ibdjournal.app.ui.security.AppDialog
 
 private val CardBackground = Color.Black
 private val CardForeground = Color.White
@@ -41,7 +41,7 @@ private val CardAccent = Color(0xFFFFD60A)
  */
 @Composable
 fun UrgentNeedCard(onDismiss: () -> Unit) {
-    Dialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {

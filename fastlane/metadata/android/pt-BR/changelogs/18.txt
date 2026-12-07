@@ -1,0 +1,1 @@
+Corrigido: falha ao escanear um código de barras após o bloqueio automático; as janelas e o scanner agora se fecham quando o diário é bloqueado. O scanner mantém o primeiro resultado e oferece «Escanear novamente». Os botões da escolha do PIN não ficam mais fora da tela. Um Nutri-Score desconhecido é ocultado, e uma refeição só com um produto escaneado mostra o nome dele.

@@ -69,6 +69,7 @@
     <string name="remove_product">Produkt entfernen</string>
     <string name="nutriscore">Nutri-Score %1$s</string>
     <string name="use_barcode_anyway">Mit diesem Barcode fortfahren</string>
+    <string name="scan_again">Erneut scannen</string>
     <string name="scan_error">Fehler beim Scannen. Versuche es erneut.</string>
     <string name="camera_permission_needed">Zum Scannen eines Barcodes wird die Kameraberechtigung benötigt.</string>
     <string name="grant_permission">Kamera erlauben</string>

@@ -7,6 +7,7 @@ import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.CheckupType
 import fr.ibdjournal.app.data.model.ExamType
 import fr.ibdjournal.app.data.model.Indication
+import fr.ibdjournal.app.data.model.Meal
 import fr.ibdjournal.app.data.model.MealType
 import fr.ibdjournal.app.data.model.LabCategory
 import fr.ibdjournal.app.data.model.LabTest
@@ -31,6 +32,10 @@ val MealType.labelRes: Int
         MealType.LUNCH -> R.string.meal_lunch
         MealType.DINNER -> R.string.meal_dinner
     }
+
+/** What a meal shows in lists: its description, else the scanned product, else a dash. */
+fun Meal.summaryText(): String =
+    description.ifBlank { product?.name ?: product?.brand ?: product?.barcode ?: "—" }
 
 @get:StringRes
 val RepeatUnit.labelRes: Int

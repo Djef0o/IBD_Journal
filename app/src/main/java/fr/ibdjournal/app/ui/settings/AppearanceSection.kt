@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +49,7 @@ import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.Appearance
 import fr.ibdjournal.app.data.ThemeMode
 import fr.ibdjournal.app.data.ThemePalette
+import fr.ibdjournal.app.ui.security.AppAlertDialog
 import fr.ibdjournal.app.ui.theme.colorSchemeFor
 import fr.ibdjournal.app.ui.theme.isDark
 import java.util.Locale
@@ -223,7 +223,7 @@ fun LanguageSection() {
     )
 
     if (showDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showDialog = false },
             title = { Text(stringResource(R.string.settings_language)) },
             text = {

@@ -26,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -48,11 +47,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -126,10 +127,14 @@ internal fun PinPad(
     var digits by remember { mutableStateOf("") }
     val canSubmit = enabled && digits.length >= Vault.PIN_MIN
     val entered = stringResource(R.string.pin_digits_entered, digits.length)
+    // On first setup the pad sits under a header: at the default size of a typical phone the
+    // submit button fell below the fold. Shorter screens get smaller keys and tighter rows.
+    val compact = isShortScreen()
+    val keySize = if (compact) 60.dp else KEY_SIZE
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 16.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
@@ -162,14 +167,14 @@ internal fun PinPad(
         rows.forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 row.forEach { digit ->
-                    DigitKey(digit, enabled && digits.length < Vault.PIN_MAX) { digits += digit }
+                    DigitKey(digit, keySize, enabled && digits.length < Vault.PIN_MAX) { digits += digit }
                 }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(KEY_SIZE), contentAlignment = Alignment.Center) { extraKey?.invoke() }
-            DigitKey("0", enabled && digits.length < Vault.PIN_MAX) { digits += "0" }
-            Box(Modifier.size(KEY_SIZE), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(keySize), contentAlignment = Alignment.Center) { extraKey?.invoke() }
+            DigitKey("0", keySize, enabled && digits.length < Vault.PIN_MAX) { digits += "0" }
+            Box(Modifier.size(keySize), contentAlignment = Alignment.Center) {
                 IconButton(onClick = { digits = digits.dropLast(1) }, enabled = enabled && digits.isNotEmpty()) {
                     Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = stringResource(R.string.pin_delete_digit))
                 }
@@ -188,10 +193,11 @@ internal fun PinPad(
 }
 
 private val KEY_SIZE = 72.dp
+private const val COMPACT_BELOW_DP = 900
 
 @Composable
-private fun DigitKey(digit: String, enabled: Boolean, onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, enabled = enabled, shape = CircleShape, modifier = Modifier.size(KEY_SIZE)) {
+private fun DigitKey(digit: String, size: Dp, enabled: Boolean, onClick: () -> Unit) {
+    FilledTonalButton(onClick = onClick, enabled = enabled, shape = CircleShape, modifier = Modifier.size(size)) {
         Text(digit, fontSize = 24.sp)
     }
 }
@@ -247,6 +253,8 @@ fun SecuritySetupContent(viewModel: SecurityViewModel, upgrade: Boolean) {
                     Icons.Outlined.Lock,
                     stringResource(if (upgrade) R.string.security_upgrade_title else R.string.security_setup_title),
                     stringResource(if (upgrade) R.string.security_upgrade_text else R.string.security_setup_text),
+                    // The icon is decoration: on a short screen the room goes to the PIN pad.
+                    showIcon = !isShortScreen(),
                 )
                 val confirming = phase == SetupPhase.CONFIRM
                 PinPad(
@@ -289,8 +297,10 @@ fun SecurityUpgradeScreen(viewModel: SecurityViewModel) {
 }
 
 @Composable
-private fun Header(icon: ImageVector, title: String, text: String) {
-    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(56.dp))
+private fun Header(icon: ImageVector, title: String, text: String, showIcon: Boolean = true) {
+    if (showIcon) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(56.dp))
+    }
     Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     Text(
         text,
@@ -299,6 +309,9 @@ private fun Header(icon: ImageVector, title: String, text: String) {
         textAlign = TextAlign.Center,
     )
 }
+
+@Composable
+private fun isShortScreen(): Boolean = LocalConfiguration.current.screenHeightDp < COMPACT_BELOW_DP
 
 // --- Lock screen ---
 
@@ -425,7 +438,7 @@ fun LockScreen(viewModel: SecurityViewModel) {
     }
 
     if (confirmErase) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmErase = false },
             title = { Text(stringResource(R.string.pin_forgot_title)) },
             text = { Text(stringResource(R.string.pin_forgot_text)) },

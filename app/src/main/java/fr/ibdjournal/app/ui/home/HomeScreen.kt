@@ -56,6 +56,7 @@ import fr.ibdjournal.app.data.model.MealType
 import fr.ibdjournal.app.data.model.Stool
 import fr.ibdjournal.app.data.model.DoseStatus
 import fr.ibdjournal.app.domain.DoseDue
+import fr.ibdjournal.app.ui.summaryText
 import fr.ibdjournal.app.ui.calendar.BristolIcon
 import fr.ibdjournal.app.ui.calendar.CalendarUiState
 import fr.ibdjournal.app.ui.calendar.CalendarViewModel
@@ -577,7 +578,7 @@ private fun FeedRow(entry: FeedEntry, onClick: () -> Unit) {
                     fontWeight = FontWeight.SemiBold,
                 )
                 val subtitle = when (entry) {
-                    is FeedEntry.MealEntry -> entry.meal.description.ifBlank { "—" }
+                    is FeedEntry.MealEntry -> entry.meal.summaryText()
                     is FeedEntry.StoolEntry -> stoolSummary(entry.stool)
                 }
                 Text(

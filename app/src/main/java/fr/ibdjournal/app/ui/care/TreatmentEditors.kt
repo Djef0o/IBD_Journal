@@ -21,10 +21,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Remove
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -32,7 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -68,6 +65,9 @@ import fr.ibdjournal.app.data.model.RepeatUnit
 import fr.ibdjournal.app.data.model.StandardMedication
 import fr.ibdjournal.app.data.model.StandardMedications
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.security.AppAlertDialog
+import fr.ibdjournal.app.ui.security.AppDatePickerDialog
+import fr.ibdjournal.app.ui.security.AppModalBottomSheet
 import fr.ibdjournal.app.ui.settings.settingsRowColors
 import fr.ibdjournal.app.domain.now
 import fr.ibdjournal.app.domain.today
@@ -275,7 +275,7 @@ private fun MedicationPickerDialog(
     val labels = StandardMedications.all.associateWith { it.displayName() }
     val matches = StandardMedications.all.filter { labels.getValue(it).contains(query.trim(), ignoreCase = true) }
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.treatment_choose)) },
         text = {
@@ -404,7 +404,7 @@ internal fun EditorSheet(
     content: @Composable () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -583,7 +583,7 @@ internal fun DatePickerDialogFor(
             override fun isSelectableYear(year: Int) = maxDate == null || year <= maxDate.year
         },
     )
-    DatePickerDialog(
+    AppDatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(
@@ -616,7 +616,7 @@ internal fun TimePickerDialogFor(
         initialMinute = minute,
         is24Hour = DateFormat.is24HourFormat(LocalContext.current),
     )
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = { onPick(state.hour, state.minute); onDismiss() }) {

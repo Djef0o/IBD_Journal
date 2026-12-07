@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -23,7 +22,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,6 +52,8 @@ import fr.ibdjournal.app.ui.display
 import fr.ibdjournal.app.ui.formatLabValue
 import fr.ibdjournal.app.ui.labelRes
 import kotlinx.datetime.LocalDate
+import fr.ibdjournal.app.ui.security.AppAlertDialog
+import fr.ibdjournal.app.ui.security.AppModalBottomSheet
 
 /** Value proposed at import, editable before saving. */
 private data class ImportDraft(
@@ -150,7 +150,7 @@ internal fun LabImportReviewSheet(
     val allValid = toSave.all { (_, draft) -> parseLabValue(draft.valueText) != null }
     val nothingFound = reviews.all { it.drafts.isEmpty() }
 
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
@@ -346,7 +346,7 @@ private fun DraftRow(draft: ImportDraft, duplicate: Duplicate?, onChange: (Impor
 /** Reading in progress: text of each PDF, read on the device. */
 @Composable
 internal fun LabImportProgressDialog(done: Int, total: Int) {
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = {},
         confirmButton = {},
         text = {

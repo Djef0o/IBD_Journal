@@ -24,11 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.security.PinResult
+import fr.ibdjournal.app.ui.security.AppDialog
 import fr.ibdjournal.app.ui.security.PinPad
 import fr.ibdjournal.app.ui.security.SecurityViewModel
 import fr.ibdjournal.app.ui.security.authenticate
@@ -114,7 +114,7 @@ private fun ChangePinDialog(viewModel: SecurityViewModel, onDismiss: () -> Unit,
     val mismatch = stringResource(R.string.pin_mismatch)
     val lockedOut = stringResource(R.string.pin_locked_out_later)
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    AppDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(
                 Modifier
