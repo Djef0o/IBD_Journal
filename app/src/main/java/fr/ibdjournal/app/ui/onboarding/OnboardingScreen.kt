@@ -156,16 +156,17 @@ fun OnboardingScreen(
                 modifier = Modifier.weight(1f),
                 label = "onboarding-step",
             ) { current ->
+                val scroll = rememberScrollState()
                 Column(
                     Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(scroll)
                         .padding(vertical = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     when (current) {
                         Step.WELCOME -> WelcomeStep()
-                        Step.SECURITY -> SecuritySetupContent(security, upgrade = false)
+                        Step.SECURITY -> SecuritySetupContent(security, upgrade = false, scroll = scroll)
                         Step.PROFILE -> ProfileStep(
                             firstName = firstName,
                             lastName = lastName,

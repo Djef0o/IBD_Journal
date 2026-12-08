@@ -1,0 +1,1 @@
+Behoben: Die Schaltflächen der PIN-Einrichtung sind jetzt immer sichtbar, unabhängig von Bildschirm- und Schriftgröße.

@@ -1,0 +1,1 @@
+Corrigido: os botões da escolha do PIN agora ficam sempre visíveis, seja qual for o tamanho da tela e da fonte.

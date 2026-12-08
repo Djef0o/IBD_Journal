@@ -7,8 +7,10 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,6 +40,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,7 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -123,18 +126,17 @@ internal fun PinPad(
     submitLabel: String,
     onSubmit: (String) -> Unit,
     extraKey: (@Composable () -> Unit)? = null,
+    /** How much to shrink the pad, from [rememberPinSqueeze]; 0 is full size. */
+    squeeze: Int = 0,
 ) {
     var digits by remember { mutableStateOf("") }
     val canSubmit = enabled && digits.length >= Vault.PIN_MIN
     val entered = stringResource(R.string.pin_digits_entered, digits.length)
-    // On first setup the pad sits under a header: at the default size of a typical phone the
-    // submit button fell below the fold. Shorter screens get smaller keys and tighter rows.
-    val compact = isShortScreen()
-    val keySize = if (compact) 60.dp else KEY_SIZE
+    val keySize = keySizeFor(squeeze)
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 16.dp),
+        verticalArrangement = Arrangement.spacedBy(gapFor(squeeze)),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
@@ -167,13 +169,13 @@ internal fun PinPad(
         rows.forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 row.forEach { digit ->
-                    DigitKey(digit, keySize, enabled && digits.length < Vault.PIN_MAX) { digits += digit }
+                    DigitKey(digit, keySize, squeeze, enabled && digits.length < Vault.PIN_MAX) { digits += digit }
                 }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(keySize), contentAlignment = Alignment.Center) { extraKey?.invoke() }
-            DigitKey("0", keySize, enabled && digits.length < Vault.PIN_MAX) { digits += "0" }
+            DigitKey("0", keySize, squeeze, enabled && digits.length < Vault.PIN_MAX) { digits += "0" }
             Box(Modifier.size(keySize), contentAlignment = Alignment.Center) {
                 IconButton(onClick = { digits = digits.dropLast(1) }, enabled = enabled && digits.isNotEmpty()) {
                     Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = stringResource(R.string.pin_delete_digit))
@@ -193,12 +195,54 @@ internal fun PinPad(
 }
 
 private val KEY_SIZE = 72.dp
-private const val COMPACT_BELOW_DP = 900
+private const val MAX_SQUEEZE = 4
+
+// Level 1 only drops the header icon (see SecuritySetupContent); the pad itself shrinks from 2.
+private fun keySizeFor(squeeze: Int): Dp = when (squeeze) {
+    0, 1 -> KEY_SIZE
+    2 -> 60.dp
+    3 -> 52.dp
+    else -> 46.dp
+}
+
+private fun gapFor(squeeze: Int): Dp = when (squeeze) {
+    0, 1 -> 16.dp
+    2 -> 8.dp
+    else -> 4.dp
+}
+
+/**
+ * How much to shrink the PIN pad so that its submit button stays on screen. The setup screens
+ * scroll, and what fits depends on the phone's display size and font scale as much as on its
+ * height, so a threshold on the screen height cannot be right: shrink one step at a time while
+ * the content is taller than its viewport. It does not grow back (it would flip-flop at the
+ * limit) and starts again with the screen.
+ */
+@Composable
+internal fun rememberPinSqueeze(scroll: ScrollState): Int {
+    var squeeze by remember { mutableIntStateOf(0) }
+    LaunchedEffect(squeeze, scroll.maxValue) {
+        // The layout that follows a change has not run yet when this starts: reading maxValue now
+        // would still see the previous size and shrink again for nothing.
+        withFrameNanos { }
+        withFrameNanos { }
+        // maxValue is Int.MAX_VALUE as long as nothing has been laid out.
+        if (scroll.maxValue in 1 until Int.MAX_VALUE && squeeze < MAX_SQUEEZE) squeeze++
+    }
+    return squeeze
+}
 
 @Composable
-private fun DigitKey(digit: String, size: Dp, enabled: Boolean, onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, enabled = enabled, shape = CircleShape, modifier = Modifier.size(size)) {
-        Text(digit, fontSize = 24.sp)
+private fun DigitKey(digit: String, size: Dp, squeeze: Int, enabled: Boolean, onClick: () -> Unit) {
+    FilledTonalButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape,
+        // No horizontal padding: the smaller keys are narrower than the button's default.
+        contentPadding = PaddingValues(0.dp),
+        modifier = Modifier.size(size),
+    ) {
+        Text(digit, fontSize = if (squeeze >= 3) 20.sp else 24.sp)
     }
 }
 
@@ -207,9 +251,12 @@ private fun DigitKey(digit: String, size: Dp, enabled: Boolean, onClick: () -> U
 /**
  * Choice and confirmation of the PIN, encryption of the existing data, then fingerprint offer.
  * [upgrade]: shown after the update to a version that encrypts an existing journal.
+ * [scroll]: the state of the scrolling column this is placed in, to shrink the pad until the
+ * submit button fits.
  */
 @Composable
-fun SecuritySetupContent(viewModel: SecurityViewModel, upgrade: Boolean) {
+fun SecuritySetupContent(viewModel: SecurityViewModel, upgrade: Boolean, scroll: ScrollState) {
+    val squeeze = rememberPinSqueeze(scroll)
     val context = LocalContext.current
     val state by viewModel.vaultState.collectAsStateWithLifecycle()
     val phase by viewModel.setupPhase.collectAsStateWithLifecycle()
@@ -253,8 +300,8 @@ fun SecuritySetupContent(viewModel: SecurityViewModel, upgrade: Boolean) {
                     Icons.Outlined.Lock,
                     stringResource(if (upgrade) R.string.security_upgrade_title else R.string.security_setup_title),
                     stringResource(if (upgrade) R.string.security_upgrade_text else R.string.security_setup_text),
-                    // The icon is decoration: on a short screen the room goes to the PIN pad.
-                    showIcon = !isShortScreen(),
+                    // The icon is decoration: as soon as the pad has to shrink, the room goes to it.
+                    showIcon = squeeze == 0,
                 )
                 val confirming = phase == SetupPhase.CONFIRM
                 PinPad(
@@ -266,6 +313,7 @@ fun SecuritySetupContent(viewModel: SecurityViewModel, upgrade: Boolean) {
                     isError = mismatch,
                     enabled = true,
                     submitLabel = stringResource(if (confirming) R.string.pin_validate else R.string.onboarding_next),
+                    squeeze = squeeze,
                     onSubmit = { pin ->
                         if (confirming) {
                             mismatch = !viewModel.confirmPin(pin, biometricAvailable(context))
@@ -283,15 +331,16 @@ fun SecuritySetupContent(viewModel: SecurityViewModel, upgrade: Boolean) {
 /** Screen shown once after the update, before the journal can be used. */
 @Composable
 fun SecurityUpgradeScreen(viewModel: SecurityViewModel) {
+    val scroll = rememberScrollState()
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             Modifier
                 .fillMaxSize()
                 .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(horizontal = 24.dp, vertical = 24.dp),
         ) {
-            SecuritySetupContent(viewModel, upgrade = true)
+            SecuritySetupContent(viewModel, upgrade = true, scroll = scroll)
         }
     }
 }
@@ -309,9 +358,6 @@ private fun Header(icon: ImageVector, title: String, text: String, showIcon: Boo
         textAlign = TextAlign.Center,
     )
 }
-
-@Composable
-private fun isShortScreen(): Boolean = LocalConfiguration.current.screenHeightDp < COMPACT_BELOW_DP
 
 // --- Lock screen ---
 

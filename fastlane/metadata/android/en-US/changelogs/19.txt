@@ -1,0 +1,1 @@
+Fixed: the PIN setup buttons are now always visible, whatever the screen and font size.

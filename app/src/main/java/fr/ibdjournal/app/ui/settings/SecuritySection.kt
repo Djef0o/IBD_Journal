@@ -34,6 +34,7 @@ import fr.ibdjournal.app.ui.security.SecurityViewModel
 import fr.ibdjournal.app.ui.security.authenticate
 import fr.ibdjournal.app.ui.security.biometricAvailable
 import fr.ibdjournal.app.ui.security.fragmentActivity
+import fr.ibdjournal.app.ui.security.rememberPinSqueeze
 import kotlinx.coroutines.launch
 
 /** PIN change and fingerprint unlock. */
@@ -115,12 +116,14 @@ private fun ChangePinDialog(viewModel: SecurityViewModel, onDismiss: () -> Unit,
     val lockedOut = stringResource(R.string.pin_locked_out_later)
 
     AppDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        val scroll = rememberScrollState()
+        val squeeze = rememberPinSqueeze(scroll)
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(
                 Modifier
                     .fillMaxSize()
                     .safeDrawingPadding()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scroll)
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -135,6 +138,7 @@ private fun ChangePinDialog(viewModel: SecurityViewModel, onDismiss: () -> Unit,
                     message = error,
                     isError = error != null,
                     enabled = !busy,
+                    squeeze = squeeze,
                     submitLabel = stringResource(if (step == ChangeStep.CONFIRM) R.string.pin_validate else R.string.onboarding_next),
                     onSubmit = { pin ->
                         error = null

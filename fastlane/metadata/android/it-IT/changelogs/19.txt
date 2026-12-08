@@ -1,0 +1,1 @@
+Corretto: i pulsanti della scelta del PIN ora sono sempre visibili, qualunque sia la dimensione dello schermo e del carattere.
