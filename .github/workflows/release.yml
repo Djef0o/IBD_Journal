@@ -1,0 +1,221 @@
+name: Release build
+
+# Builds the release APK of a tag the way F-Droid does (SQLCipher built from source with
+# fdroid/build-sqlcipher.sh), signs it, and prepares a DRAFT GitHub release with
+# ibd-journal-X.Y.apk attached. Publishing the draft stays a manual click.
+#
+# Two jobs, so that the signing key is only exposed to the second one:
+#   build: no secret, contents: read. Builds the unsigned APK and, when the signed APK of that
+#          version is already published, checks that the two are identical signature aside
+#          (F-Droid copies the signature onto its own build, so they must match).
+#   sign:  runs in the "release" environment: needs the maintainer's approval, and only then gets
+#          the key. Signs the artifact of the build job, refuses any certificate other than
+#          vars.SIGNING_CERT_SHA256, and creates the draft release.
+# A run that is not a tag push (manual run on a branch) is a dry run: its draft release is
+# deleted at the end, and nothing is kept.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag or commit to build
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    outputs:
+      version: ${{ steps.apk.outputs.version }}
+      name: ${{ steps.apk.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
+
+      # F-Droid's build server runs Debian's OpenJDK 21.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install the build requirements
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tclsh
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          # The NDK version fdroid/build-sqlcipher.sh and the F-Droid recipe use.
+          "$sdkmanager" --install 'ndk;25.2.9519653'
+
+      - name: Build SQLCipher from source
+        working-directory: app
+        run: ../fdroid/build-sqlcipher.sh
+
+      # Without keystore.properties the release build is left unsigned.
+      - name: Build the unsigned release APK
+        run: ./gradlew --no-daemon :app:assembleRelease
+
+      - name: Name the APK and compare it with the published one
+        id: apk
+        run: |
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          badging=$("$aapt2" dump badging "$apk")
+          version=$(echo "$badging" | sed -n "s/^package: .* versionName='\([^']*\)'.*/\1/p")
+          code=$(echo "$badging" | sed -n "s/^package: .* versionCode='\([0-9]*\)'.*/\1/p")
+          [ -n "$version" ] && [ -n "$code" ] || { echo "::error::Could not read the version from the APK"; exit 1; }
+          name="ibd-journal-${version}-unsigned.apk"
+          cp "$apk" "$name"
+          sha256sum "$name" | tee "$name.sha256"
+          # The release notes: the English changelog of this version code.
+          notes="fastlane/metadata/android/en-US/changelogs/${code}.txt"
+          if [ -f "$notes" ]; then cp "$notes" release-notes.txt; else echo "Release ${version}" > release-notes.txt; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/v${version}/ibd-journal-${version}.apk"
+          if curl -fsSL -o published.apk "$url"; then
+            python3 - "$name" published.apk <<'PY'
+          import re, sys, zipfile
+
+          # Signature files only: everything else must match.
+          signature = re.compile(r'META-INF/(MANIFEST\.MF|[^/]+\.(SF|RSA|DSA|EC))$')
+
+          def crcs(path):
+              with zipfile.ZipFile(path) as z:
+                  return {i.filename: i.CRC for i in z.infolist() if not signature.match(i.filename)}
+
+          built, published = crcs(sys.argv[1]), crcs(sys.argv[2])
+          missing = sorted(set(built) ^ set(published))
+          differ = sorted(k for k in built if k in published and built[k] != published[k])
+          print(f"{len(built)} entries built, {len(published)} published")
+          if missing or differ:
+              print(f"::error::Not reproducible: only in one APK {missing[:10]}, different {differ[:10]}")
+              sys.exit(1)
+          print("Identical to the published APK, signature aside.")
+          PY
+          else
+            echo "::notice::No published APK at $url yet: nothing to compare with."
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: |
+            ${{ steps.apk.outputs.name }}
+            ${{ steps.apk.outputs.name }}.sha256
+            release-notes.txt
+          retention-days: 30
+          if-no-files-found: error
+
+  sign:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Approval by the maintainer; the secrets and the variable below belong to this environment.
+    environment: release
+    permissions:
+      contents: write # to create the draft release
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.build.outputs.name }}
+
+      - name: Sign the APK
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          EXPECTED_CERT: ${{ vars.SIGNING_CERT_SHA256 }}
+          VERSION: ${{ needs.build.outputs.version }}
+          UNSIGNED: ${{ needs.build.outputs.name }}
+        run: |
+          sha256sum -c "$UNSIGNED.sha256"
+          [ -n "$EXPECTED_CERT" ] || { echo "::error::The variable SIGNING_CERT_SHA256 is not set"; exit 1; }
+          keystore="$RUNNER_TEMP/release.jks"
+          (umask 077; printf '%s' "$KEYSTORE_B64" | base64 -d > "$keystore") \
+            || { echo "::error::SIGNING_KEYSTORE_B64 is not valid base64"; exit 1; }
+          # The newest build-tools that ship both tools.
+          build_tools=
+          for dir in $(ls -d "$ANDROID_HOME"/build-tools/* | sort -V); do
+            if [ -x "$dir/apksigner" ] && [ -x "$dir/zipalign" ]; then build_tools=$dir; fi
+          done
+          [ -n "$build_tools" ] || { echo "::error::No build-tools with apksigner and zipalign"; exit 1; }
+          echo "::notice::stage 1/4: build-tools ${build_tools##*/}"
+          signed="ibd-journal-${VERSION}.apk"
+          # v2 only, like the earlier releases.
+          "$build_tools/apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled false \
+            --out "$signed" "$UNSIGNED" \
+            || { echo "::error::apksigner sign failed (alias or password?)"; exit 1; }
+          rm -f "$keystore"
+          echo "::notice::stage 2/4: signed"
+
+          verification=$("$build_tools/apksigner" verify --print-certs -v "$signed" 2>&1) \
+            || { echo "::error::apksigner verify failed"; exit 1; }
+          echo "$verification" | grep -E 'Verifies|scheme|certificate SHA-256'
+          # "<signer>: certificate SHA-256 digest: <hex>" (the signer is "Signer #1" or "V2 Signer"
+          # depending on the build-tools): the digest is what follows "digest:".
+          cert=$(echo "$verification" | grep -i 'certificate sha-256' | head -1 \
+            | sed 's/.*[dD]igest: *//' | tr -d '[:space:]:' | tr 'A-F' 'a-f')
+          if [ "$cert" != "$EXPECTED_CERT" ]; then
+            summary=$(echo "$verification" | head -12 | tr '\n' '|' | cut -c1-600)
+            echo "::error::Certificate mismatch: read [$cert], expected $EXPECTED_CERT. apksigner said: $summary"
+            exit 1
+          fi
+          echo "$verification" | grep -q 'APK Signature Scheme v2): true' || { echo "::error::No v2 signature"; exit 1; }
+          echo "::notice::stage 3/4: signature verified, certificate matches"
+
+          rc=0
+          "$build_tools/zipalign" -c -P 16 4 "$signed" || rc=$?
+          if [ "$rc" -eq 2 ]; then
+            # Usage error: this zipalign predates -P (16 KB pages). Check the 4-byte alignment only.
+            echo "::warning::zipalign ${build_tools##*/} has no -P option: checking the 4-byte alignment only"
+            "$build_tools/zipalign" -c 4 "$signed" || { echo "::error::The APK is not aligned"; exit 1; }
+          elif [ "$rc" -ne 0 ]; then
+            echo "::error::The APK is not aligned (zipalign -P 16 4)"
+            exit 1
+          fi
+          echo "::notice::stage 4/4: aligned"
+          sha256sum "$signed"
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          IS_TAG: ${{ github.ref_type == 'tag' }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || format('dry-run-{0}', github.run_id) }}
+        run: |
+          signed="ibd-journal-${VERSION}.apk"
+          if [ "$IS_TAG" = true ]; then
+            gh release create "$TAG" "$signed" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+              --title "$VERSION" --notes-file release-notes.txt
+          else
+            gh release create "$TAG" "$signed" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+              --title "$VERSION" --notes-file release-notes.txt
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,assets \
+            --jq '"draft=\(.isDraft) assets=\([.assets[].name] | join(","))"' | tee assets.txt
+          grep -q "assets=.*$signed" assets.txt || { echo "::error::The APK is not attached to the draft release"; exit 1; }
+          if [ "$IS_TAG" = true ]; then
+            echo "Draft release $TAG ready: check it and publish it." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            # Dry run (not a tag): do not leave a draft behind.
+            gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes
+            echo "Dry run: the signing and the draft release work; the draft was deleted." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
