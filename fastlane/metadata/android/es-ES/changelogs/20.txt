@@ -1,0 +1,1 @@
+Gráficos rediseñados: curva de peso suavizada con área y burbuja al tacto; análisis con el rango del laboratorio y puntos de color; barras de heces redondeadas y bandas de brote; barras «bullet» para los vínculos con alimentos y días difíciles.

@@ -2,11 +2,12 @@ package fr.ibdjournal.app.ui.analysis
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -37,9 +38,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,7 +63,7 @@ import kotlinx.datetime.minus
 
 /** Minimum days displayed, even with a shorter history. */
 private const val MIN_DAYS = 14L
-private val BAR_WIDTH = 20.dp
+private val BAR_WIDTH = 22.dp
 private val BAR_SPACING = 6.dp
 private val BAR_AREA_HEIGHT = 132.dp
 private val BLOOD_DOT = 7.dp
@@ -97,6 +103,15 @@ fun DailyStoolChart(stools: List<Stool>, flares: List<Flare> = emptyList(), toda
             .toList()
     }
     val max = remember(days) { days.maxOf { it.total }.coerceAtLeast(1) }
+    // Whole-number gridlines, at most four above zero.
+    val gridTicks = remember(max) {
+        val step = when {
+            max <= 4 -> 1
+            max <= 8 -> 2
+            else -> (max + 3) / 4
+        }
+        ((0..max step step) + max).distinct().sorted()
+    }
     var selected by remember { mutableStateOf<LocalDate?>(null) }
     val listState = rememberLazyListState()
     // Months of the visible bars, recomputed while scrolling.
@@ -136,7 +151,7 @@ fun DailyStoolChart(stools: List<Stool>, flares: List<Flare> = emptyList(), toda
             Spacer(Modifier.height(8.dp))
 
             Row(verticalAlignment = Alignment.Top) {
-                // Scale marker: maximum value at the top, 0 at the bottom.
+                // Scale markers, top to bottom.
                 Column(
                     modifier = Modifier
                         .padding(top = BLOOD_DOT + 6.dp, end = 6.dp)
@@ -144,8 +159,7 @@ fun DailyStoolChart(stools: List<Stool>, flares: List<Flare> = emptyList(), toda
                     verticalArrangement = Arrangement.SpaceBetween,
                     horizontalAlignment = Alignment.End,
                 ) {
-                    AxisLabel(max.toString())
-                    AxisLabel("0")
+                    gridTicks.asReversed().forEach { AxisLabel(it.toString()) }
                 }
                 LazyRow(
                     modifier = Modifier.weight(1f),
@@ -154,12 +168,16 @@ fun DailyStoolChart(stools: List<Stool>, flares: List<Flare> = emptyList(), toda
                     horizontalArrangement = Arrangement.spacedBy(BAR_SPACING),
                     verticalAlignment = Alignment.Bottom,
                 ) {
-                    items(days, key = { it.date.toEpochDays() }) { day ->
+                    itemsIndexed(days, key = { _, day -> day.date.toEpochDays() }) { index, day ->
                         DayColumn(
                             day = day,
                             max = max,
+                            gridTicks = gridTicks,
                             selected = day.date == selected,
                             dimmed = selected != null && day.date != selected,
+                            isToday = day.date == today,
+                            prevFlare = index > 0 && days[index - 1].flare,
+                            nextFlare = index < days.lastIndex && days[index + 1].flare,
                             onClick = { selected = day.date.takeUnless { it == selected } },
                             showMonth = day.date.day == 1,
                             modifier = Modifier.width(BAR_WIDTH),
@@ -200,29 +218,54 @@ private fun AxisLabel(text: String) {
 private fun DayColumn(
     day: DayBar,
     max: Int,
+    gridTicks: List<Int>,
     selected: Boolean,
     dimmed: Boolean,
+    isToday: Boolean,
+    prevFlare: Boolean,
+    nextFlare: Boolean,
     onClick: () -> Unit,
     showMonth: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val alpha = if (dimmed) 0.35f else 1f
-    val flareColor = MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
+    val alpha = if (dimmed) 0.45f else 1f
+    val flareColor = MaterialTheme.colorScheme.error.copy(alpha = 0.10f)
+    val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+    val ringColor = MaterialTheme.colorScheme.primary
+    val surface = MaterialTheme.colorScheme.surface
     val spacing = BAR_SPACING
+    val emphasized = selected || isToday
     Column(
         modifier = modifier
             .drawBehind {
-                // Band extended by half the gap on each side so adjacent flare days join up.
+                // Flare band joined across adjacent days, rounded at the run's ends.
                 if (day.flare) {
                     val half = spacing.toPx() / 2
-                    drawRect(flareColor, Offset(-half, 0f), Size(size.width + 2 * half, size.height))
+                    val radius = 8.dp.toPx()
+                    val startRadius = if (prevFlare) 0f else radius
+                    val endRadius = if (nextFlare) 0f else radius
+                    val band = Path().apply {
+                        addRoundRect(
+                            RoundRect(
+                                left = -half,
+                                top = 0f,
+                                right = size.width + half,
+                                bottom = size.height,
+                                topLeftCornerRadius = CornerRadius(startRadius),
+                                bottomLeftCornerRadius = CornerRadius(startRadius),
+                                topRightCornerRadius = CornerRadius(endRadius),
+                                bottomRightCornerRadius = CornerRadius(endRadius),
+                            )
+                        )
+                    }
+                    drawPath(band, flareColor)
                 }
             }
             .clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = null,
-            onClick = onClick,
-        ),
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick,
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(BLOOD_DOT), contentAlignment = Alignment.Center) {
@@ -231,23 +274,41 @@ private fun DayColumn(
                     Modifier
                         .size(BLOOD_DOT)
                         .clip(CircleShape)
-                        .background(bristolColor(0).copy(alpha = alpha)),
+                        .background(bristolColor(0).copy(alpha = alpha))
+                        .border(1.dp, surface, CircleShape),
                 )
             }
         }
         Spacer(Modifier.height(6.dp))
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(BAR_AREA_HEIGHT),
-            verticalArrangement = Arrangement.Bottom,
+                .height(BAR_AREA_HEIGHT)
+                .drawBehind {
+                    val half = spacing.toPx() / 2
+                    gridTicks.forEach { tick ->
+                        if (tick == 0) return@forEach
+                        val lineY = size.height * (1f - tick.toFloat() / max)
+                        drawLine(gridColor, Offset(-half, lineY), Offset(size.width + half, lineY), 1.dp.toPx())
+                    }
+                    if (emphasized) {
+                        drawRoundRect(
+                            ringColor,
+                            Offset(-1.5.dp.toPx(), -1.5.dp.toPx()),
+                            Size(size.width + 3.dp.toPx(), size.height + 3.dp.toPx()),
+                            CornerRadius(8.dp.toPx()),
+                            style = Stroke(1.5.dp.toPx()),
+                        )
+                    }
+                },
+            contentAlignment = Alignment.BottomCenter,
         ) {
             if (day.total > 0) {
                 Column(
                     Modifier
                         .fillMaxWidth()
                         .height(BAR_AREA_HEIGHT * (day.total.toFloat() / max))
-                        .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)),
+                        .clip(RoundedCornerShape(topStart = 7.dp, topEnd = 7.dp)),
                 ) {
                     // From top to bottom: soft, normal, hard.
                     StoolCategory.entries.reversed().forEach { category ->
@@ -257,7 +318,14 @@ private fun DayColumn(
                                 Modifier
                                     .fillMaxWidth()
                                     .weight(count.toFloat())
-                                    .background(category.color.copy(alpha = alpha)),
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(
+                                                category.color.copy(alpha = alpha),
+                                                category.color.copy(alpha = alpha * 0.72f),
+                                            )
+                                        )
+                                    ),
                             )
                         }
                     }
@@ -268,14 +336,14 @@ private fun DayColumn(
         Text(
             text = DateFormats.weekdayNarrow(day.date.dayOfWeek),
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Normal,
+            color = if (emphasized) ringColor else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             text = day.date.day.toString(),
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Normal,
+            color = if (emphasized) ringColor else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         // Month marker on the 1st of the month (the header always shows the visible month).
         Text(

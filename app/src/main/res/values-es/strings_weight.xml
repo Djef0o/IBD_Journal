@@ -11,4 +11,5 @@
     <string name="weight_unchanged">Sin cambios desde el %1$s</string>
     <string name="weight_history">Historial</string>
     <string name="weight_chart_description">Evolución del peso en el tiempo</string>
+    <string name="weight_period_change">%1$s en este período</string>
 </resources>

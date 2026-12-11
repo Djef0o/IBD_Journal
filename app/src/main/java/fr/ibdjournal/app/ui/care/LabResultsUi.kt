@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -56,10 +55,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
@@ -70,7 +68,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.ibdjournal.app.R
@@ -84,6 +81,8 @@ import fr.ibdjournal.app.domain.reference
 import fr.ibdjournal.app.domain.status
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.TimeChart
+import fr.ibdjournal.app.ui.smoothPath
 import fr.ibdjournal.app.ui.display
 import fr.ibdjournal.app.ui.displayValue
 import fr.ibdjournal.app.ui.formatLabValue
@@ -264,9 +263,10 @@ private fun LabTestRow(
     )
 }
 
-/** Decorative mini-curve; the last point is marked. [points] in chronological order. */
+/** Decorative mini-curve: smooth line, gradient area, marked last point. [points] chronological. */
 @Composable
 private fun LabSparkline(points: List<LabResult>, color: Color, modifier: Modifier) {
+    val surface = MaterialTheme.colorScheme.surface
     Canvas(modifier) {
         if (points.isEmpty()) return@Canvas
         val radius = 2.5.dp.toPx()
@@ -279,15 +279,21 @@ private fun LabSparkline(points: List<LabResult>, color: Color, modifier: Modifi
             if (max == min) size.height / 2
             else radius + height * ((max - points[index].value) / (max - min)).toFloat(),
         )
-        if (points.size > 1) {
-            val path = Path()
-            points.indices.forEach { index ->
-                val point = offset(index)
-                if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+        val offsets = points.indices.map { offset(it) }
+        if (offsets.size > 1) {
+            val curve = smoothPath(offsets)
+            val area = Path().apply {
+                addPath(curve)
+                lineTo(offsets.last().x, size.height)
+                lineTo(offsets.first().x, size.height)
+                close()
             }
-            drawPath(path, color, style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round))
+            drawPath(area, Brush.verticalGradient(listOf(color.copy(alpha = 0.30f), color.copy(alpha = 0f))))
+            drawPath(curve, color, style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round))
         }
-        drawCircle(color, radius = radius, center = offset(points.lastIndex))
+        val last = offsets.last()
+        drawCircle(surface, radius + 1.5.dp.toPx(), last)
+        drawCircle(color, radius, last)
     }
 }
 
@@ -789,97 +795,40 @@ private fun LabChart(test: LabTest, points: List<LabResult>, reference: Referenc
         else -> valuesMin
     }
     val max = listOfNotNull(points.maxOf { it.value }, low, high).max()
-    val lineColor = MaterialTheme.colorScheme.outline
-    val gridColor = MaterialTheme.colorScheme.outlineVariant
-    val bandColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+    val primary = MaterialTheme.colorScheme.primary
     val inRangeColor = labStatusColor(null)
     val outsideColor = labStatusColor(LabStatus.ABOVE)
-    val holeColor = MaterialTheme.colorScheme.surface
-    val labelStyle = MaterialTheme.typography.labelSmall
-    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val belowText = stringResource(R.string.lab_status_below)
+    val aboveText = stringResource(R.string.lab_status_above)
     val description = stringResource(R.string.lab_chart_description, stringResource(test.labelRes))
-
-    Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().height(160.dp)) {
-            Column(
-                modifier = Modifier.fillMaxHeight().padding(end = 8.dp),
-                verticalArrangement = if (min == max) Arrangement.Center else Arrangement.SpaceBetween,
-                horizontalAlignment = Alignment.End,
-            ) {
-                Text(formatLabValue(max), style = labelStyle, color = labelColor)
-                if (min != max) Text(formatLabValue(min), style = labelStyle, color = labelColor)
-            }
-            Canvas(
-                Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .semantics { contentDescription = description }
-            ) {
-                val pad = 8.dp.toPx()
-                val width = size.width - 2 * pad
-                val height = size.height - 2 * pad
-
-                fun x(index: Int): Float = pad + width * timeFraction(points, index) { it.date }
-                fun y(value: Double): Float =
-                    if (max == min) size.height / 2
-                    else pad + height * ((max - value) / (max - min)).toFloat()
-
-                // Band of the lab's reference values; a missing bound extends it to the edge.
-                if (low != null || high != null) {
-                    val top = high?.let { y(it) } ?: 0f
-                    val bottom = low?.let { y(it) } ?: size.height
-                    drawRect(bandColor, topLeft = Offset(0f, top), size = Size(size.width, bottom - top))
-                }
-                // Minimum and maximum markers, in subtle dotted lines.
-                val dash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
-                listOf(y(max), y(min)).distinct().forEach { lineY ->
-                    drawLine(
-                        color = gridColor,
-                        start = Offset(0f, lineY),
-                        end = Offset(size.width, lineY),
-                        strokeWidth = 1.dp.toPx(),
-                        pathEffect = dash,
-                    )
-                }
-                if (points.size > 1) {
-                    val path = Path()
-                    points.forEachIndexed { index, point ->
-                        if (index == 0) path.moveTo(x(index), y(point.value))
-                        else path.lineTo(x(index), y(point.value))
-                    }
-                    drawPath(path, lineColor, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
-                }
-                val radius = 4.dp.toPx()
-                points.forEachIndexed { index, point ->
-                    val center = Offset(x(index), y(point.value))
-                    val color = if (point.status() == null) inRangeColor else outsideColor
-                    if (point.qualifier == LabQualifier.EXACT) {
-                        drawCircle(color, radius = radius, center = center)
-                    } else {
-                        drawCircle(holeColor, radius = radius, center = center)
-                        drawCircle(color, radius = radius, center = center, style = Stroke(width = 2.dp.toPx()))
-                    }
+    val dates = remember(points) { points.map { it.date } }
+    val values = remember(points) { points.map { it.value } }
+    TimeChart(
+        dates = dates,
+        values = values,
+        formatTick = ::formatLabValue,
+        bubbleLines = { index ->
+            val point = points[index]
+            buildList {
+                add(DateFormats.dayMonthYear(point.date))
+                add(point.displayValue())
+                when (point.status()) {
+                    LabStatus.BELOW -> add(belowText)
+                    LabStatus.ABOVE -> add(aboveText)
+                    null -> {}
                 }
             }
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-            val first = points.first().date
-            val last = points.last().date
-            if (first == last) {
-                Text(
-                    DateFormats.dayMonthYear(first),
-                    style = labelStyle,
-                    color = labelColor,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                )
-            } else {
-                Text(DateFormats.dayMonthYear(first), style = labelStyle, color = labelColor)
-                Spacer(Modifier.weight(1f))
-                Text(DateFormats.dayMonthYear(last), style = labelStyle, color = labelColor)
-            }
-        }
-    }
+        },
+        description = description,
+        domainMin = min,
+        domainMax = max,
+        band = if (low != null || high != null) low to high else null,
+        bandLabel = stringResource(R.string.lab_band_label),
+        curveColor = primary,
+        pointColor = { index -> if (points[index].status() == null) inRangeColor else outsideColor },
+        pointHollow = { index -> points[index].qualifier != LabQualifier.EXACT },
+        lastLabel = formatLabValue(points.last().value),
+    )
 }
 
 /** Scrollable modal sheet, modeled on the profile editors. */

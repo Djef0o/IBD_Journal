@@ -41,11 +41,15 @@ android {
         applicationId = "fr.ibdjournal.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 19
-        versionName = "1.17"
+        versionCode = 20
+        versionName = "1.18"
     }
 
     buildTypes {
+        debug {
+            // Installs beside the release app so testing never touches its data.
+            applicationIdSuffix = ".debug"
+        }
         release {
             // R8: removes unused code (mainly material-icons-extended) and optimizes.
             isMinifyEnabled = true

@@ -34,4 +34,5 @@
         <item quantity="one">Observance 30 j : %1$d/%2$d prise (%3$d %%)</item>
         <item quantity="other">Observance 30 j : %1$d/%2$d prises (%3$d %%)</item>
     </plurals>
+    <string name="lab_band_label">Norme du labo</string>
 </resources>

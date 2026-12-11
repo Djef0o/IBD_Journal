@@ -34,4 +34,5 @@
         <item quantity="one">Aderenza (30 giorni): %1$d/%2$d assunzione (%3$d%%)</item>
         <item quantity="other">Aderenza (30 giorni): %1$d/%2$d assunzioni (%3$d%%)</item>
     </plurals>
+    <string name="lab_band_label">Intervallo del laboratorio</string>
 </resources>

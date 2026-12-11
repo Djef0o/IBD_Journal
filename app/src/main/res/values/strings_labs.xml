@@ -34,4 +34,5 @@
         <item quantity="one">Adherence (30 days): %1$d/%2$d dose taken (%3$d%%)</item>
         <item quantity="other">Adherence (30 days): %1$d/%2$d doses taken (%3$d%%)</item>
     </plurals>
+    <string name="lab_band_label">Lab range</string>
 </resources>

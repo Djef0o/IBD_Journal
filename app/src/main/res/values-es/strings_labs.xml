@@ -34,4 +34,5 @@
         <item quantity="one">Adherencia (30 días): %1$d/%2$d toma (%3$d %%)</item>
         <item quantity="other">Adherencia (30 días): %1$d/%2$d tomas (%3$d %%)</item>
     </plurals>
+    <string name="lab_band_label">Rango del laboratorio</string>
 </resources>

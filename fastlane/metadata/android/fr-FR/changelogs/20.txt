@@ -1,0 +1,1 @@
+Graphiques repensés : courbe de poids lissée avec aire et bulle au doigt ; analyses avec la norme du labo et des points colorés ; barres de selles arrondies et bandes de poussée ; barres « bullet » pour les liens aliments et journées difficiles.

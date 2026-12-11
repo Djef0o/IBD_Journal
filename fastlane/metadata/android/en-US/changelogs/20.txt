@@ -1,0 +1,1 @@
+Redesigned charts: smooth weight curve with a fill and a touch-to-read bubble; lab charts show the lab range and colour each result; rounded stool bars with flare bands; bullet bars for food and hard-day links.

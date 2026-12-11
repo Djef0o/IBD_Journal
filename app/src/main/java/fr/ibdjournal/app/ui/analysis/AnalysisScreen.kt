@@ -2,7 +2,10 @@ package fr.ibdjournal.app.ui.analysis
 
 import android.util.Log
 import android.widget.Toast
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +36,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -394,34 +400,65 @@ private fun FoodLinkRow(link: FoodLink) {
     }
 }
 
-/** Rate of bad days as a bar; the tick marks the usual rate for comparison. */
+/** Rate of bad days as a bullet bar: gradient fill, diamond at the usual rate, percent at the end. */
 @Composable
 private fun RateBar(rate: Double, baseline: Double) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(8.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-    ) {
+    val fraction = rate.toFloat().coerceIn(0f, 1f)
+    val baseFraction = baseline.toFloat().coerceIn(0f, 1f)
+    val color = when {
+        rate <= baseline -> MaterialTheme.colorScheme.primary
+        rate <= baseline * 1.5 -> MaterialTheme.colorScheme.tertiary
+        else -> MaterialTheme.colorScheme.error
+    }
+    val track = MaterialTheme.colorScheme.surfaceVariant
+    val marker = MaterialTheme.colorScheme.onSurface
+    val surface = MaterialTheme.colorScheme.surface
+    val animated by animateFloatAsState(fraction, tween(600), label = "rate")
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier
-                .fillMaxWidth(rate.toFloat().coerceIn(0f, 1f))
-                .height(8.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary),
-        )
-        Box(
-            modifier = Modifier.fillMaxWidth(baseline.toFloat().coerceIn(0f, 1f)).height(8.dp),
-            contentAlignment = Alignment.CenterEnd,
+            modifier = Modifier
+                .weight(1f)
+                .height(16.dp),
+            contentAlignment = Alignment.CenterStart,
         ) {
             Box(
                 Modifier
-                    .width(2.dp)
-                    .height(8.dp)
-                    .background(MaterialTheme.colorScheme.onSurface),
+                    .fillMaxWidth()
+                    .height(12.dp)
+                    .clip(CircleShape)
+                    .background(track),
             )
+            Box(
+                Modifier
+                    .fillMaxWidth(animated)
+                    .height(12.dp)
+                    .clip(CircleShape)
+                    .background(Brush.horizontalGradient(listOf(color.copy(alpha = 0.7f), color))),
+            )
+            Canvas(Modifier.fillMaxSize()) {
+                val cx = size.width * baseFraction
+                val cy = size.height / 2
+                val r = 5.5.dp.toPx()
+                val diamond = Path().apply {
+                    moveTo(cx, cy - r)
+                    lineTo(cx + r, cy)
+                    lineTo(cx, cy + r)
+                    lineTo(cx - r, cy)
+                    close()
+                }
+                drawPath(diamond, surface)
+                drawPath(diamond, marker, style = Stroke(width = 1.5.dp.toPx()))
+            }
         }
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = "${Math.round(rate * 100)}%",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = color,
+            modifier = Modifier.width(38.dp),
+            textAlign = TextAlign.End,
+        )
     }
 }
 

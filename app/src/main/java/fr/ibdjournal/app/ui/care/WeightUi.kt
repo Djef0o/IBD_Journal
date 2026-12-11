@@ -1,14 +1,11 @@
 package fr.ibdjournal.app.ui.care
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,22 +31,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Weight
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.TimeChart
 import fr.ibdjournal.app.ui.formatDecimal
 import fr.ibdjournal.app.ui.settings.settingsRowColors
 import java.util.Locale
@@ -110,6 +102,7 @@ internal fun WeightCard(weights: List<Weight>, onOpenHistory: () -> Unit) {
                 dates = dates,
                 values = values,
                 formatValue = ::formatDecimal,
+                unit = "kg",
                 description = stringResource(R.string.weight_chart_description),
             )
             TextButton(onClick = onOpenHistory, modifier = Modifier.align(Alignment.End)) {
@@ -130,6 +123,7 @@ internal fun PeriodTimeSeries(
     formatValue: (Double) -> String,
     description: String,
     defaultPeriod: ChartPeriod = ChartPeriod.SIX_MONTHS,
+    unit: String? = null,
 ) {
     // Index of the first point of each window; -1 = no point in the window.
     val windowStart = remember(dates) {
@@ -155,17 +149,31 @@ internal fun PeriodTimeSeries(
             )
         }
     }
+    val shownValues = values.subList(from, values.size)
+    if (shownValues.size >= 2) {
+        val delta = shownValues.last() - shownValues.first()
+        // Rounded like the displayed weights: "+0,0" would read as a change.
+        if (abs(delta) >= 0.05) {
+            val amount = String.format(Locale.getDefault(), "%+.1f", delta) + (unit?.let { " $it" } ?: "")
+            Text(
+                text = stringResource(R.string.weight_period_change, amount),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
     TimeSeriesChart(
         dates = dates.subList(from, dates.size),
-        values = values.subList(from, values.size),
+        values = shownValues,
         formatValue = formatValue,
         description = description,
+        unit = unit,
     )
 }
 
 /**
- * Curve of a value over time, x-positions proportional to elapsed time; the vertical axis
- * spans the lowest and highest values. [dates] chronological, non-empty, same size as [values].
+ * Curve of a value over time, drawn by the shared [TimeChart]; [unit] is appended to the
+ * touch bubble's value. [dates] chronological, non-empty, same size as [values].
  */
 @Composable
 internal fun TimeSeriesChart(
@@ -173,82 +181,23 @@ internal fun TimeSeriesChart(
     values: List<Double>,
     formatValue: (Double) -> String,
     description: String,
+    unit: String? = null,
 ) {
-    val min = values.min()
-    val max = values.max()
-    val lineColor = MaterialTheme.colorScheme.primary
-    val gridColor = MaterialTheme.colorScheme.outlineVariant
-    val labelStyle = MaterialTheme.typography.labelSmall
-    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-
-    Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().height(160.dp)) {
-            Column(
-                modifier = Modifier.fillMaxHeight().padding(end = 8.dp),
-                verticalArrangement = if (min == max) Arrangement.Center else Arrangement.SpaceBetween,
-                horizontalAlignment = Alignment.End,
-            ) {
-                Text(formatValue(max), style = labelStyle, color = labelColor)
-                if (min != max) Text(formatValue(min), style = labelStyle, color = labelColor)
-            }
-            Canvas(
-                Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .semantics { contentDescription = description }
-            ) {
-                val pad = 8.dp.toPx()
-                val width = size.width - 2 * pad
-                val height = size.height - 2 * pad
-
-                fun x(index: Int): Float = pad + width * timeFraction(dates, index) { it }
-                fun y(value: Double): Float =
-                    if (max == min) size.height / 2
-                    else pad + height * ((max - value) / (max - min)).toFloat()
-
-                // Minimum and maximum markers, in subtle dotted lines.
-                val dash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
-                listOf(y(max), y(min)).distinct().forEach { lineY ->
-                    drawLine(
-                        color = gridColor,
-                        start = Offset(0f, lineY),
-                        end = Offset(size.width, lineY),
-                        strokeWidth = 1.dp.toPx(),
-                        pathEffect = dash,
-                    )
-                }
-                if (values.size > 1) {
-                    val path = Path()
-                    values.forEachIndexed { index, value ->
-                        if (index == 0) path.moveTo(x(index), y(value))
-                        else path.lineTo(x(index), y(value))
-                    }
-                    drawPath(path, lineColor, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
-                }
-                val radius = 4.dp.toPx()
-                values.forEachIndexed { index, value ->
-                    drawCircle(lineColor, radius = radius, center = Offset(x(index), y(value)))
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-            val first = dates.first()
-            val last = dates.last()
-            if (first == last) {
-                Text(
-                    DateFormats.dayMonthYear(first),
-                    style = labelStyle,
-                    color = labelColor,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                )
-            } else {
-                Text(DateFormats.dayMonthYear(first), style = labelStyle, color = labelColor)
-                Spacer(Modifier.weight(1f))
-                Text(DateFormats.dayMonthYear(last), style = labelStyle, color = labelColor)
-            }
-        }
-    }
+    val primary = MaterialTheme.colorScheme.primary
+    TimeChart(
+        dates = dates,
+        values = values,
+        formatTick = formatValue,
+        bubbleLines = { index ->
+            listOf(
+                DateFormats.dayMonthYear(dates[index]),
+                formatValue(values[index]) + (unit?.let { " $it" } ?: ""),
+            )
+        },
+        description = description,
+        curveColor = primary,
+        pointColor = { primary },
+    )
 }
 
 /** All weighings, most recent first; a tap opens the entry. */

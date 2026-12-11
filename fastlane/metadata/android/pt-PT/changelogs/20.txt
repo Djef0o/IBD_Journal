@@ -1,0 +1,1 @@
+Gráficos redesenhados: curva de peso suavizada com área e bolha ao toque; análises com o intervalo do laboratório e pontos coloridos; barras de fezes arredondadas e faixas de crise; barras «bullet» para as ligações com alimentos e dias difíceis.
