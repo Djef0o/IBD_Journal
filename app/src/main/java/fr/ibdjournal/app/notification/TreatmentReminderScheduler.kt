@@ -36,8 +36,11 @@ import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.care.nameRes
 import fr.ibdjournal.app.ui.labelRes
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.plus
 import javax.inject.Inject
 import javax.inject.Singleton
 import fr.ibdjournal.app.calendar.CalendarSync
@@ -89,8 +92,22 @@ class TreatmentReminderScheduler @Inject constructor(
             calendarSync.sync(medication)
         } else {
             schedule(Kind.MEDICATION, medication.id, medication.schedule.nextIfEnabled(after))
-            schedule(Kind.REFILL, medication.id, medication.nextRefillAlert(after))
+            schedule(Kind.REFILL, medication.id, refillAlertAt(medication, after))
         }
+    }
+
+    /**
+     * Next reorder alarm: the planned alert, or — counted stock already inside the lead window —
+     * a single nudge at the next dose hour. The nudge fires once per stock level and re-arms when
+     * a refill raises the stock, so a box never produces a stream of "order" alerts.
+     */
+    private suspend fun refillAlertAt(medication: Medication, after: LocalDateTime): LocalDateTime? {
+        medication.nextRefillAlert(after)?.let { return it }
+        val left = medication.stockDoses ?: return null
+        val fired = prefs.refillFiredStock(medication.id)
+        if (fired != null && left <= fired) return null
+        return after.date.atTime(medication.schedule.hour, medication.schedule.minute).takeIf { it > after }
+            ?: after.date.plus(1, DateTimeUnit.DAY).atTime(medication.schedule.hour, medication.schedule.minute)
     }
 
     suspend fun schedule(checkup: Checkup, after: LocalDateTime = now()) {
@@ -263,7 +280,10 @@ class TreatmentReminderScheduler @Inject constructor(
             Kind.REFILL -> {
                 val medication = data.medications.firstOrNull { it.id == id } ?: return
                 if (!medication.refillAlert) return
-                schedule(kind, id, medication.nextRefillAlert(firedAt))
+                // Record the level first: the reschedule below must see this fire as consumed.
+                val left = medication.stockDoses
+                if (left != null) prefs.setRefillFiredStock(id, left)
+                schedule(kind, id, refillAlertAt(medication, firedAt))
                 showRefill(medication, firedAt)
             }
             Kind.CHECKUP -> {
@@ -496,9 +516,11 @@ class TreatmentReminderScheduler @Inject constructor(
         NotificationManagerCompat.from(context).cancel(Kind.WEIGH_IN.path, 0)
     }
 
-    /** "Remember to reorder": before the next intake or before the stock runs out. */
+    /** "Remember to reorder": before the stock runs out at the posology, before the next intake or before the entered end date. */
     private fun showRefill(medication: Medication, after: LocalDateTime) {
-        val text = when (medication.refillBasis) {
+        val text = medication.stockOutDate(after.date)?.let { end ->
+            context.getString(R.string.refill_reminder_text_stock, medication.name, DateFormats.weekdayDayMonth(end))
+        } ?: when (medication.refillBasis) {
             RefillBasis.BEFORE_DOSE -> medication.schedule.nextOccurrence(after)?.let { dose ->
                 context.getString(
                     R.string.refill_reminder_text_dose,

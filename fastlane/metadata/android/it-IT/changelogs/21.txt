@@ -1,0 +1,1 @@
+Widget: quadratini dei giorni allineati e barre più spesse nella vista dettagliata. Corretto: gli avvisi di riordino ora seguono la scorta contata e la posologia — un avviso per confezione.

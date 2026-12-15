@@ -1,0 +1,1 @@
+Widgets : pastilles des jours alignées et barres plus épaisses dans la vue détaillée. Corrigé : les alertes de commande suivent désormais le stock compté et la posologie — une alerte par boîte.

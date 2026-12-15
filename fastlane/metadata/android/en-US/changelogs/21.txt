@@ -1,0 +1,1 @@
+Widgets: the day squares are aligned and the detailed bars are thicker. Fixed: reorder alerts now follow the counted stock and the posology — one alert per box.

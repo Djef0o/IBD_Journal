@@ -9,6 +9,9 @@
     <string name="widget_week_summary_none">Nessuna evacuazione negli ultimi 7 giorni</string>
     <string name="widget_week_empty">Apri IBD Journal una volta per riempire questo widget.</string>
     <string name="widget_week_description">Evacuazioni al giorno negli ultimi 7 giorni (● = sangue). Visibile nella schermata Home senza PIN.</string>
+    <string name="widget_week_today">oggi %1$d</string>
+    <string name="widget_week_blood_word">sangue</string>
+    <string name="widget_week_today_label">oggi</string>
     <string name="weigh_in_channel">Promemoria peso</string>
     <string name="weigh_in_title">Peso</string>
     <string name="weigh_in_text">È ora di pesarti. Scrivi qui il tuo peso in kg.</string>

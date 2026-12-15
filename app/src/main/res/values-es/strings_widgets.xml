@@ -9,6 +9,9 @@
     <string name="widget_week_summary_none">Ninguna deposición en los últimos 7 días</string>
     <string name="widget_week_empty">Abre IBD Journal una vez para rellenar este widget.</string>
     <string name="widget_week_description">Deposiciones por día en los últimos 7 días (● = sangre). Visible en tu pantalla de inicio sin el PIN.</string>
+    <string name="widget_week_today">hoy %1$d</string>
+    <string name="widget_week_blood_word">sangre</string>
+    <string name="widget_week_today_label">hoy</string>
     <string name="weigh_in_channel">Recordatorio de pesaje</string>
     <string name="weigh_in_title">Pesaje</string>
     <string name="weigh_in_text">Es hora de pesarte. Escribe tu peso en kg aquí mismo.</string>

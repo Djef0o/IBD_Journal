@@ -6,4 +6,5 @@
     <color name="widget_accent">#7FD1B6</color>
     <color name="widget_on_accent">#00382A</color>
     <color name="widget_blood">#F2B8B5</color>
+    <color name="widget_track">#2C322B</color>
 </resources>

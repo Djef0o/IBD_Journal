@@ -117,7 +117,8 @@ fun MedicationEditorSheet(
         lowStockDoses = lowStockText.toIntOrNull() ?: DEFAULT_LOW_STOCK_DOSES,
     )
     // In "end of stock" mode, the alert makes no sense without the date.
-    val refillIncomplete = refillAlert && draft.refillBasis == RefillBasis.STOCK_END && stockEndDate == null
+    val refillIncomplete = refillAlert && draft.refillBasis == RefillBasis.STOCK_END &&
+        stockEndDate == null && draft.stockDoses == null
 
     EditorSheet(
         title = stringResource(if (initial == null) R.string.treatment_add else R.string.treatment_edit),

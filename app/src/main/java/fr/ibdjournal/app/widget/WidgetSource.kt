@@ -74,6 +74,7 @@ class WidgetSource @Inject constructor(
 
     private companion object {
         const val FILE_NAME = "week_widget.bin"
-        const val KEPT_DAYS = 13
+        // 14 days: the current week plus the previous one, for the trend in the widget.
+        const val KEPT_DAYS = 14
     }
 }
