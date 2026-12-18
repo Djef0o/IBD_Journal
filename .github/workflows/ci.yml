@@ -72,6 +72,9 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-boot-timeout: 900
+          # The action auto-detects KVM from CPU flags, which read as absent on some fleets
+          # even when /dev/kvm exists; emulator 37 refuses to run without acceleration.
+          disable-linux-hw-accel: false
           script: ./gradlew --no-daemon :app:connectedDebugAndroidTest
 
       - name: Test reports
