@@ -43,6 +43,7 @@ android {
         targetSdk = 37
         versionCode = 21
         versionName = "1.19"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -76,6 +77,11 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    // Regression tests drive the real UI: no animation, or the test races them.
+    testOptions {
+        animationsDisabled = true
     }
 }
 
@@ -144,4 +150,13 @@ dependencies {
     implementation(libs.androidx.biometric)
     implementation(libs.zip4j)
     implementation(libs.androidx.lifecycle.process)
+
+    // Regression tests: drive the real UI on a device or emulator (see .github/workflows/ci.yml).
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    // Pinned: the version Compose pulls crashes on API 37 (InputManager.getInstance).
+    androidTestImplementation(libs.androidx.test.espresso.core)
+    // Adds the Compose test activity to the debug manifest only.
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
