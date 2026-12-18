@@ -49,32 +49,37 @@ jobs:
           if-no-files-found: ignore
 
   ui:
-    # Linux runners of this fleet have no /dev/kvm and emulator 37 refuses software CPU
-    # emulation; macOS runners virtualize the emulator with their own hypervisor.
-    runs-on: macos-15
+    # Hosted runners cannot run the emulator: the Linux fleet has no /dev/kvm (and emulator
+    # 37 refuses software CPU emulation), macOS runners die silently. The journey therefore
+    # runs on the maintainer's workstation, which has KVM and the AVD; when it is offline the
+    # job simply waits. Unit tests still gate every push from GitHub's own runners.
+    runs-on: [self-hosted, linux, kvm]
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      # KVM is not guaranteed on GitHub runners: without it the action boots the emulator in
-      # software, so the lean AOSP image and a long boot timeout keep the job viable either way.
       - name: Instrumented regression journey
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: arm64-v8a
-          target: default
-          profile: pixel_6
-          disable-animations: true
-          emulator-boot-timeout: 900
-          script: ./gradlew --no-daemon :app:connectedDebugAndroidTest
+        env:
+          ANDROID_HOME: /home/djefoo/Android/Sdk
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          started=
+          if ! adb devices | grep -q '^emulator-'; then
+            started=1
+            nohup "$ANDROID_HOME/emulator/emulator" -avd Medium_Phone_API_37.0 \
+              -no-window -no-audio -no-boot-anim -no-snapshot > /tmp/emu_ci.log 2>&1 &
+          fi
+          adb wait-for-device
+          for i in $(seq 1 90); do
+            [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+            sleep 2
+          done
+          status=0
+          ./gradlew --no-daemon :app:connectedDebugAndroidTest || status=$?
+          if [ -n "$started" ]; then adb -s emulator-5554 emu kill 2>/dev/null || true; fi
+          exit "$status"
 
       - name: Test reports
         if: always()
