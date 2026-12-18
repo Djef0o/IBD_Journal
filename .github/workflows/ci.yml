@@ -49,7 +49,9 @@ jobs:
           if-no-files-found: ignore
 
   ui:
-    runs-on: ubuntu-24.04
+    # Linux runners of this fleet have no /dev/kvm and emulator 37 refuses software CPU
+    # emulation; macOS runners virtualize the emulator with their own hypervisor.
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -67,14 +69,11 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          arch: x86_64
+          arch: arm64-v8a
           target: default
           profile: pixel_6
           disable-animations: true
           emulator-boot-timeout: 900
-          # The action auto-detects KVM from CPU flags, which read as absent on some fleets
-          # even when /dev/kvm exists; emulator 37 refuses to run without acceleration.
-          disable-linux-hw-accel: false
           script: ./gradlew --no-daemon :app:connectedDebugAndroidTest
 
       - name: Test reports
