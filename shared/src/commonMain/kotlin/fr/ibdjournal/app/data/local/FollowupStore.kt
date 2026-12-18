@@ -76,7 +76,7 @@ fun Appointment.toAppointmentEntity() = AppointmentEntity(
 )
 
 @Dao
-interface ExtraSymptomDao {
+interface ExtraSymptomDao : BulkDao<ExtraSymptomEntity> {
     @Query("SELECT * FROM extra_symptoms ORDER BY dateEpochDay")
     fun observeAll(): Flow<List<ExtraSymptomEntity>>
 
@@ -92,15 +92,12 @@ interface ExtraSymptomDao {
     @Query("DELETE FROM extra_symptoms WHERE dateEpochDay = :dateEpochDay")
     suspend fun delete(dateEpochDay: Long)
 
-    @Insert
-    suspend fun insertAll(entries: List<ExtraSymptomEntity>)
-
     @Query("DELETE FROM extra_symptoms")
     suspend fun deleteAll()
 }
 
 @Dao
-interface DoctorQuestionDao {
+interface DoctorQuestionDao : BulkDao<DoctorQuestionEntity> {
     @Query("SELECT * FROM doctor_questions ORDER BY done, createdAt, id")
     fun observeAll(): Flow<List<DoctorQuestionEntity>>
 
@@ -113,15 +110,12 @@ interface DoctorQuestionDao {
     @Query("DELETE FROM doctor_questions WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Insert
-    suspend fun insertAll(questions: List<DoctorQuestionEntity>)
-
     @Query("DELETE FROM doctor_questions")
     suspend fun deleteAll()
 }
 
 @Dao
-interface AppointmentDao {
+interface AppointmentDao : BulkDao<AppointmentEntity> {
     @Query("SELECT * FROM appointments ORDER BY at, id")
     fun observeAll(): Flow<List<AppointmentEntity>>
 
@@ -133,9 +127,6 @@ interface AppointmentDao {
 
     @Query("DELETE FROM appointments WHERE id = :id")
     suspend fun deleteById(id: Long)
-
-    @Insert
-    suspend fun insertAll(appointments: List<AppointmentEntity>)
 
     @Query("DELETE FROM appointments")
     suspend fun deleteAll()

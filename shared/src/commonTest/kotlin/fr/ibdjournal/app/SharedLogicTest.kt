@@ -3,6 +3,7 @@ package fr.ibdjournal.app
 import fr.ibdjournal.app.data.model.DoseLog
 import fr.ibdjournal.app.data.model.DoseStatus
 import fr.ibdjournal.app.domain.Adherence
+import fr.ibdjournal.app.domain.CalendarEventSpec
 import fr.ibdjournal.app.domain.adherence
 import fr.ibdjournal.app.domain.dosesOn
 import fr.ibdjournal.app.domain.occurrencesBetween
@@ -134,7 +135,7 @@ class ReminderScheduleTest {
         val dose = injection.doseEvent()!!
         val refill = injection.refillEvent()!!
 
-        assertEquals("dose:4", dose.key)
+        assertEquals("dose:4", CalendarEventSpec.keyOf(dose.kind, dose.itemId))
         assertEquals("2026-11-02T08:00", dose.start.toString())
         // Refill series: same rhythm, 7 days before each dose.
         assertEquals("2026-10-26T08:00", refill.start.toString())

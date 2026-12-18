@@ -39,7 +39,7 @@ class AutoLock @Inject constructor(private val vault: Vault) : DefaultLifecycleO
         }
     }
 
-    private companion object {
+    internal companion object {
         const val DELAY_MS = 60_000L
     }
 }

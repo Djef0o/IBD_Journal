@@ -317,19 +317,9 @@ fun CareContent(
                 WeightCard(weights = weights, onOpenHistory = { weightHistory = true })
             }
 
-            Text(
-                text = stringResource(R.string.lab_results_title),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
-            )
+            SectionTitle(stringResource(R.string.lab_results_title))
             LabSummaryCard(labResults = labResults, onOpen = onOpenLabs)
-            Text(
-                text = stringResource(R.string.travel_title),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
-            )
+            SectionTitle(stringResource(R.string.travel_title))
             ListItem(
                 headlineContent = { Text(stringResource(R.string.travel_row_title)) },
                 supportingContent = { Text(stringResource(R.string.travel_row_desc)) },
@@ -469,6 +459,16 @@ private fun PermissionCard(onGrant: () -> Unit) {
             TextButton(onClick = onGrant) { Text(stringResource(R.string.notification_permission_grant)) }
         }
     }
+}
+
+@Composable
+internal fun SectionTitle(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+    )
 }
 
 @Composable

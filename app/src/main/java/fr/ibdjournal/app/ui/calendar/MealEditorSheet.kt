@@ -182,25 +182,12 @@ fun MealEditorContent(
             maxLines = 6,
         )
 
-        // Photo.
+        // Photo: the picked one replaces the existing one until removed.
+        val photo = photoUri ?: if (!removePhoto) existingPhoto else null
         when {
-            photoUri != null -> {
+            photo != null -> {
                 AsyncImage(
-                    model = photoUri,
-                    contentDescription = stringResource(R.string.photo),
-                    modifier = Modifier
-                        .size(120.dp)
-                        .clip(RoundedCornerShape(12.dp)),
-                    contentScale = ContentScale.Crop,
-                )
-                TextButton(onClick = onPhotoRemoved) {
-                    Text(stringResource(R.string.remove_photo))
-                }
-            }
-
-            !removePhoto && existingPhoto != null -> {
-                AsyncImage(
-                    model = existingPhoto,
+                    model = photo,
                     contentDescription = stringResource(R.string.photo),
                     modifier = Modifier
                         .size(120.dp)

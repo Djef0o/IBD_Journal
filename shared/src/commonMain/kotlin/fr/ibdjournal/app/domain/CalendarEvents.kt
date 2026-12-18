@@ -31,9 +31,6 @@ data class CalendarEventSpec(
     val repeatEvery: Int,
     val repeatUnit: RepeatUnit,
 ) {
-    /** Stable identifier of the item ("dose:12"), to find the created event again. */
-    val key: String get() = keyOf(kind, itemId)
-
     companion object {
         fun keyOf(kind: CalendarEventKind, itemId: Long) = "${kind.name.lowercase()}:$itemId"
     }

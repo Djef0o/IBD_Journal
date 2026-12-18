@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Stool
 import fr.ibdjournal.app.domain.covers
+import fr.ibdjournal.app.ui.BorderedCard
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.calendar.BristolIcon
 import fr.ibdjournal.app.ui.formatDecimal
@@ -156,13 +157,7 @@ private fun MonthCard(
         (1..month.numberOfDays).map { month.onDay(it) }.filter { date -> state.flares.any { it.covers(date) } }.toSet()
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(14.dp)) {
+    BorderedCard(shape = 24.dp, padding = 14.dp) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -229,7 +224,6 @@ private fun MonthCard(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        }
     }
 }
 
@@ -326,17 +320,12 @@ private fun Legend() {
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = stringResource(R.string.history_legend),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        val label: @Composable (String) -> Unit = { text ->
+            Text(text = text, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        label(stringResource(R.string.history_legend))
         Spacer(Modifier.width(8.dp))
-        Text(
-            text = "0",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        label("0")
         Spacer(Modifier.width(4.dp))
         for (type in 0..7) {
             Box(
@@ -348,11 +337,7 @@ private fun Legend() {
             )
         }
         Spacer(Modifier.width(4.dp))
-        Text(
-            text = "7",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        label("7")
     }
 }
 
@@ -363,13 +348,7 @@ private fun StatsCard(
     showLastWeek: Boolean,
     stoolsByDay: Map<LocalDate, List<Stool>>,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(18.dp)) {
+    BorderedCard {
             Text(
                 text = stringResource(R.string.history_month).uppercase(),
                 style = MaterialTheme.typography.labelMedium,
@@ -470,7 +449,6 @@ private fun StatsCard(
                     }
                 }
             }
-        }
     }
 }
 
@@ -493,13 +471,7 @@ private fun RecentDays(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
         )
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
-            Column {
+        BorderedCard(shape = 20.dp, padding = 0.dp) {
                 days.forEachIndexed { index, (date, stools) ->
                     val stool = stools.maxByOrNull { it.createdAt } ?: return@forEachIndexed
                     Row(
@@ -545,7 +517,6 @@ private fun RecentDays(
                         )
                     }
                 }
-            }
         }
     }
 }

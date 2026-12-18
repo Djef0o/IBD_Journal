@@ -66,6 +66,7 @@ import fr.ibdjournal.app.R
 import fr.ibdjournal.app.security.PinResult
 import fr.ibdjournal.app.security.Vault
 import fr.ibdjournal.app.security.VaultState
+import fr.ibdjournal.app.ui.IconHeader
 import fr.ibdjournal.app.ui.emergency.EmergencyData
 import fr.ibdjournal.app.ui.emergency.EmergencySheet
 import fr.ibdjournal.app.ui.emergency.UrgentNeedCard
@@ -347,16 +348,7 @@ fun SecurityUpgradeScreen(viewModel: SecurityViewModel) {
 
 @Composable
 private fun Header(icon: ImageVector, title: String, text: String, showIcon: Boolean = true) {
-    if (showIcon) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(56.dp))
-    }
-    Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
+    IconHeader(icon = icon, title = title, text = text, centered = true, showIcon = showIcon)
 }
 
 // --- Lock screen ---

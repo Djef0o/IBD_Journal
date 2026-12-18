@@ -308,11 +308,11 @@ private fun SteroidEditorSheet(
                 color = MaterialTheme.colorScheme.error,
             )
         }
-        FilledTonalButton(onClick = { steps.add(StepDraft()) }, modifier = Modifier.align(Alignment.End)) {
-            Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.steroid_add_step))
-        }
+        AddButton(
+            onClick = { steps.add(StepDraft()) },
+            modifier = Modifier.align(Alignment.End),
+            label = stringResource(R.string.steroid_add_step),
+        )
 
         if (course != null) {
             Text(

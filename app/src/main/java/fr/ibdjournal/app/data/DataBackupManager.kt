@@ -25,8 +25,8 @@ import javax.inject.Singleton
 class DataBackupManager @Inject constructor(
     private val vault: Vault,
     private val reminders: TreatmentReminderScheduler,
+    private val json: Json,
 ) {
-    private val json = Json { ignoreUnknownKeys = true }
 
     suspend fun exportData(outputStream: OutputStream, password: CharArray) = withContext(Dispatchers.IO) {
         outputStream.use { output ->

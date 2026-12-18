@@ -10,9 +10,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -88,6 +92,40 @@ internal fun EditorOptionalDateRow(
             onDismiss = { pick = false },
             onPick = onChange,
         )
+    }
+}
+
+/** Small muted explanation below a field. */
+@Composable
+internal fun Hint(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** "− value +" counter between [IntRange.first] and [IntRange.last]. */
+@Composable
+internal fun CounterRow(value: Int, range: IntRange, onChange: (Int) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { onChange(value - 1) }, enabled = value > range.first) {
+            Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.decrease))
+        }
+        Text(value.toString(), style = MaterialTheme.typography.titleMedium)
+        IconButton(onClick = { onChange(value + 1) }, enabled = value < range.last) {
+            Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.increase))
+        }
+    }
+}
+
+/** Filled tonal button with a plus icon, for the "add" action of the lists and editors. */
+@Composable
+internal fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier, label: String = stringResource(R.string.add)) {
+    FilledTonalButton(onClick = onClick, modifier = modifier) {
+        Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(label)
     }
 }
 

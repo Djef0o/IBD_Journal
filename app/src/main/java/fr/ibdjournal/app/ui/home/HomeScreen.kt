@@ -56,6 +56,8 @@ import fr.ibdjournal.app.data.model.MealType
 import fr.ibdjournal.app.data.model.Stool
 import fr.ibdjournal.app.data.model.DoseStatus
 import fr.ibdjournal.app.domain.DoseDue
+import fr.ibdjournal.app.ui.BorderedCard
+import fr.ibdjournal.app.ui.CardTitle
 import fr.ibdjournal.app.ui.summaryText
 import fr.ibdjournal.app.ui.calendar.BristolIcon
 import fr.ibdjournal.app.ui.calendar.CalendarUiState
@@ -319,13 +321,7 @@ private fun FlareCard(flare: Flare, today: LocalDate) {
 @Composable
 private fun SummaryCard(stools: List<Stool>, meals: List<Meal>) {
     val average = stools.filter { it.isRealStool }.map { it.bristolType }.average().takeIf { !it.isNaN() }
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(18.dp)) {
+    BorderedCard(shape = 24.dp) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -345,27 +341,14 @@ private fun SummaryCard(stools: List<Stool>, meals: List<Meal>) {
                 }
             }
             Spacer(Modifier.height(14.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val realCount = stools.count { it.isRealStool }
-                Stat(
-                    value = realCount.toString(),
-                    label = pluralStringResource(R.plurals.stools_label, realCount, realCount),
-                    modifier = Modifier.weight(1f),
+            val realCount = stools.count { it.isRealStool }
+            StatRow(
+                listOf(
+                    realCount.toString() to pluralStringResource(R.plurals.stools_label, realCount, realCount),
+                    meals.size.toString() to pluralStringResource(R.plurals.meals_label, meals.size, meals.size),
+                    (average?.let { formatDecimal(it) } ?: "—") to stringResource(R.string.home_stat_bristol),
                 )
-                VerticalSeparator()
-                Stat(
-                    value = meals.size.toString(),
-                    label = pluralStringResource(R.plurals.meals_label, meals.size, meals.size),
-                    modifier = Modifier.weight(1f),
-                )
-                VerticalSeparator()
-                Stat(
-                    value = average?.let { formatDecimal(it) } ?: "—",
-                    label = stringResource(R.string.home_stat_bristol),
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
+            )
     }
 }
 
@@ -382,6 +365,17 @@ private fun Stat(value: String, label: String, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** One row of [Stat] separated by vertical separators. */
+@Composable
+private fun StatRow(entries: List<Pair<String, String>>) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        entries.forEachIndexed { index, (value, label) ->
+            if (index > 0) VerticalSeparator()
+            Stat(value = value, label = label, modifier = Modifier.weight(1f))
+        }
     }
 }
 
@@ -629,42 +623,18 @@ private fun FeedRow(entry: FeedEntry, onClick: () -> Unit) {
 
 @Composable
 private fun WeekCard(stools: List<Stool>, meals: List<Meal>, average: Double?) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(18.dp)) {
-            Text(
-                text = stringResource(R.string.home_week).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+    BorderedCard {
+        CardTitle(stringResource(R.string.home_week))
+        Spacer(Modifier.height(12.dp))
+            // Days without a stool (type 0) and false urges are not stools.
+            val realCount = stools.count { it.isRealStool }
+            StatRow(
+                listOf(
+                    realCount.toString() to pluralStringResource(R.plurals.stools_label, realCount, realCount),
+                    (average?.let { formatDecimal(it) } ?: "—") to stringResource(R.string.home_week_avg),
+                    meals.size.toString() to stringResource(R.string.home_week_meals),
+                )
             )
-            Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // Days without a stool (type 0) and false urges are not stools.
-                val realCount = stools.count { it.isRealStool }
-                Stat(
-                    value = realCount.toString(),
-                    label = pluralStringResource(R.plurals.stools_label, realCount, realCount),
-                    modifier = Modifier.weight(1f),
-                )
-                VerticalSeparator()
-                Stat(
-                    value = average?.let { formatDecimal(it) } ?: "—",
-                    label = stringResource(R.string.home_week_avg),
-                    modifier = Modifier.weight(1f),
-                )
-                VerticalSeparator()
-                Stat(
-                    value = meals.size.toString(),
-                    label = stringResource(R.string.home_week_meals),
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
     }
 }
 
@@ -714,19 +684,8 @@ private fun ReminderCard(hour: Int, minute: Int) {
 /** Today's doses: quick confirmation, tapping the active status again cancels it. */
 @Composable
 private fun DosesCard(doses: List<DoseDue>, onDose: (DoseDue, DoseStatus) -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(18.dp)) {
-            Text(
-                text = stringResource(R.string.home_doses_title).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    BorderedCard {
+        CardTitle(stringResource(R.string.home_doses_title))
             doses.forEach { dose ->
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -764,6 +723,5 @@ private fun DosesCard(doses: List<DoseDue>, onDose: (DoseDue, DoseStatus) -> Uni
                     )
                 }
             }
-        }
     }
 }

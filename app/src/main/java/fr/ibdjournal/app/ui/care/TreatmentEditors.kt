@@ -208,7 +208,7 @@ private fun RefillEditor(
         }
         if (medication.refillAlert) {
             when (medication.refillBasis) {
-                RefillBasis.BEFORE_DOSE -> RefillHint(stringResource(R.string.refill_hint_dose, REFILL_LEAD_DAYS))
+                RefillBasis.BEFORE_DOSE -> Hint(stringResource(R.string.refill_hint_dose, REFILL_LEAD_DAYS))
                 RefillBasis.STOCK_END -> {
                     FieldRow(
                         label = stringResource(R.string.refill_stock_end),
@@ -217,10 +217,10 @@ private fun RefillEditor(
                     ) {
                         TextButton(onClick = { pickDate = true }) { Text(stringResource(R.string.modify)) }
                     }
-                    RefillHint(stringResource(R.string.refill_hint_stock, REFILL_LEAD_DAYS))
+                    Hint(stringResource(R.string.refill_hint_stock, REFILL_LEAD_DAYS))
                 }
             }
-            refillStatus(medication)?.let { RefillHint(it) }
+            refillStatus(medication)?.let { Hint(it) }
         }
     }
 
@@ -232,15 +232,6 @@ private fun RefillEditor(
             onPick = onStockEnd,
         )
     }
-}
-
-@Composable
-private fun RefillHint(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 /** "Order: alert on Monday, November 23 at 08:00", or null without an upcoming alert. */
@@ -404,36 +395,15 @@ internal fun EditorSheet(
     onDelete: (() -> Unit)?,
     content: @Composable () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    AppModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-            )
-            content()
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (onDelete != null) {
-                    TextButton(onClick = onDelete) {
-                        Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
-                    }
-                }
-                Spacer(Modifier.weight(1f))
-                Button(onClick = onSave, enabled = canSave) { Text(stringResource(R.string.save)) }
-            }
-        }
+    LabSheet(onDismiss = onDismiss) {
+        EditorTitle(title)
+        content()
+        EditorFooter(
+            canDelete = onDelete != null,
+            canSave = canSave,
+            onDelete = { onDelete?.invoke() },
+            onSave = onSave,
+        )
     }
 }
 
@@ -495,15 +465,11 @@ private fun ScheduleEditor(
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(
-                    onClick = { onChange(schedule.copy(repeatEvery = schedule.repeatEvery - 1)) },
-                    enabled = schedule.repeatEvery > 1,
-                ) { Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.decrease)) }
-                Text(schedule.repeatEvery.toString(), style = MaterialTheme.typography.titleMedium)
-                IconButton(
-                    onClick = { onChange(schedule.copy(repeatEvery = schedule.repeatEvery + 1)) },
-                    enabled = schedule.repeatEvery < MAX_REPEAT_EVERY,
-                ) { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.increase)) }
+                CounterRow(
+                    value = schedule.repeatEvery,
+                    range = 1..MAX_REPEAT_EVERY,
+                    onChange = { onChange(schedule.copy(repeatEvery = it)) },
+                )
             }
         }
         FieldRow(

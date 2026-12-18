@@ -32,8 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -58,6 +56,10 @@ private fun parseWeight(text: String): Double? =
     text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it in WEIGHT_RANGE }
 
 private fun Weight.display(): String = "${formatDecimal(kg)} kg"
+
+/** Signed change rounded to one decimal, or null when it would read as no change. */
+private fun formatDelta(delta: Double): String? =
+    if (abs(delta) < 0.05) null else String.format(Locale.getDefault(), "%+.1f", delta)
 
 /** Most recent first; on equal dates, the last entered. */
 private val newestWeightFirst: Comparator<Weight> =
@@ -88,12 +90,11 @@ internal fun WeightCard(weights: List<Weight>, onOpenHistory: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (previous != null) {
-                val delta = latest.kg - previous.kg
                 val since = DateFormats.dayMonthYear(previous.date)
+                val amount = formatDelta(latest.kg - previous.kg)
                 Text(
-                    // Rounded like the displayed weights: "+0,0" would read as a change.
-                    text = if (abs(delta) < 0.05) stringResource(R.string.weight_unchanged, since)
-                    else stringResource(R.string.weight_change, String.format(Locale.getDefault(), "%+.1f", delta), since),
+                    text = if (amount == null) stringResource(R.string.weight_unchanged, since)
+                    else stringResource(R.string.weight_change, amount, since),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -151,12 +152,9 @@ internal fun PeriodTimeSeries(
     }
     val shownValues = values.subList(from, values.size)
     if (shownValues.size >= 2) {
-        val delta = shownValues.last() - shownValues.first()
-        // Rounded like the displayed weights: "+0,0" would read as a change.
-        if (abs(delta) >= 0.05) {
-            val amount = String.format(Locale.getDefault(), "%+.1f", delta) + (unit?.let { " $it" } ?: "")
+        formatDelta(shownValues.last() - shownValues.first())?.let { amount ->
             Text(
-                text = stringResource(R.string.weight_period_change, amount),
+                text = stringResource(R.string.weight_period_change, amount + (unit?.let { " $it" } ?: "")),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -225,11 +223,7 @@ internal fun WeightHistorySheet(
                 )
             }
         }
-        FilledTonalButton(onClick = onAdd, modifier = Modifier.align(Alignment.End)) {
-            Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.add))
-        }
+        AddButton(onClick = onAdd, modifier = Modifier.align(Alignment.End))
     }
 }
 
@@ -243,7 +237,6 @@ internal fun WeightEditorSheet(
 ) {
     var kgText by remember { mutableStateOf(initial?.let { formatDecimal(it.kg) }.orEmpty()) }
     var date by remember { mutableStateOf(initial?.date ?: today()) }
-    var pickDate by remember { mutableStateOf(false) }
     val kg = parseWeight(kgText)
     val invalid = kgText.isNotBlank() && kg == null
 
@@ -268,41 +261,23 @@ internal fun WeightEditorSheet(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.weight_date), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    DateFormats.dayMonthYear(date),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            TextButton(onClick = { pickDate = true }) { Text(stringResource(R.string.modify)) }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (initial != null) {
-                TextButton(onClick = { onDelete(initial); onDismiss() }) {
-                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
-                }
-            }
-            Spacer(Modifier.weight(1f))
-            Button(
-                onClick = {
-                    if (kg != null) onSave((initial ?: Weight(date = date, kg = kg)).copy(date = date, kg = kg))
-                    onDismiss()
-                },
-                enabled = kg != null,
-            ) { Text(stringResource(R.string.save)) }
-        }
-    }
-
-    if (pickDate) {
-        DatePickerDialogFor(
-            initial = date,
+        EditorDateRow(
+            label = stringResource(R.string.weight_date),
+            date = date,
             maxDate = today(),
-            onDismiss = { pickDate = false },
             onPick = { date = it },
+        )
+        EditorFooter(
+            canDelete = initial != null,
+            canSave = kg != null,
+            onDelete = {
+                if (initial != null) onDelete(initial)
+                onDismiss()
+            },
+            onSave = {
+                if (kg != null) onSave((initial ?: Weight(date = date, kg = kg)).copy(date = date, kg = kg))
+                onDismiss()
+            },
         )
     }
 }

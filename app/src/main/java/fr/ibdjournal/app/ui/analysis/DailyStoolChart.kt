@@ -333,18 +333,14 @@ private fun DayColumn(
             }
         }
         Spacer(Modifier.height(4.dp))
-        Text(
-            text = DateFormats.weekdayNarrow(day.date.dayOfWeek),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Normal,
-            color = if (emphasized) ringColor else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = day.date.day.toString(),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Normal,
-            color = if (emphasized) ringColor else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        listOf(DateFormats.weekdayNarrow(day.date.dayOfWeek), day.date.day.toString()).forEach { label ->
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Normal,
+                color = if (emphasized) ringColor else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         // Month marker on the 1st of the month (the header always shows the visible month).
         Text(
             text = if (showMonth) DateFormats.monthShort(day.date) else "",

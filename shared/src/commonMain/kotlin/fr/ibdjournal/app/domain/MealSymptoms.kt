@@ -16,8 +16,8 @@ data class FoodLink(val item: String, val occurrences: Int, val badRate: Double,
 /** Minimum days a food must have been eaten before it can appear. */
 const val MIN_FOOD_OCCURRENCES = 4
 
-/** Minimum gap above the baseline (share of days) to be reported. */
-private const val MIN_EXCESS = 0.2
+/** Minimum gap above the baseline (share of days) for a link to be flagged. */
+internal const val MIN_EXCESS = 0.2
 
 /** Bad day: liquid stool (Bristol 6–7), blood, or pain of 3 and above. */
 internal fun Stool.isBad(): Boolean = isRealStool && (bristolType >= 6 || bloodLevel >= 1 || painLevel >= 3)

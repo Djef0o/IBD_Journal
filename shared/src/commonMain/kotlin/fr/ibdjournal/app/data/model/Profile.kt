@@ -116,16 +116,11 @@ data class Medication(
     fun stockOutDate(from: LocalDate): LocalDate? =
         stockDoses?.let { left -> daysPerDose?.let { step -> from.plus(left.toLong() * step, DateTimeUnit.DAY) } }
 
+    /** Before a dose when intakes are farther apart than the lead time, else on the counted stock end. */
     val refillBasis: RefillBasis
-        get() {
-            val intervalDays = when (schedule.repeatUnit) {
-                RepeatUnit.ONCE -> return RefillBasis.BEFORE_DOSE
-                RepeatUnit.DAY -> schedule.repeatEvery
-                RepeatUnit.WEEK -> schedule.repeatEvery * 7
-                RepeatUnit.MONTH -> schedule.repeatEvery * 28
-            }
-            return if (intervalDays > REFILL_LEAD_DAYS) RefillBasis.BEFORE_DOSE else RefillBasis.STOCK_END
-        }
+        get() = daysPerDose
+            ?.let { if (it > REFILL_LEAD_DAYS) RefillBasis.BEFORE_DOSE else RefillBasis.STOCK_END }
+            ?: RefillBasis.BEFORE_DOSE
 
     /**
      * Next reorder alert strictly after [after], at the dose time, or null.

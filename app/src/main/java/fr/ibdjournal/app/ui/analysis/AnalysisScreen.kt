@@ -170,29 +170,17 @@ fun AnalysisContent(
             modifier = Modifier.padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MetricTile(
-                    modifier = Modifier.weight(1f),
-                    value = state.realStools.size.toString(),
-                    label = stringResource(R.string.analysis_stools),
-                )
-                MetricTile(
-                    modifier = Modifier.weight(1f),
-                    value = state.averageBristol?.let { formatDecimal(it) } ?: "—",
-                    label = stringResource(R.string.analysis_avg),
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MetricTile(
-                    modifier = Modifier.weight(1f),
-                    value = state.meals.size.toString(),
-                    label = stringResource(R.string.analysis_meals),
-                )
-                MetricTile(
-                    modifier = Modifier.weight(1f),
-                    value = daysFollowed.toString(),
-                    label = stringResource(R.string.analysis_days),
-                )
+            listOf(
+                state.realStools.size.toString() to stringResource(R.string.analysis_stools),
+                (state.averageBristol?.let { formatDecimal(it) } ?: "—") to stringResource(R.string.analysis_avg),
+                state.meals.size.toString() to stringResource(R.string.analysis_meals),
+                daysFollowed.toString() to stringResource(R.string.analysis_days),
+            ).chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    pair.forEach { (value, label) ->
+                        MetricTile(modifier = Modifier.weight(1f), value = value, label = label)
+                    }
+                }
             }
             MetricTile(
                 modifier = Modifier.fillMaxWidth(),
@@ -335,9 +323,14 @@ private fun SymptomRow(row: SymptomDays, periodDays: Int) {
     }
 }
 
-/** Foods that came before bad days more often than usual: an observation, never advice. */
+/** Observation card: title, rows, caveat and definition; never advice. */
 @Composable
-private fun FoodLinksCard(links: List<FoodLink>) {
+private fun LinkCard(
+    titleRes: Int,
+    caveatRes: Int,
+    definitionRes: Int,
+    rows: @Composable () -> Unit,
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
@@ -345,30 +338,14 @@ private fun FoodLinksCard(links: List<FoodLink>) {
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.padding(18.dp)) {
-            Text(
-                text = stringResource(R.string.foodlink_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
+            Text(text = stringResource(titleRes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
-            if (links.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.foodlink_empty, MIN_FOOD_OCCURRENCES),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                links.forEach { FoodLinkRow(it) }
-            }
+            rows()
             Spacer(Modifier.height(10.dp))
-            Text(
-                text = stringResource(R.string.foodlink_caveat),
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
-            )
+            Text(text = stringResource(caveatRes), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(4.dp))
             Text(
-                text = stringResource(R.string.foodlink_definition),
+                text = stringResource(definitionRes),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -376,27 +353,56 @@ private fun FoodLinksCard(links: List<FoodLink>) {
     }
 }
 
-/** Food with its bad-day rate as a bar; the tick marks the usual rate over all days with meals. */
+/** One link: title, counts against the usual rate, and a rate bar. */
 @Composable
-private fun FoodLinkRow(link: FoodLink) {
-    val badDays = Math.round(link.badRate * link.occurrences).toInt()
+private fun LinkRow(
+    title: String,
+    rowRes: Int,
+    badDays: Int,
+    occurrences: Int,
+    baselinePct: Int,
+    rate: Double,
+    baseline: Double,
+) {
     Column(Modifier.padding(vertical = 6.dp)) {
+        Text(text = title, style = MaterialTheme.typography.labelLarge)
         Text(
-            text = link.item.replaceFirstChar { it.uppercase() },
-            style = MaterialTheme.typography.labelLarge,
-        )
-        Text(
-            text = stringResource(
-                R.string.foodlink_row,
-                badDays,
-                link.occurrences,
-                Math.round(link.baseline * 100).toInt(),
-            ),
+            text = stringResource(rowRes, badDays, occurrences, baselinePct),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(6.dp))
-        RateBar(link.badRate, link.baseline)
+        RateBar(rate, baseline)
+    }
+}
+
+/** Foods that came before bad days more often than usual: an observation, never advice. */
+@Composable
+private fun FoodLinksCard(links: List<FoodLink>) {
+    LinkCard(
+        titleRes = R.string.foodlink_title,
+        caveatRes = R.string.foodlink_caveat,
+        definitionRes = R.string.foodlink_definition,
+    ) {
+        if (links.isEmpty()) {
+            Text(
+                text = stringResource(R.string.foodlink_empty, MIN_FOOD_OCCURRENCES),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            links.forEach { link ->
+                LinkRow(
+                    title = link.item.replaceFirstChar { it.uppercase() },
+                    rowRes = R.string.foodlink_row,
+                    badDays = Math.round(link.badRate * link.occurrences).toInt(),
+                    occurrences = link.occurrences,
+                    baselinePct = Math.round(link.baseline * 100).toInt(),
+                    rate = link.badRate,
+                    baseline = link.baseline,
+                )
+            }
+        }
     }
 }
 
@@ -465,48 +471,20 @@ private fun RateBar(rate: Double, baseline: Double) {
 /** Sleep, stress, mood or period that came with bad days more often than usual: shown only when there is one. */
 @Composable
 private fun WellbeingLinksCard(links: List<WellbeingLink>) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    LinkCard(
+        titleRes = R.string.wellbeing_link_title,
+        caveatRes = R.string.wellbeing_link_caveat,
+        definitionRes = R.string.wellbeing_link_definition,
     ) {
-        Column(Modifier.padding(18.dp)) {
-            Text(
-                text = stringResource(R.string.wellbeing_link_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Spacer(Modifier.height(8.dp))
-            links.forEach { link ->
-                val badDays = Math.round(link.badRate * link.days).toInt()
-                Column(Modifier.padding(vertical = 6.dp)) {
-                    Text(text = stringResource(link.factor.labelRes()), style = MaterialTheme.typography.labelLarge)
-                    Text(
-                        text = stringResource(
-                            R.string.wellbeing_link_row,
-                            badDays,
-                            link.days,
-                            Math.round(link.baseline * 100).toInt(),
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    RateBar(link.badRate, link.baseline)
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = stringResource(R.string.wellbeing_link_caveat),
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.wellbeing_link_definition),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        links.forEach { link ->
+            LinkRow(
+                title = stringResource(link.factor.labelRes()),
+                rowRes = R.string.wellbeing_link_row,
+                badDays = Math.round(link.badRate * link.days).toInt(),
+                occurrences = link.days,
+                baselinePct = Math.round(link.baseline * 100).toInt(),
+                rate = link.badRate,
+                baseline = link.baseline,
             )
         }
     }

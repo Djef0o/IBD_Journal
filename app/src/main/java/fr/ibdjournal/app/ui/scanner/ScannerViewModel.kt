@@ -82,35 +82,3 @@ class ScannerViewModel @Inject constructor(
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-private fun ScannerScreenPreview() {
-    IBDJournalTheme {
-        ScannerContent(
-            state = ScanState.Found(
-                Product(
-                    barcode = "3017620422003",
-                    name = "Nutella",
-                    brand = "Ferrero",
-                    nutriscore = "e",
-                    imageUrl = null,
-                    ingredients = null
-                )
-            ),
-            onClose = {},
-            onProductScanned = {},
-            onBarcodeDetected = {},
-            onScanAgain = {},
-            cameraPreview = {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(Color.DarkGray),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Aperçu Caméra (Mock)", color = Color.White)
-                }
-            }
-        )
-    }
-}
