@@ -1,0 +1,1 @@
+Pulizia interna e nuovi test di regressione automatici. Nessuna modifica visibile.
