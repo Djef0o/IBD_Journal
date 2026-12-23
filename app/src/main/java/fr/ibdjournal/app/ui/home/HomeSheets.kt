@@ -1,7 +1,6 @@
 package fr.ibdjournal.app.ui.home
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,22 +10,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,25 +24,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.ibdjournal.app.R
-import fr.ibdjournal.app.data.model.MealType
 import fr.ibdjournal.app.ui.DateFormats
-import fr.ibdjournal.app.ui.labelRes
 import fr.ibdjournal.app.ui.calendar.BristolIcon
 import fr.ibdjournal.app.ui.security.AppModalBottomSheet
 
 /**
- * Quick stool entry: the 8 Bristol types or a false urge, one button.
- * "More details" switches to the full sheet (blood, mucus, pain, comment).
+ * Quick stool entry: tapping one of the 8 Bristol types or a false urge saves it at once; the
+ * notice that follows offers to undo or add details.
+ * "More details" opens the full sheet (time, blood, mucus, pain, comment).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuickStoolSheet(
     onDismiss: () -> Unit,
-    onDetails: (type: Int, falseUrge: Boolean) -> Unit,
+    onDetails: () -> Unit,
     onSave: (type: Int, falseUrge: Boolean) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var selected by remember { mutableIntStateOf(4) }
     val subtitle = stringResource(R.string.nav_home) + " · " + DateFormats.time(System.currentTimeMillis())
 
     AppModalBottomSheet(
@@ -93,9 +81,8 @@ fun QuickStoolSheet(
                         val type = row * 4 + column
                         QuickTypeTile(
                             type = type,
-                            selected = selected == type,
                             modifier = Modifier.weight(1f),
-                            onClick = { selected = type },
+                            onClick = { onSave(type, false) },
                         )
                     }
                 }
@@ -104,27 +91,11 @@ fun QuickStoolSheet(
 
             // False urge: no stool, but a toilet visit to note (flares).
             Spacer(Modifier.height(8.dp))
-            QuickFalseUrgeTile(
-                selected = selected == FALSE_URGE_CHOICE,
-                onClick = { selected = FALSE_URGE_CHOICE },
-            )
+            QuickFalseUrgeTile(onClick = { onSave(0, true) })
 
-            Spacer(Modifier.height(18.dp))
-            Button(
-                onClick = { onSave(selected.coerceAtLeast(0), selected == FALSE_URGE_CHOICE) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(16.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.save),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
+            Spacer(Modifier.height(8.dp))
             TextButton(
-                onClick = { onDetails(selected.coerceAtLeast(0), selected == FALSE_URGE_CHOICE) },
+                onClick = onDetails,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
@@ -136,30 +107,19 @@ fun QuickStoolSheet(
     }
 }
 
-/** "False urge" choice of quick entry: outside the 8 Bristol types. */
-private const val FALSE_URGE_CHOICE = -1
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun QuickFalseUrgeTile(selected: Boolean, onClick: () -> Unit) {
+private fun QuickFalseUrgeTile(onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = if (selected) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-        } else {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
-        },
-        border = BorderStroke(
-            1.dp,
-            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-        ),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Text(
             text = stringResource(R.string.false_urge),
             style = MaterialTheme.typography.labelLarge,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
             modifier = Modifier
@@ -169,11 +129,9 @@ private fun QuickFalseUrgeTile(selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QuickTypeTile(
     type: Int,
-    selected: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -181,15 +139,8 @@ private fun QuickTypeTile(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        color = if (selected) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-        } else {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
-        },
-        border = BorderStroke(
-            1.dp,
-            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-        ),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier.padding(vertical = 10.dp),
@@ -200,57 +151,9 @@ private fun QuickTypeTile(
             Text(
                 text = stringResource(R.string.analysis_type, type),
                 style = MaterialTheme.typography.labelSmall,
-                color = if (selected) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.SemiBold,
             )
-        }
-    }
-}
-
-/** Choice of meal time before opening the full editor. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MealTypeSheet(
-    onDismiss: () -> Unit,
-    onPick: (MealType) -> Unit,
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    AppModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 24.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.add_meal),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            )
-            Spacer(Modifier.height(8.dp))
-            MealType.entries.forEach { type ->
-                ListItem(
-                    headlineContent = { Text(stringResource(type.labelRes)) },
-                    leadingContent = {
-                        Icon(
-                            Icons.Outlined.Restaurant,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.tertiary,
-                        )
-                    },
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp)
-                        .clickable { onPick(type) },
-                )
-            }
         }
     }
 }

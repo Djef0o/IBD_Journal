@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Messages après une saisie ou une suppression, brouillons -->
+    <string name="notice_stool_saved">Tipo %1$d salvo</string>
+    <string name="notice_false_urge_saved">Falsa vontade salva</string>
+    <string name="notice_stool_deleted">Evacuação excluída</string>
+    <string name="notice_false_urge_deleted">Falsa vontade excluída</string>
+    <string name="notice_meal_deleted">Refeição excluída</string>
+    <string name="notice_draft_kept">Registro mantido como rascunho</string>
+    <string name="undo">Desfazer</string>
+    <string name="notice_details">Detalhar</string>
+    <string name="draft_resume">Retomar</string>
+    <string name="draft_restored">Rascunho recuperado</string>
+    <string name="draft_restart">Recomeçar</string>
+</resources>

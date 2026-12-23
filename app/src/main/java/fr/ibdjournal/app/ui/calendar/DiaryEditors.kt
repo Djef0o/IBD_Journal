@@ -28,21 +28,17 @@ fun DiaryEditors(viewModel: CalendarViewModel) {
             onPhotoRemoved = viewModel::onEditorPhotoRemoved,
             onProductChanged = viewModel::onEditorProductChanged,
             onTypeChanged = viewModel::onEditorTypeChanged,
+            onRestart = viewModel::restartMeal,
         )
     }
 
     stoolEditor?.let { editor ->
         StoolSheet(
-            stool = editor.stool,
-            initialBristol = editor.initialBristol,
-            initialFalseUrge = editor.initialFalseUrge,
+            state = editor,
+            onFormChanged = viewModel::onStoolFormChanged,
+            onRestart = viewModel::restartStool,
             onDismiss = viewModel::closeStoolSheet,
-            onDelete = editor.stool?.let { stool ->
-                {
-                    viewModel.deleteStool(stool)
-                    viewModel.closeStoolSheet()
-                }
-            },
+            onDelete = viewModel::deleteStool,
             onSave = viewModel::saveStool,
         )
     }

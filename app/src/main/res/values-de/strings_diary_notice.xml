@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Messages après une saisie ou une suppression, brouillons -->
+    <string name="notice_stool_saved">Typ %1$d gespeichert</string>
+    <string name="notice_false_urge_saved">Falscher Stuhldrang gespeichert</string>
+    <string name="notice_stool_deleted">Stuhlgang gelöscht</string>
+    <string name="notice_false_urge_deleted">Falscher Stuhldrang gelöscht</string>
+    <string name="notice_meal_deleted">Mahlzeit gelöscht</string>
+    <string name="notice_draft_kept">Eingabe als Entwurf behalten</string>
+    <string name="undo">Rückgängig</string>
+    <string name="notice_details">Ergänzen</string>
+    <string name="draft_resume">Fortsetzen</string>
+    <string name="draft_restored">Entwurf wiederhergestellt</string>
+    <string name="draft_restart">Neu beginnen</string>
+</resources>

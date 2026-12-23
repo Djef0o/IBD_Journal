@@ -82,6 +82,7 @@ fun MealEditorSheet(
     onPhotoRemoved: () -> Unit,
     onProductChanged: (Product?) -> Unit,
     onTypeChanged: (MealType) -> Unit,
+    onRestart: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -106,6 +107,7 @@ fun MealEditorSheet(
             },
             onProductChanged = onProductChanged,
             onTypeChanged = onTypeChanged,
+            onRestart = onRestart,
             onSave = onSave,
             onDelete = onDelete,
             onScan = onScan,
@@ -125,6 +127,7 @@ fun MealEditorContent(
     onPickPhoto: () -> Unit,
     onProductChanged: (Product?) -> Unit,
     onTypeChanged: (MealType) -> Unit,
+    onRestart: () -> Unit,
     onSave: () -> Unit,
     onDelete: (Meal) -> Unit,
     onScan: () -> Unit,
@@ -148,6 +151,7 @@ fun MealEditorContent(
             .padding(top = 8.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (state.restored) DraftRestoredRow(onRestart = onRestart)
         Text(
             text = if (editing != null) {
                 stringResource(R.string.edit_meal)
@@ -356,6 +360,7 @@ private fun MealEditorSheetPreview() {
                 onPickPhoto = {},
                 onProductChanged = {},
                 onTypeChanged = {},
+                onRestart = {},
                 onSave = {},
                 onDelete = {},
                 onScan = {},

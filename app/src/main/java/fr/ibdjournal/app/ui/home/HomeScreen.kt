@@ -62,6 +62,7 @@ import fr.ibdjournal.app.ui.calendar.CalendarUiState
 import fr.ibdjournal.app.ui.calendar.CalendarViewModel
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.calendar.DiaryEditors
+import fr.ibdjournal.app.ui.calendar.DiaryNoticeBar
 import fr.ibdjournal.app.ui.calendar.stoolSummary
 import fr.ibdjournal.app.ui.calendar.stoolTitle
 import androidx.compose.material.icons.outlined.MedicalInformation
@@ -101,7 +102,6 @@ fun HomeScreen(
             onQuickStoolHandled()
         }
     }
-    var showMealTypes by rememberSaveable { mutableStateOf(false) }
     var showEmergencyChooser by rememberSaveable { mutableStateOf(false) }
     var showUrgentCard by rememberSaveable { mutableStateOf(false) }
     var showEmergencySheet by rememberSaveable { mutableStateOf(false) }
@@ -111,35 +111,28 @@ fun HomeScreen(
         state = state,
         flares = flares,
         onOpenSettings = onOpenSettings,
-        onAddMeal = { showMealTypes = true },
+        onAddMeal = { viewModel.addMeal(today()) },
         onAddStool = { showQuickStool = true },
-        onEditMeal = { meal -> viewModel.openMealEditor(meal.type, meal) },
-        onEditStool = { stool -> viewModel.openStoolSheet(stool) },
+        onEditMeal = viewModel::editMeal,
+        onEditStool = viewModel::editStool,
         doses = doses,
         onEmergency = { showEmergencyChooser = true },
         onDose = dosesViewModel::toggle,
     )
 
-    if (showMealTypes) {
-        MealTypeSheet(
-            onDismiss = { showMealTypes = false },
-            onPick = { type ->
-                showMealTypes = false
-                viewModel.openMealEditor(type, null)
-            },
-        )
-    }
-
     if (showQuickStool) {
         QuickStoolSheet(
             onDismiss = { showQuickStool = false },
-            onDetails = { type, falseUrge ->
+            onDetails = {
                 showQuickStool = false
-                viewModel.openStoolSheet(null, initialBristol = type, initialFalseUrge = falseUrge)
+                viewModel.addStool(today())
             },
             onSave = { type, falseUrge ->
-                showQuickStool = false
-                viewModel.saveStool(type, 0, 0, 0, 0, "", falseUrge = falseUrge)
+                // A double tap must not record two stools.
+                if (showQuickStool) {
+                    showQuickStool = false
+                    viewModel.saveQuickStool(type, falseUrge)
+                }
             },
         )
     }
@@ -160,6 +153,7 @@ fun HomeScreen(
     if (showUrgentCard) UrgentNeedCard(onDismiss = { showUrgentCard = false })
     if (showEmergencySheet) EmergencySheet(data = emergencyData, onDismiss = { showEmergencySheet = false })
 
+    DiaryNoticeBar(viewModel)
     DiaryEditors(viewModel)
 }
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Messages après une saisie ou une suppression, brouillons -->
+    <string name="notice_stool_saved">Type %1$d enregistré</string>
+    <string name="notice_false_urge_saved">Fausse envie enregistrée</string>
+    <string name="notice_stool_deleted">Selle supprimée</string>
+    <string name="notice_false_urge_deleted">Fausse envie supprimée</string>
+    <string name="notice_meal_deleted">Repas supprimé</string>
+    <string name="notice_draft_kept">Saisie gardée en brouillon</string>
+    <string name="undo">Annuler</string>
+    <string name="notice_details">Préciser</string>
+    <string name="draft_resume">Reprendre</string>
+    <string name="draft_restored">Brouillon repris</string>
+    <string name="draft_restart">Recommencer</string>
+</resources>
