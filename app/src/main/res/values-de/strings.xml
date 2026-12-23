@@ -120,12 +120,11 @@
     <string name="home_empty">Noch nichts eingetragen. Tippe oben auf eine Aktion.</string>
     <string name="home_week">Diese Woche</string>
     <string name="home_week_stools">Stuhlgänge</string>
-    <string name="home_week_avg">Durchschnitt</string>
     <string name="home_week_meals">Mahlzeiten</string>
     <string name="home_reminder">Nächste Erinnerung · %1$s</string>
     <string name="home_reminder_sub">Täglich</string>
     <string name="home_details">Details</string>
-    <string name="home_calm">Ruhiger Tag</string>
+    <string name="home_calm">Bisher ruhig</string>
     <string name="home_no_data">Noch keine Daten</string>
 
     <!-- Schnelleingabe -->
@@ -136,7 +135,7 @@
     <!-- Verlauf -->
     <string name="history_title">Verlauf</string>
     <string name="history_month">Dieser Monat</string>
-    <string name="history_avg">Durchschnitt %1$s</string>
+    <string name="history_avg">Ø Bristol %1$s</string>
     <string name="history_recent">Letzte Tage</string>
     <string name="history_no_entry">Kein Eintrag</string>
     <string name="history_open_calendar">Detailansicht</string>
@@ -234,7 +233,6 @@
     <string name="stool_flag_blood">Blut festgestellt</string>
     <string name="stool_flag_mucus">Schleim festgestellt</string>
     <string name="stool_flag_pain">Schmerzen %1$d/5</string>
-    <string name="stool_flag_none">Keine Auffälligkeiten</string>
     <string name="bristol_icon_desc">Bristol-Typ %1$d</string>
     <string name="level_out_of_five">%1$d / 5</string>
 

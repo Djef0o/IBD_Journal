@@ -21,9 +21,12 @@ import fr.ibdjournal.app.domain.AnalysisPeriod
 import fr.ibdjournal.app.domain.PeriodFigures
 import fr.ibdjournal.app.domain.Symptom
 import fr.ibdjournal.app.domain.analyze
+import fr.ibdjournal.app.domain.isCalmSoFar
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
 import fr.ibdjournal.app.data.model.BackupData
 import kotlinx.serialization.json.Json
@@ -127,6 +130,43 @@ class ReminderScheduleTest {
         assertNull(daily.doseEvent())
         assertEquals("2026-11-24T08:00", daily.refillEvent()!!.start.toString())
         assertEquals(RepeatUnit.ONCE, daily.refillEvent()!!.repeatUnit)
+    }
+}
+
+class CalmDayTest {
+
+    private val normal = Stool(date = LocalDate.parse("2026-11-15"), bristolType = 4, createdAt = 0)
+
+    private fun calm(vararg stools: Stool, flare: Boolean = false) = isCalmSoFar(stools.toList(), flare)
+
+    @Test
+    fun upToThreeNormalStoolsWithoutSymptomsAreCalm() {
+        assertTrue(calm(normal))
+        assertTrue(calm(normal, normal.copy(bristolType = 3), normal))
+    }
+
+    @Test
+    fun nothingLoggedIsNotCalm() = assertFalse(calm())
+
+    @Test
+    fun aFourthStoolIsNotCalm() = assertFalse(calm(normal, normal, normal, normal))
+
+    @Test
+    fun aFlareIsNeverCalm() = assertFalse(calm(normal, flare = true))
+
+    @Test
+    fun oneAbnormalEntryIsEnoughNotToBeCalm() {
+        val abnormal = listOf(1, 2, 5, 6, 7).map { normal.copy(bristolType = it) } + listOf(
+            normal.copy(bristolType = 0), // stool-free day
+            normal.copy(bristolType = 0, falseUrge = true),
+            normal.copy(bloodLevel = 1),
+            normal.copy(mucusLevel = 1),
+            normal.copy(painLevel = 1),
+            normal.copy(fatigueLevel = 1),
+            normal.copy(urgency = true),
+            normal.copy(nocturnal = true),
+        )
+        abnormal.forEach { assertFalse(calm(normal, it), "$it") }
     }
 }
 

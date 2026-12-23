@@ -120,12 +120,11 @@
     <string name="home_empty">Ancora nulla di annotato. Tocca un\'azione qui sopra.</string>
     <string name="home_week">Questa settimana</string>
     <string name="home_week_stools">evacuazioni</string>
-    <string name="home_week_avg">media</string>
     <string name="home_week_meals">pasti</string>
     <string name="home_reminder">Prossimo promemoria · %1$s</string>
     <string name="home_reminder_sub">Ogni giorno</string>
     <string name="home_details">Dettagli</string>
-    <string name="home_calm">Giornata tranquilla</string>
+    <string name="home_calm">Tranquillo per ora</string>
     <string name="home_no_data">Ancora nessun dato</string>
 
     <!-- Inserimento rapido -->
@@ -136,7 +135,7 @@
     <!-- Cronologia -->
     <string name="history_title">Cronologia</string>
     <string name="history_month">Questo mese</string>
-    <string name="history_avg">media %1$s</string>
+    <string name="history_avg">Bristol medio %1$s</string>
     <string name="history_recent">Ultimi giorni</string>
     <string name="history_no_entry">Nessuna voce</string>
     <string name="history_open_calendar">Vista dettagliata</string>
@@ -239,7 +238,6 @@
     <string name="stool_flag_blood">Sangue segnalato</string>
     <string name="stool_flag_mucus">Muco segnalato</string>
     <string name="stool_flag_pain">Dolore %1$d/5</string>
-    <string name="stool_flag_none">Niente da segnalare</string>
     <string name="bristol_icon_desc">Bristol tipo %1$d</string>
     <string name="level_out_of_five">%1$d / 5</string>
 

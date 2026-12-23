@@ -451,17 +451,6 @@ private fun LevelRow(
     }
 }
 
-private fun bristolDescription(type: Int): Int = when (type) {
-    0 -> R.string.bristol_desc_0
-    1 -> R.string.bristol_desc_1
-    2 -> R.string.bristol_desc_2
-    3 -> R.string.bristol_desc_3
-    4 -> R.string.bristol_desc_4
-    5 -> R.string.bristol_desc_5
-    6 -> R.string.bristol_desc_6
-    else -> R.string.bristol_desc_7
-}
-
 /** Day and time of the stool, each opening its picker. A stool is never in the future. */
 @Composable
 private fun MomentRow(at: LocalDateTime, onChange: (LocalDateTime) -> Unit) {

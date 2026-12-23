@@ -73,6 +73,7 @@ import fr.ibdjournal.app.ui.emergency.UrgentNeedCard
 import fr.ibdjournal.app.ui.formatDecimal
 import fr.ibdjournal.app.domain.localDateTimeAt
 import fr.ibdjournal.app.domain.dayNumberOn
+import fr.ibdjournal.app.domain.isCalmSoFar
 import fr.ibdjournal.app.domain.ongoingOn
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.labelRes
@@ -196,7 +197,11 @@ fun HomeContent(
                 FlareCard(flare = ongoingFlare, today = today)
             }
 
-            SummaryCard(stools = stools, meals = meals)
+            SummaryCard(
+                stools = stools,
+                meals = meals,
+                calm = isCalmSoFar(stools, ongoingFlare = ongoingFlare != null),
+            )
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ActionCard(
@@ -311,7 +316,7 @@ private fun FlareCard(flare: Flare, today: LocalDate) {
 }
 
 @Composable
-private fun SummaryCard(stools: List<Stool>, meals: List<Meal>) {
+private fun SummaryCard(stools: List<Stool>, meals: List<Meal>, calm: Boolean) {
     val average = stools.filter { it.isRealStool }.map { it.bristolType }.average().takeIf { !it.isNaN() }
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -331,9 +336,6 @@ private fun SummaryCard(stools: List<Stool>, meals: List<Meal>) {
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                val calm = stools.isNotEmpty() && stools.all {
-                    it.bloodLevel == 0 && it.mucusLevel == 0 && it.painLevel == 0
-                }
                 if (calm) {
                     Pill(text = stringResource(R.string.home_calm))
                 }
@@ -648,7 +650,7 @@ private fun WeekCard(stools: List<Stool>, meals: List<Meal>, average: Double?) {
                 VerticalSeparator()
                 Stat(
                     value = average?.let { formatDecimal(it) } ?: "—",
-                    label = stringResource(R.string.home_week_avg),
+                    label = stringResource(R.string.home_stat_bristol),
                     modifier = Modifier.weight(1f),
                 )
                 VerticalSeparator()

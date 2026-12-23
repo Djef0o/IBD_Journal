@@ -120,12 +120,11 @@
     <string name="home_empty">Nothing logged yet. Tap an action above.</string>
     <string name="home_week">This week</string>
     <string name="home_week_stools">stools</string>
-    <string name="home_week_avg">average</string>
     <string name="home_week_meals">meals</string>
     <string name="home_reminder">Next reminder · %1$s</string>
     <string name="home_reminder_sub">Every day</string>
     <string name="home_details">Details</string>
-    <string name="home_calm">Quiet day</string>
+    <string name="home_calm">Quiet so far</string>
     <string name="home_no_data">No data yet</string>
 
     <!-- Quick entry -->
@@ -136,7 +135,7 @@
     <!-- History -->
     <string name="history_title">History</string>
     <string name="history_month">This month</string>
-    <string name="history_avg">average %1$s</string>
+    <string name="history_avg">avg. Bristol %1$s</string>
     <string name="history_recent">Recent days</string>
     <string name="history_no_entry">No entries</string>
     <string name="history_open_calendar">Detailed view</string>
@@ -234,7 +233,6 @@
     <string name="stool_flag_blood">Blood reported</string>
     <string name="stool_flag_mucus">Mucus reported</string>
     <string name="stool_flag_pain">Pain %1$d/5</string>
-    <string name="stool_flag_none">Nothing to report</string>
     <string name="bristol_icon_desc">Bristol type %1$d</string>
     <string name="level_out_of_five">%1$d / 5</string>
 
