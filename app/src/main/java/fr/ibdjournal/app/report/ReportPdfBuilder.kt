@@ -305,17 +305,16 @@ class ReportPdfBuilder(private val context: Context) {
 
         fun summary() {
             val summary = data.summary
-            val stools = summary.realStools
+            val figures = summary.figures
             // Days logged: at least one stool entry, including "no stool" (same basis as liquid stools).
             val trackedDays = summary.stools.map { it.date }.distinct().size
-            val daysFollowed = (summary.stools.map { it.date } + summary.meals.map { it.date }).distinct().size
             val tiles = listOf(
-                stools.size.toString() to R.string.analysis_stools,
-                (if (trackedDays == 0) "—" else formatDecimal(stools.size.toDouble() / trackedDays)) to
+                figures.stools.toString() to R.string.analysis_stools,
+                (if (trackedDays == 0) "—" else formatDecimal(figures.stools.toDouble() / trackedDays)) to
                     R.string.report_stools_per_day,
-                (summary.averageBristol?.let(::formatDecimal) ?: "—") to R.string.analysis_avg,
-                (summary.liquidPerDay?.let(::formatDecimal) ?: "—") to R.string.analysis_liquid_per_day,
-                daysFollowed.toString() to R.string.analysis_days,
+                (figures.averageBristol?.let(::formatDecimal) ?: "—") to R.string.analysis_avg,
+                (figures.liquidPerDay?.let(::formatDecimal) ?: "—") to R.string.analysis_liquid_per_day,
+                figures.daysTracked.toString() to R.string.analysis_days,
             )
             val tileWidth = (CONTENT_WIDTH - TILE_GAP * (tiles.size - 1)) / tiles.size
             val innerWidth = tileWidth - 2 * TILE_PADDING

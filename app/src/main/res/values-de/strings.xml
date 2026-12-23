@@ -143,6 +143,8 @@
     <string name="history_legend">Bristol</string>
     <string name="history_chart_caption">Stuhlgänge pro Tag · letzte 7 Tage</string>
     <string name="history_legend_note">Grün = normaler Stuhl · Orange = weich oder flüssig</string>
+    <string name="history_count_legend">Zahl = Stuhlgänge des Tages</string>
+    <string name="history_day_last_type">letzter vom Typ %1$d</string>
     <string name="history_day_detail">Tagesdetails</string>
     <string name="history_no_data">Keine Daten in diesem Monat</string>
 
@@ -159,7 +161,7 @@
     <string name="analysis_meals">Mahlzeiten</string>
     <string name="analysis_days">Erfasste Tage</string>
     <string name="analysis_daily">Stuhlgänge pro Tag</string>
-    <string name="analysis_daily_period">Gesamter Verlauf · wische für frühere Tage</string>
+    <string name="analysis_daily_period">Wische für frühere Tage</string>
     <string name="analysis_daily_hint">Tippe auf einen Balken, um den Tag zu sehen</string>
     <string name="analysis_detail_types">Typen %1$s</string>
     <string name="analysis_legend_hard">Hart (1–2)</string>
@@ -171,8 +173,8 @@
     <string name="analysis_symptoms_days">Betroffene Tage</string>
     <string name="analysis_blood">Blut</string>
     <string name="analysis_mucus">Schleim</string>
-    <string name="analysis_pain_strong">Starke Schmerzen (≥ 3/5)</string>
-    <string name="analysis_fatigue_strong">Starke Erschöpfung (≥ 3/5)</string>
+    <string name="analysis_pain_strong">Starke Schmerzen (≥\u00A03/5)</string>
+    <string name="analysis_fatigue_strong">Starke Erschöpfung (≥\u00A03/5)</string>
     <string name="analysis_urgency">Stuhldrang</string>
     <string name="analysis_nocturnal">Nächtlicher Stuhlgang</string>
     <plurals name="analysis_symptom_days">
@@ -180,6 +182,8 @@
         <item quantity="other">%1$d Tage</item>
     </plurals>
     <string name="analysis_liquid_per_day">Flüssige Stühle pro Tag (Typ 6–7)</string>
+    <string name="analysis_liquid_short">Flüssige pro Tag</string>
+    <string name="analysis_compare">Veränderung zu den %1$d Tagen davor</string>
     <string name="analysis_no_data">Noch nicht genug Daten. Trage deine Tage weiter ein.</string>
     <string name="analysis_type">Typ %1$d</string>
     <string name="close">Schließen</string>

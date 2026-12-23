@@ -24,7 +24,7 @@ Os seus dados de saúde ficam no seu celular.
 <img src="../screenshots/notification.png" width="400" alt="Notificação noturna interativa">
 
 ### Histórico e tendências
-- Calendário mensal colorido pela consistência das fezes.
+- Calendário mensal colorido pela consistência das fezes, com o número de evacuações por dia e um ponto vermelho em caso de sangue.
 - Evacuações por dia, 30 dias / 90 dias / todo o histórico, e dias com cada sintoma comparados ao período anterior.
 - **Relatório para o médico (PDF)**: resumo do período, sintomas, tratamentos com adesão e últimos exames de sangue com as faixas de referência do laboratório.
 

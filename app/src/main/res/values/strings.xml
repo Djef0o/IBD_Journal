@@ -143,6 +143,8 @@
     <string name="history_legend">Bristol</string>
     <string name="history_chart_caption">Stools per day · last 7 days</string>
     <string name="history_legend_note">Green = normal stools · orange = loose or watery</string>
+    <string name="history_count_legend">Number = stools that day</string>
+    <string name="history_day_last_type">last one type %1$d</string>
     <string name="history_day_detail">Day details</string>
     <string name="history_no_data">No data this month</string>
 
@@ -159,7 +161,7 @@
     <string name="analysis_meals">Meals logged</string>
     <string name="analysis_days">Days tracked</string>
     <string name="analysis_daily">Stools per day</string>
-    <string name="analysis_daily_period">All history · swipe to see past days</string>
+    <string name="analysis_daily_period">Swipe to see past days</string>
     <string name="analysis_daily_hint">Tap a bar to see the day</string>
     <string name="analysis_detail_types">Types %1$s</string>
     <string name="analysis_legend_hard">Hard (1–2)</string>
@@ -171,8 +173,8 @@
     <string name="analysis_symptoms_days">Days affected</string>
     <string name="analysis_blood">Blood</string>
     <string name="analysis_mucus">Mucus</string>
-    <string name="analysis_pain_strong">Strong pain (≥ 3/5)</string>
-    <string name="analysis_fatigue_strong">Strong fatigue (≥ 3/5)</string>
+    <string name="analysis_pain_strong">Strong pain (≥\u00A03/5)</string>
+    <string name="analysis_fatigue_strong">Strong fatigue (≥\u00A03/5)</string>
     <string name="analysis_urgency">Urgency</string>
     <string name="analysis_nocturnal">Night-time stools</string>
     <plurals name="analysis_symptom_days">
@@ -180,6 +182,8 @@
         <item quantity="other">%1$d days</item>
     </plurals>
     <string name="analysis_liquid_per_day">Liquid stools per day (types 6–7)</string>
+    <string name="analysis_liquid_short">Liquid per day</string>
+    <string name="analysis_compare">Change vs the previous %1$d days</string>
     <string name="analysis_no_data">Not enough data yet. Keep logging your days.</string>
     <string name="analysis_type">Type %1$d</string>
     <string name="close">Close</string>

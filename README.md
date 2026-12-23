@@ -24,7 +24,7 @@ Your health data stays on your phone.
 <img src="docs/screenshots/notification.png" width="400" alt="Interactive evening notification">
 
 ### History and trends
-- Monthly calendar colored by stool consistency.
+- Monthly calendar colored by stool consistency, with the number of stools per day and a red dot for blood.
 - Stools per day, 30 days / 90 days / all history, days with each symptom compared with the previous period.
 - **Doctor report (PDF)**: summary of the period, symptoms, treatments with adherence, latest blood panels with the lab's reference ranges.
 

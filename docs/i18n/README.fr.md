@@ -24,7 +24,7 @@ Vos données de santé restent sur votre téléphone.
 <img src="../screenshots/notification.png" width="400" alt="Notification interactive du soir">
 
 ### Historique et tendances
-- Calendrier mensuel coloré selon la consistance des selles.
+- Calendrier mensuel coloré selon la consistance des selles, avec le nombre de selles par jour et un point rouge en cas de sang.
 - Selles par jour, 30 jours / 90 jours / tout l'historique, jours avec chaque symptôme comparés à la période précédente.
 - **Compte rendu médecin (PDF)** : résumé de la période, symptômes, traitements avec observance, derniers bilans sanguins avec les valeurs de référence du laboratoire.
 

@@ -143,6 +143,8 @@
     <string name="history_legend">Bristol</string>
     <string name="history_chart_caption">Evacuazioni al giorno · ultimi 7 giorni</string>
     <string name="history_legend_note">Verde = feci normali · arancione = molli o liquide</string>
+    <string name="history_count_legend">Numero = evacuazioni del giorno</string>
+    <string name="history_day_last_type">l\'ultima di tipo %1$d</string>
     <string name="history_day_detail">Dettaglio del giorno</string>
     <string name="history_no_data">Nessun dato questo mese</string>
 
@@ -159,7 +161,7 @@
     <string name="analysis_meals">Pasti annotati</string>
     <string name="analysis_days">Giorni monitorati</string>
     <string name="analysis_daily">Evacuazioni al giorno</string>
-    <string name="analysis_daily_period">Tutto lo storico · scorri per vedere i giorni precedenti</string>
+    <string name="analysis_daily_period">Scorri per vedere i giorni precedenti</string>
     <string name="analysis_daily_hint">Tocca una barra per vedere il giorno</string>
     <string name="analysis_detail_types">Tipi %1$s</string>
     <string name="analysis_legend_hard">Dure (1–2)</string>
@@ -171,8 +173,8 @@
     <string name="analysis_symptoms_days">Giorni con sintomi</string>
     <string name="analysis_blood">Sangue</string>
     <string name="analysis_mucus">Muco</string>
-    <string name="analysis_pain_strong">Dolore forte (≥ 3/5)</string>
-    <string name="analysis_fatigue_strong">Stanchezza forte (≥ 3/5)</string>
+    <string name="analysis_pain_strong">Dolore forte (≥\u00A03/5)</string>
+    <string name="analysis_fatigue_strong">Stanchezza forte (≥\u00A03/5)</string>
     <string name="analysis_urgency">Urgenza</string>
     <string name="analysis_nocturnal">Evacuazioni notturne</string>
     <plurals name="analysis_symptom_days">
@@ -181,6 +183,8 @@
         <item quantity="other">%1$d giorni</item>
     </plurals>
     <string name="analysis_liquid_per_day">Evacuazioni liquide al giorno (tipi 6–7)</string>
+    <string name="analysis_liquid_short">Liquide al giorno</string>
+    <string name="analysis_compare">Variazione rispetto ai %1$d giorni precedenti</string>
     <string name="analysis_no_data">Dati ancora insufficienti. Continua ad annotare le tue giornate.</string>
     <string name="analysis_type">Tipo %1$d</string>
     <string name="close">Chiudi</string>

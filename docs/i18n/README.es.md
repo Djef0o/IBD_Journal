@@ -24,7 +24,7 @@ Tus datos de salud permanecen en tu teléfono.
 <img src="../screenshots/notification.png" width="400" alt="Notificación nocturna interactiva">
 
 ### Historial y tendencias
-- Calendario mensual coloreado según la consistencia de las deposiciones.
+- Calendario mensual coloreado según la consistencia de las deposiciones, con el número de deposiciones por día y un punto rojo si hubo sangre.
 - Deposiciones por día, 30 días / 90 días / todo el historial, y días con cada síntoma comparados con el periodo anterior.
 - **Informe para el médico (PDF)**: resumen del periodo, síntomas, tratamientos con adherencia, últimos análisis de sangre con los rangos de referencia del laboratorio.
 

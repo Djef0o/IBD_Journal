@@ -24,7 +24,7 @@ I tuoi dati sanitari restano sul tuo telefono.
 <img src="../screenshots/notification.png" width="400" alt="Notifica serale interattiva">
 
 ### Storico e andamenti
-- Calendario mensile colorato in base alla consistenza delle evacuazioni.
+- Calendario mensile colorato in base alla consistenza delle evacuazioni, con il numero di evacuazioni al giorno e un punto rosso in caso di sangue.
 - Evacuazioni al giorno, 30 giorni / 90 giorni / tutto lo storico, giorni con ciascun sintomo confrontati con il periodo precedente.
 - **Report per il medico (PDF)**: riepilogo del periodo, sintomi, terapie con aderenza, ultimi esami del sangue con gli intervalli di riferimento del laboratorio.
 

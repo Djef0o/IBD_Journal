@@ -16,13 +16,16 @@ import kotlinx.datetime.LocalDateTime
 import fr.ibdjournal.app.domain.cumulativeMgThrough
 import fr.ibdjournal.app.domain.doseOn
 import fr.ibdjournal.app.domain.end
+import fr.ibdjournal.app.domain.FoodAnalysis
 import fr.ibdjournal.app.domain.foodSymptomLinks
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class SteroidCourseTest {
     private val start = LocalDate(2026, 11, 1)
@@ -70,7 +73,7 @@ class FoodSymptomLinksTest {
             meals += meal(offset, if (milk) "Lait, riz" else "Riz, poulet")
             stools += Stool(date = day(offset), bristolType = if (milk) 7 else 4)
         }
-        val links = foodSymptomLinks(meals, stools)
+        val links = foodSymptomLinks(meals, stools).links
         assertEquals(listOf("lait"), links.map { it.item })
         assertEquals(1.0, links.single().badRate)
         assertEquals(4.0 / 12, links.single().baseline)
@@ -80,12 +83,25 @@ class FoodSymptomLinksTest {
     fun staysSilentBelowTheMinimumOccurrences() {
         val meals = (0 until 3).map { meal(it * 3, "Lait") } + (3 until 9).map { meal(it * 3, "Riz") }
         val stools = (0 until 9).map { Stool(date = day(it * 3), bristolType = if (it < 3) 7 else 4) }
-        assertEquals(emptyList(), foodSymptomLinks(meals, stools))
+        val foods = foodSymptomLinks(meals, stools)
+        assertEquals(emptyList(), foods.links)
+        assertEquals(1, foods.comparedFoods) // only "riz"
+        assertFalse(foods.mostlyBadDays)
+    }
+
+    @Test
+    fun noFoodCanStandOutWhenAlmostEveryDayIsBad() {
+        val meals = (0 until 10).map { meal(it * 3, if (it < 5) "Lait" else "Riz") }
+        val stools = (0 until 10).map { Stool(date = day(it * 3), bristolType = if (it == 9) 4 else 7) }
+        val foods = foodSymptomLinks(meals, stools)
+        assertEquals(emptyList(), foods.links)
+        assertEquals(2, foods.comparedFoods)
+        assertTrue(foods.mostlyBadDays)
     }
 
     @Test
     fun daysWithoutLoggedStoolsAreIgnored() {
-        assertEquals(emptyList(), foodSymptomLinks((0 until 10).map { meal(it * 3, "Lait") }, emptyList()))
+        assertEquals(FoodAnalysis(), foodSymptomLinks((0 until 10).map { meal(it * 3, "Lait") }, emptyList()))
     }
 }
 

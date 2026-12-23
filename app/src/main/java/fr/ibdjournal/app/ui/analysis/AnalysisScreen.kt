@@ -9,6 +9,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,14 +34,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -50,6 +55,7 @@ import fr.ibdjournal.app.data.model.Flare
 import fr.ibdjournal.app.domain.AnalysisPeriod
 import fr.ibdjournal.app.domain.AnalysisSummary
 import fr.ibdjournal.app.domain.Symptom
+import fr.ibdjournal.app.domain.FoodAnalysis
 import fr.ibdjournal.app.domain.FoodLink
 import fr.ibdjournal.app.domain.WellbeingFactor
 import fr.ibdjournal.app.domain.WellbeingLink
@@ -66,7 +72,10 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @Composable
 fun AnalysisScreen(
@@ -74,7 +83,7 @@ fun AnalysisScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val exportingReport by viewModel.exportingReport.collectAsStateWithLifecycle()
-    val foodLinks by viewModel.foodLinks.collectAsStateWithLifecycle()
+    val foods by viewModel.foods.collectAsStateWithLifecycle()
     val flares by viewModel.flares.collectAsStateWithLifecycle()
     val wellbeingLinks by viewModel.wellbeingLinks.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -94,7 +103,7 @@ fun AnalysisScreen(
         onPeriodChange = viewModel::setPeriod,
         exportingReport = exportingReport,
         onExportReport = viewModel::exportReport,
-        foodLinks = foodLinks,
+        foods = foods,
         flares = flares,
         wellbeingLinks = wellbeingLinks,
     )
@@ -107,13 +116,10 @@ fun AnalysisContent(
     onPeriodChange: (AnalysisPeriod) -> Unit,
     exportingReport: Boolean,
     onExportReport: () -> Unit,
-    foodLinks: List<FoodLink>,
+    foods: FoodAnalysis?,
     flares: List<Flare> = emptyList(),
     wellbeingLinks: List<WellbeingLink> = emptyList(),
 ) {
-    val stools = state.stools
-    val daysFollowed = (stools.map { it.date } + state.meals.map { it.date }).distinct().size
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -132,7 +138,7 @@ fun AnalysisContent(
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(12.dp))
-            // Drives the tiles and the symptoms; the chart always covers the whole history.
+            // Drives everything below, and the report.
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 AnalysisPeriod.entries.forEachIndexed { index, period ->
                     SegmentedButton(
@@ -170,40 +176,12 @@ fun AnalysisContent(
             modifier = Modifier.padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MetricTile(
-                    modifier = Modifier.weight(1f),
-                    value = state.realStools.size.toString(),
-                    label = stringResource(R.string.analysis_stools),
-                )
-                MetricTile(
-                    modifier = Modifier.weight(1f),
-                    value = state.averageBristol?.let { formatDecimal(it) } ?: "—",
-                    label = stringResource(R.string.analysis_avg),
-                )
+            if (state.stools.isNotEmpty()) {
+                // Another period: back to today, with no day selected.
+                key(state.period) { DailyStoolChart(state.stools, state.periodDays, flares) }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MetricTile(
-                    modifier = Modifier.weight(1f),
-                    value = state.meals.size.toString(),
-                    label = stringResource(R.string.analysis_meals),
-                )
-                MetricTile(
-                    modifier = Modifier.weight(1f),
-                    value = daysFollowed.toString(),
-                    label = stringResource(R.string.analysis_days),
-                )
-            }
-            MetricTile(
-                modifier = Modifier.fillMaxWidth(),
-                value = state.liquidPerDay?.let { formatDecimal(it) } ?: "—",
-                label = stringResource(R.string.analysis_liquid_per_day),
-            )
-
-            if (state.stoolHistory.isNotEmpty()) {
-                DailyStoolChart(state.stoolHistory, flares)
-            }
-            if (stools.isEmpty()) {
+            FiguresCard(state)
+            if (state.stools.isEmpty()) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
@@ -219,36 +197,132 @@ fun AnalysisContent(
             } else {
                 SymptomsCard(state)
             }
-            FoodLinksCard(foodLinks)
+            foods?.let { FoodLinksCard(it) }
             if (wellbeingLinks.isNotEmpty()) WellbeingLinksCard(wellbeingLinks)
         }
     }
 }
 
+/** Difference from the previous period, rounded as displayed: [label] is "↑ 3", "↓ 3" or "=". */
+private class Change(delta: Double, format: (Double) -> String) {
+    private val size = format(abs(delta))
+    private val sign = if (size == format(0.0)) 0 else if (delta > 0) 1 else -1
+
+    val label: String = when (sign) {
+        1 -> "↑ $size"
+        -1 -> "↓ $size"
+        else -> "="
+    }
+
+    /** For a figure whose rise is a worsening. */
+    val severityColor: Color
+        @Composable get() = when (sign) {
+            1 -> MaterialTheme.colorScheme.error
+            -1 -> bristolColor(4)
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        }
+}
+
+private fun formatCount(value: Double): String = value.roundToInt().toString()
+
+/** Narrowest figure column, at the normal font size, before switching to several rows. */
+private val MIN_FIGURE_WIDTH = 60.dp
+
+/** Key figures of the period side by side, each with its difference from the previous period. */
 @Composable
-private fun MetricTile(
-    modifier: Modifier = Modifier,
-    value: String,
-    label: String,
-) {
+private fun FiguresCard(state: AnalysisSummary) {
+    val now = state.figures
+    val before = state.previousFigures
+
+    fun change(current: Double?, previous: Double?, format: (Double) -> String) =
+        if (current == null || previous == null) null else Change(current - previous, format)
+
+    val stools = change(now.stools.toDouble(), before?.stools?.toDouble(), ::formatCount)
+    val bristol = change(now.averageBristol, before?.averageBristol, ::formatDecimal)
+    val liquid = change(now.liquidPerDay, before?.liquidPerDay, ::formatDecimal)
+    val meals = change(now.meals.toDouble(), before?.meals?.toDouble(), ::formatCount)
+    val days = change(now.daysTracked.toDouble(), before?.daysTracked?.toDouble(), ::formatCount)
+    // Only liquid stools have a good and a bad direction.
+    val neutral = MaterialTheme.colorScheme.onSurfaceVariant
+    val figures: List<@Composable (Modifier) -> Unit> = listOf(
+        { Figure(now.stools.toString(), R.string.analysis_stools, stools, neutral, it) },
+        { Figure(now.averageBristol?.let(::formatDecimal) ?: "—", R.string.analysis_avg, bristol, neutral, it) },
+        {
+            Figure(
+                now.liquidPerDay?.let(::formatDecimal) ?: "—",
+                R.string.analysis_liquid_short,
+                liquid,
+                liquid?.severityColor ?: neutral,
+                it,
+            )
+        },
+        { Figure(now.meals.toString(), R.string.analysis_meals, meals, neutral, it) },
+        { Figure(now.daysTracked.toString(), R.string.analysis_days, days, neutral, it) },
+    )
+
     Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(horizontal = 8.dp, vertical = 14.dp)) {
+            BoxWithConstraints {
+                val fits = maxWidth / figures.size >= MIN_FIGURE_WIDTH * LocalDensity.current.fontScale
+                val perRow = if (fits) figures.size else 3
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    figures.chunked(perRow).forEach { row ->
+                        Row(Modifier.fillMaxWidth()) {
+                            row.forEach { figure -> figure(Modifier.weight(1f)) }
+                            if (row.size < perRow) Spacer(Modifier.weight((perRow - row.size).toFloat()))
+                        }
+                    }
+                }
+            }
+            val periodDays = state.period.days
+            if (before != null && periodDays != null) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = stringResource(R.string.analysis_compare, periodDays),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = neutral,
+                    modifier = Modifier.padding(horizontal = 10.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Figure(
+    value: String,
+    @StringRes label: Int,
+    change: Change?,
+    changeColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .padding(horizontal = 2.dp)
+            .semantics(mergeDescendants = true) {},
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+        change?.let {
             Text(
-                text = value,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = it.label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = changeColor,
+                maxLines = 1,
             )
         }
+        Text(
+            text = stringResource(label),
+            style = MaterialTheme.typography.labelSmall.copy(hyphens = Hyphens.Auto),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -294,23 +368,18 @@ private fun SymptomRow(row: SymptomDays, periodDays: Int) {
                 fontWeight = FontWeight.SemiBold,
             )
             row.previousDays?.let { previous ->
-                val delta = row.days - previous
+                val change = Change((row.days - previous).toDouble(), ::formatCount)
+                val fontSize = MaterialTheme.typography.labelLarge.fontSize
+                // Same width on every row, wide enough for an arrow and two digits.
+                val width = with(LocalDensity.current) { fontSize.toDp() } * 2.6f
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    text = when {
-                        delta > 0 -> "↑ $delta"
-                        delta < 0 -> "↓ ${-delta}"
-                        else -> "="
-                    },
+                    text = change.label,
                     style = MaterialTheme.typography.labelLarge,
-                    // More days with symptoms = worsening.
-                    color = when {
-                        delta > 0 -> MaterialTheme.colorScheme.error
-                        delta < 0 -> bristolColor(4)
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    modifier = Modifier.width(36.dp),
+                    color = change.severityColor,
+                    modifier = Modifier.width(width),
                     textAlign = TextAlign.End,
+                    softWrap = false,
                 )
             }
         }
@@ -337,7 +406,7 @@ private fun SymptomRow(row: SymptomDays, periodDays: Int) {
 
 /** Foods that came before bad days more often than usual: an observation, never advice. */
 @Composable
-private fun FoodLinksCard(links: List<FoodLink>) {
+private fun FoodLinksCard(foods: FoodAnalysis) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
@@ -351,14 +420,19 @@ private fun FoodLinksCard(links: List<FoodLink>) {
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(8.dp))
-            if (links.isEmpty()) {
+            if (foods.links.isEmpty()) {
+                val usualRate = ((foods.baseline ?: 0.0) * 100).roundToInt()
                 Text(
-                    text = stringResource(R.string.foodlink_empty, MIN_FOOD_OCCURRENCES),
+                    text = when {
+                        foods.comparedFoods == 0 -> stringResource(R.string.foodlink_empty, MIN_FOOD_OCCURRENCES)
+                        foods.mostlyBadDays -> stringResource(R.string.foodlink_mostly_bad, usualRate)
+                        else -> stringResource(R.string.foodlink_none, usualRate)
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                links.forEach { FoodLinkRow(it) }
+                foods.links.forEach { FoodLinkRow(it) }
             }
             Spacer(Modifier.height(10.dp))
             Text(

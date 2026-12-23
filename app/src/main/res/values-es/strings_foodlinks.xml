@@ -2,8 +2,10 @@
 <resources>
     <!-- Analysis: meals and symptoms -->
     <string name="foodlink_title">Comidas y síntomas</string>
-    <string name="foodlink_row">Seguido de un mal día %1$d de %2$d veces (habitual: %3$d %%)</string>
-    <string name="foodlink_empty">Un alimento aparece aquí cuando lo has comido al menos %1$d veces con deposiciones anotadas el mismo día o el siguiente.</string>
+    <string name="foodlink_row">Seguido de un mal día %1$d de %2$d veces (habitual: %3$d\u00A0%%)</string>
+    <string name="foodlink_empty">No hay suficientes comidas para comparar en este periodo: hay que haber comido un alimento al menos %1$d veces, con deposiciones anotadas el mismo día o el siguiente.</string>
+    <string name="foodlink_none">Ningún alimento destaca en este periodo. Ninguno va seguido de un mal día claramente más a menudo de lo habitual (%1$d\u00A0%%).</string>
+    <string name="foodlink_mostly_bad">Ningún alimento puede destacar en este periodo: casi todos los días fueron malos (%1$d\u00A0%%), comieras lo que comieras.</string>
     <string name="foodlink_caveat">Una observación sobre lo que anotaste, no una causa. Habla con tu médico o dietista antes de quitar alimentos.</string>
     <string name="foodlink_definition">Mal día: deposición líquida (Bristol 6-7), sangre o dolor de 3 o más, el mismo día o el siguiente.</string>
 </resources>

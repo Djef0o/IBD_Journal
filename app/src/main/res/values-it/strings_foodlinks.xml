@@ -2,8 +2,10 @@
 <resources>
     <!-- Analysis: meals and symptoms -->
     <string name="foodlink_title">Pasti e sintomi</string>
-    <string name="foodlink_row">Seguito da una brutta giornata %1$d volte su %2$d (di solito: %3$d %%)</string>
-    <string name="foodlink_empty">Un alimento compare qui quando l\'hai mangiato almeno %1$d volte con feci registrate lo stesso giorno o il giorno dopo.</string>
+    <string name="foodlink_row">Seguito da una brutta giornata %1$d volte su %2$d (di solito: %3$d\u00A0%%)</string>
+    <string name="foodlink_empty">Non ci sono abbastanza pasti da confrontare in questo periodo: un alimento deve essere stato mangiato almeno %1$d volte, con feci registrate lo stesso giorno o il giorno dopo.</string>
+    <string name="foodlink_none">Nessun alimento spicca in questo periodo. Nessuno è seguito da una brutta giornata nettamente più spesso del solito (%1$d\u00A0%%).</string>
+    <string name="foodlink_mostly_bad">Nessun alimento può spiccare in questo periodo: quasi tutte le giornate sono state brutte (%1$d\u00A0%%), qualunque cosa tu abbia mangiato.</string>
     <string name="foodlink_caveat">Un\'osservazione su ciò che hai registrato, non una causa. Parla con il tuo medico o dietista prima di eliminare degli alimenti.</string>
     <string name="foodlink_definition">Brutta giornata: feci liquide (Bristol 6-7), sangue o dolore da 3 in su, lo stesso giorno o il giorno dopo.</string>
 </resources>

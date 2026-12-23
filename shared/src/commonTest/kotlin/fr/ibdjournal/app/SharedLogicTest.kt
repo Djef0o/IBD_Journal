@@ -10,12 +10,15 @@ import fr.ibdjournal.app.domain.toEpochMillis
 import kotlinx.datetime.atTime
 import fr.ibdjournal.app.domain.doseEvent
 import fr.ibdjournal.app.domain.refillEvent
+import fr.ibdjournal.app.data.model.Meal
+import fr.ibdjournal.app.data.model.MealType
 import fr.ibdjournal.app.data.model.Medication
 import fr.ibdjournal.app.data.model.RefillBasis
 import fr.ibdjournal.app.data.model.ReminderSchedule
 import fr.ibdjournal.app.data.model.RepeatUnit
 import fr.ibdjournal.app.data.model.Stool
 import fr.ibdjournal.app.domain.AnalysisPeriod
+import fr.ibdjournal.app.domain.PeriodFigures
 import fr.ibdjournal.app.domain.Symptom
 import fr.ibdjournal.app.domain.analyze
 import kotlin.test.Test
@@ -159,7 +162,25 @@ class AnalyzeTest {
 
         val summary = analyze(history, emptyList(), today, AnalysisPeriod.LAST_30)
 
-        assertEquals(1.0, summary.liquidPerDay)
+        assertEquals(1.0, summary.figures.liquidPerDay)
+        assertNull(summary.previousFigures)
+    }
+
+    @Test
+    fun figuresOfThePreviousPeriodStopTheDayBeforeTheCurrentOne() {
+        fun meal(date: String) = Meal(date = LocalDate.parse(date), type = MealType.LUNCH, description = "Riz")
+        val history = listOf(
+            stool("2026-10-17", type = 6), // first day of the period
+            stool("2026-10-16", type = 2), // last day of the previous one
+            stool("2026-09-17", type = 4), // its first day
+            stool("2026-09-16", type = 7), // before it
+        )
+        val meals = listOf(meal("2026-10-17"), meal("2026-10-16"), meal("2026-10-01"), meal("2026-09-16"))
+
+        val summary = analyze(history, meals, today, AnalysisPeriod.LAST_30)
+
+        assertEquals(PeriodFigures(1, 6.0, 1.0, meals = 1, daysTracked = 1), summary.figures)
+        assertEquals(PeriodFigures(2, 3.0, 0.0, meals = 2, daysTracked = 3), summary.previousFigures)
     }
 
     @Test
@@ -170,6 +191,7 @@ class AnalyzeTest {
 
         assertEquals(10, summary.periodDays)
         assertNull(summary.symptomDays.single { it.symptom == Symptom.BLOOD }.previousDays)
+        assertNull(summary.previousFigures)
     }
 }
 

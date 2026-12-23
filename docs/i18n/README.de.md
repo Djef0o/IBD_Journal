@@ -24,7 +24,7 @@ Deine Gesundheitsdaten bleiben auf deinem Smartphone.
 <img src="../screenshots/notification.png" width="400" alt="Interaktive abendliche Benachrichtigung">
 
 ### Verlauf und Trends
-- Monatskalender, eingefärbt nach Stuhlkonsistenz.
+- Monatskalender, eingefärbt nach Stuhlkonsistenz, mit der Zahl der Stuhlgänge pro Tag und einem roten Punkt bei Blut.
 - Stuhlgänge pro Tag, 30 Tage / 90 Tage / gesamter Verlauf, Tage mit jeweiligen Beschwerden im Vergleich zum vorherigen Zeitraum.
 - **Arztbericht (PDF)**: Zusammenfassung des Zeitraums, Beschwerden, Behandlungen mit Einnahmetreue, letzte Blutbilder mit den Referenzbereichen des Labors.
 

@@ -62,7 +62,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 
 /** Minimum days displayed, even with a shorter history. */
-private const val MIN_DAYS = 14L
+private const val MIN_DAYS = 14
 private val BAR_WIDTH = 22.dp
 private val BAR_SPACING = 6.dp
 private val BAR_AREA_HEIGHT = 132.dp
@@ -86,17 +86,22 @@ private class DayBar(val date: LocalDate, val stools: List<Stool>, val flare: Bo
 }
 
 /**
- * Stools per day over the whole history: stacked bars by Bristol category, red dot
+ * Stools per day over the last [periodDays]: stacked bars by Bristol category, red dot
  * if blood was reported. The chart opens on today and scrolls into the past;
- * tapping a bar shows the day's detail. The scale is that of the entire history,
+ * tapping a bar shows the day's detail. The scale is that of the entire period,
  * so that a bar's height does not change while scrolling.
  */
 @Composable
-fun DailyStoolChart(stools: List<Stool>, flares: List<Flare> = emptyList(), today: LocalDate = today()) {
+fun DailyStoolChart(
+    stools: List<Stool>,
+    periodDays: Int,
+    flares: List<Flare> = emptyList(),
+    today: LocalDate = today(),
+) {
     // From most recent to oldest: the reversed LazyRow starts on the right, on today.
-    val days = remember(stools, flares, today) {
+    val days = remember(stools, periodDays, flares, today) {
         val byDate = stools.groupBy { it.date }
-        val first = minOf(stools.minOfOrNull { it.date } ?: today, today.minus(MIN_DAYS - 1, DateTimeUnit.DAY))
+        val first = today.minus(periodDays.coerceAtLeast(MIN_DAYS) - 1, DateTimeUnit.DAY)
         generateSequence(today) { it.minus(1, DateTimeUnit.DAY) }
             .takeWhile { it >= first }
             .map { DayBar(it, byDate[it].orEmpty(), flares.any { flare -> flare.covers(it) }) }
@@ -118,7 +123,8 @@ fun DailyStoolChart(stools: List<Stool>, flares: List<Flare> = emptyList(), toda
     val visibleMonths by remember(days) {
         derivedStateOf {
             val visible = listState.layoutInfo.visibleItemsInfo
-            val newest = days[visible.minOfOrNull { it.index } ?: 0].date
+            // The layout may still be that of a longer list.
+            val newest = days[(visible.minOfOrNull { it.index } ?: 0).coerceAtMost(days.lastIndex)].date
             val oldest = days[(visible.maxOfOrNull { it.index } ?: 0).coerceAtMost(days.lastIndex)].date
             DateFormats.monthRange(oldest, newest)
         }
@@ -176,8 +182,8 @@ fun DailyStoolChart(stools: List<Stool>, flares: List<Flare> = emptyList(), toda
                             selected = day.date == selected,
                             dimmed = selected != null && day.date != selected,
                             isToday = day.date == today,
-                            prevFlare = index > 0 && days[index - 1].flare,
-                            nextFlare = index < days.lastIndex && days[index + 1].flare,
+                            prevFlare = index < days.lastIndex && days[index + 1].flare,
+                            nextFlare = index > 0 && days[index - 1].flare,
                             onClick = { selected = day.date.takeUnless { it == selected } },
                             showMonth = day.date.day == 1,
                             modifier = Modifier.width(BAR_WIDTH),

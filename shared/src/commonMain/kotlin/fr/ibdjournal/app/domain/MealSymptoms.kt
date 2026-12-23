@@ -13,6 +13,19 @@ import kotlinx.datetime.plus
  */
 data class FoodLink(val item: String, val occurrences: Int, val badRate: Double, val baseline: Double)
 
+/**
+ * Result of [foodSymptomLinks]. [comparedFoods]: foods eaten often enough to be compared, whether
+ * or not they stand out; [baseline]: share of bad days among all days with meals, null with none.
+ */
+data class FoodAnalysis(
+    val links: List<FoodLink> = emptyList(),
+    val comparedFoods: Int = 0,
+    val baseline: Double? = null,
+) {
+    /** So many bad days that no food can exceed the usual rate by the required gap. */
+    val mostlyBadDays: Boolean get() = baseline != null && baseline > 1 - MIN_EXCESS
+}
+
 /** Minimum days a food must have been eaten before it can appear. */
 const val MIN_FOOD_OCCURRENCES = 4
 
@@ -34,7 +47,7 @@ internal fun mealItems(meal: Meal): Set<String> {
  * Foods eaten on days that were followed (same day or next day) by a bad day clearly more often
  * than usual, most striking first, at most [limit].
  */
-fun foodSymptomLinks(meals: List<Meal>, stools: List<Stool>, limit: Int = 5): List<FoodLink> {
+fun foodSymptomLinks(meals: List<Meal>, stools: List<Stool>, limit: Int = 5): FoodAnalysis {
     val stoolsByDay = stools.groupBy { it.date }
     /** Outcome of the meal day [day]: null if no stool was logged that day or the next. */
     fun outcome(day: LocalDate): Boolean? {
@@ -45,7 +58,7 @@ fun foodSymptomLinks(meals: List<Meal>, stools: List<Stool>, limit: Int = 5): Li
 
     val mealsByDay = meals.groupBy { it.date }
     val outcomes = mealsByDay.keys.associateWith(::outcome).filterValues { it != null }.mapValues { it.value == true }
-    if (outcomes.isEmpty()) return emptyList()
+    if (outcomes.isEmpty()) return FoodAnalysis()
     val baseline = outcomes.values.count { it }.toDouble() / outcomes.size
 
     val daysByItem = mutableMapOf<String, MutableSet<LocalDate>>()
@@ -53,10 +66,11 @@ fun foodSymptomLinks(meals: List<Meal>, stools: List<Stool>, limit: Int = 5): Li
         if (day !in outcomes) continue
         dayMeals.flatMap(::mealItems).forEach { daysByItem.getOrPut(it) { mutableSetOf() } += day }
     }
-    return daysByItem
-        .filterValues { it.size >= MIN_FOOD_OCCURRENCES }
+    val compared = daysByItem.filterValues { it.size >= MIN_FOOD_OCCURRENCES }
+    val links = compared
         .map { (item, days) -> FoodLink(item, days.size, days.count { outcomes.getValue(it) }.toDouble() / days.size, baseline) }
         .filter { it.badRate - it.baseline >= MIN_EXCESS }
         .sortedWith(compareByDescending<FoodLink> { it.badRate - it.baseline }.thenByDescending { it.occurrences })
         .take(limit)
+    return FoodAnalysis(links, compared.size, baseline)
 }
