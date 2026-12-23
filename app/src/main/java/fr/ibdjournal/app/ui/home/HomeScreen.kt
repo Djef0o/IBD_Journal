@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -203,7 +204,10 @@ fun HomeContent(
                 calm = isCalmSoFar(stools, ongoingFlare = ongoingFlare != null),
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 ActionCard(
                     modifier = Modifier.weight(1f),
                     title = stringResource(R.string.home_action_meal),
@@ -420,15 +424,13 @@ private fun ActionCard(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.height(118.dp),
+        // Same height for the cards of the row; grows with the font size.
+        modifier = modifier.fillMaxHeight().heightIn(min = 118.dp),
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
+        Column(modifier = Modifier.padding(14.dp)) {
             Box(
                 modifier = Modifier
                     .size(38.dp)
@@ -440,14 +442,14 @@ private fun ActionCard(
                     androidx.compose.material3.LocalContentColor provides accent
                 ) { icon() }
             }
+            // Fixed gap, so that the titles stay level when one subtitle wraps.
+            Spacer(Modifier.height(10.dp))
             Column {
                 Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -478,6 +480,7 @@ private sealed interface FeedEntry {
             get() = when (meal.type) {
                 MealType.BREAKFAST -> 8 * 60
                 MealType.LUNCH -> 13 * 60
+                MealType.SNACK -> 16 * 60
                 MealType.DINNER -> 19 * 60 + 30
             }
     }

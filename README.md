@@ -18,7 +18,7 @@ Your health data stays on your phone.
 ### Daily journal
 - **Stools in two taps**: Bristol scale (type 0 = no stool that day), blood, mucus, pain and fatigue (0–5), urgency, night-time stools.
 - **False urges**: urge to go without passing stool, common during flares. Logged separately, never counted as stools.
-- **Meals**: photo or barcode scan (product details from Open Food Facts).
+- **Meals and snacks**: photo or barcode scan (product details from Open Food Facts); a recent meal is logged again in one tap.
 - **Evening reminder**: one notification to log stool type, pain and fatigue without opening the app. It stays until all three are answered.
 
 <img src="docs/screenshots/notification.png" width="400" alt="Interactive evening notification">

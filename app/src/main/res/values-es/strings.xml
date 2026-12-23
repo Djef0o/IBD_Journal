@@ -11,7 +11,9 @@
     <!-- Comidas -->
     <string name="meal_breakfast">Desayuno</string>
     <string name="meal_lunch">Almuerzo</string>
+    <string name="meal_snack">Tentempié</string>
     <string name="meal_dinner">Cena</string>
+    <string name="meal_log_again">Anotar de nuevo</string>
     <string name="add_meal">Añadir una comida</string>
     <string name="edit_meal">Editar la comida</string>
     <string name="meal_description_hint">¿Qué comes? (alimentos, cantidades, síntomas…)</string>

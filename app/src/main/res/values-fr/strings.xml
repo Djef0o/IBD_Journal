@@ -11,7 +11,9 @@
     <!-- Meals -->
     <string name="meal_breakfast">Petit-déjeuner</string>
     <string name="meal_lunch">Déjeuner</string>
+    <string name="meal_snack">Collation</string>
     <string name="meal_dinner">Dîner</string>
+    <string name="meal_log_again">Noter à nouveau</string>
     <string name="add_meal">Ajouter un repas</string>
     <string name="edit_meal">Modifier le repas</string>
     <string name="meal_description_hint">Que mangez-vous ? (aliments, quantités, symptômes…)</string>

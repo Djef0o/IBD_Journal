@@ -11,7 +11,9 @@
     <!-- Mahlzeiten -->
     <string name="meal_breakfast">Frühstück</string>
     <string name="meal_lunch">Mittagessen</string>
+    <string name="meal_snack">Snack</string>
     <string name="meal_dinner">Abendessen</string>
+    <string name="meal_log_again">Erneut notieren</string>
     <string name="add_meal">Mahlzeit hinzufügen</string>
     <string name="edit_meal">Mahlzeit bearbeiten</string>
     <string name="meal_description_hint">Was isst du? (Lebensmittel, Mengen, Symptome…)</string>

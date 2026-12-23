@@ -109,6 +109,7 @@ data class StoolEditorState(
 sealed interface DiaryNotice {
     class StoolSaved(val stool: Stool) : DiaryNotice
     class StoolDeleted(val stool: Stool) : DiaryNotice
+    class MealSaved(val meal: Meal) : DiaryNotice
     class MealDeleted(val deleted: DeletedMeal) : DiaryNotice
     class StoolDraftKept(val draft: StoolEditorState) : DiaryNotice
     class MealDraftKept(val draft: MealEditorState) : DiaryNotice

@@ -18,7 +18,7 @@ I tuoi dati sanitari restano sul tuo telefono.
 ### Diario quotidiano
 - **Evacuazioni in due tocchi**: scala di Bristol (tipo 0 = nessuna evacuazione quel giorno), sangue, muco, dolore e affaticamento (0–5), urgenza, evacuazioni notturne.
 - **Falso stimolo**: urgenza di andare in bagno senza evacuare, frequente durante le riacutizzazioni. Registrato a parte, non conteggiato come evacuazione.
-- **Pasti**: foto o scansione del codice a barre (dettagli del prodotto da Open Food Facts).
+- **Pasti e spuntini**: foto o scansione del codice a barre (dettagli del prodotto da Open Food Facts); un pasto recente si annota di nuovo con un tocco.
 - **Promemoria serale**: una sola notifica per registrare tipo di evacuazione, dolore e affaticamento senza aprire l'app. Resta finché non hai risposto a tutte e tre le voci.
 
 <img src="../screenshots/notification.png" width="400" alt="Notifica serale interattiva">

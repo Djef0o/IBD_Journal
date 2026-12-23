@@ -11,7 +11,9 @@
     <!-- Refeições -->
     <string name="meal_breakfast">Café da manhã</string>
     <string name="meal_lunch">Almoço</string>
+    <string name="meal_snack">Lanche</string>
     <string name="meal_dinner">Jantar</string>
+    <string name="meal_log_again">Registrar de novo</string>
     <string name="add_meal">Adicionar refeição</string>
     <string name="edit_meal">Editar refeição</string>
     <string name="meal_description_hint">O que você está comendo? (alimentos, quantidades, sintomas…)</string>

@@ -5,13 +5,16 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,12 +24,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -64,6 +70,7 @@ import fr.ibdjournal.app.ui.security.AppModalBottomSheet
 import fr.ibdjournal.app.ui.theme.IBDJournalTheme
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.labelRes
+import fr.ibdjournal.app.ui.summaryText
 
 /**
  * Meal edit sheet: description, photo (photo picker), barcode
@@ -73,6 +80,8 @@ import fr.ibdjournal.app.ui.labelRes
 @Composable
 fun MealEditorSheet(
     state: MealEditorState,
+    recentMeals: List<Meal>,
+    onRecentMeal: (Meal) -> Unit,
     onDismiss: () -> Unit,
     onSave: () -> Unit,
     onDelete: (Meal) -> Unit,
@@ -98,6 +107,8 @@ fun MealEditorSheet(
     ) {
         MealEditorContent(
             state = state,
+            recentMeals = recentMeals,
+            onRecentMeal = onRecentMeal,
             onDescriptionChanged = onDescriptionChanged,
             onPhotoRemoved = onPhotoRemoved,
             onPickPhoto = {
@@ -122,6 +133,8 @@ fun MealEditorSheet(
 @Composable
 fun MealEditorContent(
     state: MealEditorState,
+    recentMeals: List<Meal>,
+    onRecentMeal: (Meal) -> Unit,
     onDescriptionChanged: (String) -> Unit,
     onPhotoRemoved: () -> Unit,
     onPickPhoto: () -> Unit,
@@ -166,7 +179,8 @@ fun MealEditorContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Tight spacing: the four types fit on one row on a usual phone.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             MealType.entries.forEach { candidate ->
                 FilterChip(
                     selected = type == candidate,
@@ -185,6 +199,9 @@ fun MealEditorContent(
             minLines = 3,
             maxLines = 6,
         )
+
+        // Below the field: when they leave at the first letter, the field does not move.
+        if (recentMeals.isNotEmpty()) RecentMeals(recentMeals, onRecentMeal)
 
         // Photo.
         when {
@@ -259,6 +276,53 @@ fun MealEditorContent(
             }
         }
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+/** Recent meals, each logged again in one tap. */
+@Composable
+private fun RecentMeals(meals: List<Meal>, onSelect: (Meal) -> Unit) {
+    val title = stringResource(R.string.meal_log_again)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            Column {
+                meals.forEachIndexed { index, meal ->
+                    if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClickLabel = title, role = Role.Button) { onSelect(meal) }
+                            .heightIn(min = 48.dp)
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = meal.summaryText(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Icon(
+                            Icons.Outlined.Add,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -355,6 +419,8 @@ private fun MealEditorSheetPreview() {
                     type = MealType.LUNCH,
                     description = "Salade composée et poulet grillé",
                 ),
+                recentMeals = emptyList(),
+                onRecentMeal = {},
                 onDescriptionChanged = {},
                 onPhotoRemoved = {},
                 onPickPhoto = {},

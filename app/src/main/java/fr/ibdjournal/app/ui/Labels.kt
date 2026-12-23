@@ -30,6 +30,7 @@ val MealType.labelRes: Int
     get() = when (this) {
         MealType.BREAKFAST -> R.string.meal_breakfast
         MealType.LUNCH -> R.string.meal_lunch
+        MealType.SNACK -> R.string.meal_snack
         MealType.DINNER -> R.string.meal_dinner
     }
 

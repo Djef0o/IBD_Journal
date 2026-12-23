@@ -5,6 +5,7 @@
     <string name="notice_false_urge_saved">False urge saved</string>
     <string name="notice_stool_deleted">Stool deleted</string>
     <string name="notice_false_urge_deleted">False urge deleted</string>
+    <string name="notice_meal_saved">Saved: %1$s</string>
     <string name="notice_meal_deleted">Meal deleted</string>
     <string name="notice_draft_kept">Entry kept as a draft</string>
     <string name="undo">Undo</string>

@@ -5,6 +5,7 @@ import fr.ibdjournal.app.data.model.AppointmentKind
 import fr.ibdjournal.app.data.model.Flare
 import fr.ibdjournal.app.data.model.Meal
 import fr.ibdjournal.app.data.model.MealType
+import fr.ibdjournal.app.data.model.Product
 import fr.ibdjournal.app.data.model.SteroidCourse
 import fr.ibdjournal.app.data.model.SteroidStep
 import fr.ibdjournal.app.data.model.Stool
@@ -18,6 +19,7 @@ import fr.ibdjournal.app.domain.doseOn
 import fr.ibdjournal.app.domain.end
 import fr.ibdjournal.app.domain.FoodAnalysis
 import fr.ibdjournal.app.domain.foodSymptomLinks
+import fr.ibdjournal.app.domain.recentMeals
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -52,6 +54,48 @@ class SteroidCourseTest {
         assertEquals(40.0, course.cumulativeMgThrough(start))
         assertEquals(120.0 + 30.0, course.cumulativeMgThrough(start.plus(3, DateTimeUnit.DAY)))
         assertEquals(120.0 + 60.0 + 20.0, course.cumulativeMgThrough(start.plus(30, DateTimeUnit.DAY)))
+    }
+}
+
+class RecentMealsTest {
+    private fun meal(day: Int, type: MealType, text: String, product: Product? = null, photo: String? = null) =
+        Meal(date = LocalDate(2026, 10, day), type = type, description = text, product = product, photoUri = photo)
+
+    @Test
+    fun mealsOfTheChosenTypeComeFirstThenTheLatestOfTheOthers() {
+        val meals = listOf(
+            meal(1, MealType.LUNCH, "Riz"),
+            meal(2, MealType.LUNCH, "Pâtes"),
+            meal(3, MealType.BREAKFAST, "Pain"),
+            meal(4, MealType.DINNER, "Soupe"),
+        )
+        assertEquals(
+            listOf("Pâtes", "Riz", "Soupe", "Pain"),
+            recentMeals(meals, MealType.LUNCH).map { it.description },
+        )
+        assertEquals(listOf("Pain", "Soupe"), recentMeals(meals, MealType.BREAKFAST, limit = 2).map { it.description })
+    }
+
+    @Test
+    fun sameContentIsOfferedOnceWhateverItsCase() {
+        val meals = listOf(
+            meal(1, MealType.LUNCH, "riz, poulet "),
+            meal(5, MealType.LUNCH, "Riz, poulet"),
+            meal(6, MealType.DINNER, "Riz, poulet"),
+        )
+        assertEquals(listOf(LocalDate(2026, 10, 5)), recentMeals(meals, MealType.LUNCH).map { it.date })
+    }
+
+    @Test
+    fun aScannedProductIsEnoughButAPhotoAloneIsNot() {
+        val yogurt = Product("1", "Yaourt", null, null, null, null)
+        val biscuit = Product("2", "Biscuit", null, null, null, null)
+        val meals = listOf(
+            meal(1, MealType.SNACK, "", product = yogurt),
+            meal(2, MealType.SNACK, "", product = biscuit),
+            meal(3, MealType.SNACK, "", photo = "photos/a.enc"),
+        )
+        assertEquals(listOf(biscuit, yogurt), recentMeals(meals, MealType.SNACK).map { it.product })
     }
 }
 

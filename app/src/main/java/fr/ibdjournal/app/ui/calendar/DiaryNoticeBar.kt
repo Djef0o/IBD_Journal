@@ -24,13 +24,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.R
+import fr.ibdjournal.app.ui.labelRes
 import kotlinx.coroutines.delay
 
 private const val NOTICE_MILLIS = 6_000L
 
 /**
  * Message at the bottom of the screen after an entry, a deletion or a closed sheet, with undo or
- * resume. Not a SnackbarHost: a saved stool offers two actions, undo and add details.
+ * resume. Not a SnackbarHost: a one-tap entry offers two actions, undo and add details.
  */
 @Composable
 fun DiaryNoticeBar(viewModel: CalendarViewModel) {
@@ -63,11 +64,13 @@ fun DiaryNoticeBar(viewModel: CalendarViewModel) {
                         ),
                         onClick = { viewModel.onNoticeAction(notice) },
                     )
-                    if (notice is DiaryNotice.StoolSaved) {
-                        NoticeButton(
-                            text = stringResource(R.string.notice_details),
-                            onClick = { viewModel.editStool(notice.stool) },
-                        )
+                    val addDetails: (() -> Unit)? = when (notice) {
+                        is DiaryNotice.StoolSaved -> ({ viewModel.editStool(notice.stool) })
+                        is DiaryNotice.MealSaved -> ({ viewModel.editMeal(notice.meal) })
+                        else -> null
+                    }
+                    if (addDetails != null) {
+                        NoticeButton(text = stringResource(R.string.notice_details), onClick = addDetails)
                     }
                 }
             },
@@ -92,6 +95,7 @@ private fun noticeText(notice: DiaryNotice): String = when (notice) {
         else stringResource(R.string.notice_stool_saved, notice.stool.bristolType)
     is DiaryNotice.StoolDeleted ->
         stringResource(if (notice.stool.falseUrge) R.string.notice_false_urge_deleted else R.string.notice_stool_deleted)
+    is DiaryNotice.MealSaved -> stringResource(R.string.notice_meal_saved, stringResource(notice.meal.type.labelRes))
     is DiaryNotice.MealDeleted -> stringResource(R.string.notice_meal_deleted)
     is DiaryNotice.StoolDraftKept, is DiaryNotice.MealDraftKept -> stringResource(R.string.notice_draft_kept)
 }

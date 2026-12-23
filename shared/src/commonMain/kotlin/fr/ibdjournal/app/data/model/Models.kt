@@ -9,9 +9,9 @@ import kotlinx.serialization.Serializable
 @OptIn(ExperimentalTime::class)
 fun nowEpochMillis(): Long = Clock.System.now().toEpochMilliseconds()
 
-/** The three meal times tracked each day. Labels: platform side. */
+/** The three meals of a day, and snacks at any time. Stored by name. Labels: platform side. */
 @Serializable
-enum class MealType { BREAKFAST, LUNCH, DINNER }
+enum class MealType { BREAKFAST, LUNCH, SNACK, DINNER }
 
 /**
  * A meal recorded for a given day. Dates are serialized as ISO ("2026-11-15"),

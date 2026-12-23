@@ -15,7 +15,7 @@ interface MealDao {
     @Transaction
     @Query(
         """SELECT * FROM meals WHERE dateEpochDay BETWEEN :fromEpochDay AND :toEpochDay
-           ORDER BY dateEpochDay, CASE mealType WHEN 'BREAKFAST' THEN 0 WHEN 'LUNCH' THEN 1 ELSE 2 END"""
+           ORDER BY dateEpochDay, CASE mealType WHEN 'BREAKFAST' THEN 0 WHEN 'LUNCH' THEN 1 WHEN 'SNACK' THEN 2 ELSE 3 END"""
     )
     fun observeBetween(fromEpochDay: Long, toEpochDay: Long): Flow<List<MealWithProduct>>
 

@@ -18,7 +18,7 @@ Tus datos de salud permanecen en tu teléfono.
 ### Registro diario
 - **Deposiciones en dos toques**: escala de Bristol (tipo 0 = ninguna deposición ese día), sangre, moco, dolor y fatiga (0–5), urgencia, deposiciones nocturnas.
 - **Falsa urgencia**: ganas de ir al baño sin evacuar, frecuentes durante los brotes. Se registran por separado y nunca se cuentan como deposiciones.
-- **Comidas**: foto o escaneo de código de barras (datos del producto de Open Food Facts).
+- **Comidas y tentempiés**: foto o escaneo de código de barras (datos del producto de Open Food Facts); una comida reciente se anota de nuevo con un toque.
 - **Recordatorio nocturno**: una notificación para registrar el tipo de deposición, el dolor y la fatiga sin abrir la app. Permanece hasta que se respondan las tres cosas.
 
 <img src="../screenshots/notification.png" width="400" alt="Notificación nocturna interactiva">
