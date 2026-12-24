@@ -4,6 +4,7 @@ import fr.ibdjournal.app.data.model.Appointment
 import fr.ibdjournal.app.data.model.Checkup
 import fr.ibdjournal.app.data.model.DoctorQuestion
 import fr.ibdjournal.app.data.model.DoseLog
+import fr.ibdjournal.app.data.model.Exam
 import fr.ibdjournal.app.data.model.ExtraSymptom
 import fr.ibdjournal.app.data.model.ExtraSymptomsDay
 import fr.ibdjournal.app.data.model.LabResult
@@ -94,6 +95,8 @@ data class ReportData(
     val labPanels: LabPanels,
     /** Upcoming check-ups, from nearest to furthest. */
     val upcomingCheckups: List<UpcomingCheckup>,
+    /** Endoscopic exams from now, chronological. */
+    val upcomingExams: List<Exam>,
     /** Flares overlapping the period, oldest first. */
     val flares: List<Flare>,
     /** Steroid courses overlapping the period, oldest first. */
@@ -121,6 +124,7 @@ fun reportData(
     doseLogs: List<DoseLog>,
     labResults: List<LabResult>,
     checkups: List<Checkup>,
+    exams: List<Exam> = emptyList(),
     flares: List<Flare> = emptyList(),
     steroidCourses: List<SteroidCourse> = emptyList(),
     vaccinations: List<Vaccination> = emptyList(),
@@ -153,6 +157,7 @@ fun reportData(
         upcomingCheckups = checkups
             .mapNotNull { checkup -> checkup.schedule.nextOccurrence(now)?.let { UpcomingCheckup(checkup, it) } }
             .sortedBy { it.at },
+        upcomingExams = exams.filter { it.at >= now }.sortedBy { it.at },
         flares = flares
             .filter { it.start <= today && (it.end ?: today) >= from }
             .sortedBy { it.start },

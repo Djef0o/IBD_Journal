@@ -18,13 +18,14 @@
     <string name="report_col_days">Jours touchés</string>
     <string name="report_col_previous">Période précédente</string>
     <string name="report_previous">%1$s (%2$s)</string>
+    <string name="report_symptoms_tracked">Jours suivis : %1$d, contre %2$d sur la période précédente</string>
     <string name="report_schedule">%1$s à %2$s, depuis le %3$s</string>
     <string name="report_schedule_once">Une fois, le %1$s à %2$s</string>
     <string name="report_adherence">Observance sur la période : %1$s des prises prévues confirmées (%2$d sur %3$d) · oubliées : %4$d · sans réponse : %5$d</string>
     <string name="report_adherence_none">Aucune prise confirmée dans l\'app sur cette période</string>
     <string name="report_labs">Résultats d\'analyses</string>
     <string name="report_col_date">Date</string>
-    <string name="report_col_test">Analyse</string>
+    <string name="report_col_test">Examen</string>
     <string name="report_col_reference">Valeurs du laboratoire</string>
     <string name="report_labs_legend">↑ au-dessus · ↓ en dessous (en gras) : hors des valeurs du laboratoire saisies ; – quand il n\'en a pas indiqué.</string>
     <string name="report_lab_notes">Remarques</string>

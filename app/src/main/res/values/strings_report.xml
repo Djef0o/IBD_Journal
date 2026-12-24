@@ -18,6 +18,7 @@
     <string name="report_col_days">Days affected</string>
     <string name="report_col_previous">Previous period</string>
     <string name="report_previous">%1$s (%2$s)</string>
+    <string name="report_symptoms_tracked">Days tracked: %1$d, versus %2$d in the previous period</string>
     <string name="report_schedule">%1$s at %2$s, since %3$s</string>
     <string name="report_schedule_once">Once, on %1$s at %2$s</string>
     <string name="report_adherence">Adherence over the period: %1$s of planned doses confirmed taken (%2$d of %3$d) · missed: %4$d · no answer: %5$d</string>

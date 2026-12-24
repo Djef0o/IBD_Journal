@@ -12,7 +12,6 @@ import fr.ibdjournal.app.data.DiaryRepository
 import fr.ibdjournal.app.data.ProfileRepository
 import fr.ibdjournal.app.domain.AnalysisPeriod
 import fr.ibdjournal.app.domain.now
-import fr.ibdjournal.app.domain.startFrom
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -38,17 +37,18 @@ class ReportGenerator @Inject constructor(
 
     suspend fun generate(period: AnalysisPeriod): Uri {
         val now = now()
-        val mealsFrom = period.startFrom(now.date) ?: LocalDate.fromEpochDays(0)
         val data = reportData(
             period = period,
             now = now,
             profile = profileRepository.profile.first(),
             stools = diaryRepository.observeAllStools().first(),
-            meals = diaryRepository.observeMeals(mealsFrom, now.date).first(),
+            // All meals: the comparison period starts before the reported one.
+            meals = diaryRepository.observeMeals(LocalDate.fromEpochDays(0), now.date).first(),
             medications = profileRepository.medications.first(),
             doseLogs = profileRepository.doseLogs.first(),
             labResults = profileRepository.labResults.first(),
             checkups = profileRepository.checkups.first(),
+            exams = profileRepository.exams.first(),
             flares = careRepository.flares.first(),
             steroidCourses = careRepository.steroidCourses.first(),
             vaccinations = careRepository.vaccinations.first(),
