@@ -1,0 +1,5 @@
+Registro más rápido: una deposición o una comida reciente en dos toques, tentempiés y deshacer un borrado.
+Historial, Tendencias y Cuidados más claros. Pruebas previstas en el informe PDF.
+Recordatorios y widgets en el idioma de la app.
+Corregido: con las tomas contadas, el aviso de pedido podía no llegar nunca. El recordatorio de la noche ya no se corta con letra grande.
+Nota: una copia de seguridad con un tentempié no se puede importar en versiones anteriores a la 1.21.

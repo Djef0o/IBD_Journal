@@ -1,0 +1,5 @@
+Inserimento più rapido: un'evacuazione o un pasto recente in due tocchi, spuntini e annullamento di un'eliminazione.
+Cronologia, Tendenze e Cure più chiare. Esami previsti nel rapporto PDF.
+Promemoria e widget nella lingua dell'app.
+Corretto: con la scorta contata, l'avviso di riordino poteva non arrivare mai. Il promemoria serale non è più tagliato con caratteri grandi.
+Nota: un backup con uno spuntino non si importa nelle versioni precedenti alla 1.21.

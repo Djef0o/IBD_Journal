@@ -1,0 +1,5 @@
+Schneller eintragen: Stuhlgang oder letzte Mahlzeit mit zwei Fingertipps, Snacks, Löschen rückgängig machen.
+Verlauf, Trends und Behandlung übersichtlicher. Geplante Untersuchungen im PDF-Bericht.
+Erinnerungen und Widgets in der Sprache der App.
+Behoben: Bei gezähltem Vorrat konnte die Bestell-Erinnerung ausbleiben. Abend-Erinnerung bei großer Schrift nicht mehr abgeschnitten.
+Hinweis: Sicherungen mit Snack lassen sich in Versionen vor 1.21 nicht importieren.

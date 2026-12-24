@@ -1,0 +1,5 @@
+Faster logging: a stool or a recent meal in two taps, snacks, and undo after a deletion.
+Clearer calendar, Trends and Care. Planned exams in the PDF report.
+Reminders and widgets now use the app's language.
+Fixed: with a counted stock, the reorder alert might never come. The evening reminder is no longer cut off in large font.
+Note: a backup containing a snack cannot be imported by versions before 1.21.
