@@ -14,7 +14,7 @@
     <string name="wellbeing_factor_low_mood">Ánimo bajo (1–2)</string>
     <string name="wellbeing_factor_period">Regla</string>
     <string name="wellbeing_link_title">Sueño, estrés, ánimo y síntomas</string>
-    <string name="wellbeing_link_row">Mal día %1$d de %2$d veces (otros días: %3$d %%)</string>
+    <string name="wellbeing_link_row">Mal día %1$d de %2$d veces (otros días: %3$d\u00A0%%)</string>
     <string name="wellbeing_link_caveat">Una observación sobre lo que anotaste, no una causa. Habla con tu médico antes de cambiar nada.</string>
     <string name="wellbeing_link_definition">Compara los días con y sin este factor, entre los días con una deposición anotada. Mal día: deposición líquida (Bristol 6–7), sangre o dolor de 3 o más.</string>
     <string name="report_wellbeing_title">Sueño, estrés y ánimo</string>
@@ -23,5 +23,5 @@
     <string name="report_wellbeing_stress">Estrés: %1$s / 5 de media</string>
     <string name="report_wellbeing_mood">Ánimo: %1$s / 5 de media</string>
     <string name="report_wellbeing_period">Regla: %1$s</string>
-    <string name="report_wellbeing_link">%1$s: mal día %2$d de %3$d veces (otros días: %4$d %%)</string>
+    <string name="report_wellbeing_link">%1$s: mal día %2$d de %3$d veces (otros días: %4$d\u00A0%%)</string>
 </resources>

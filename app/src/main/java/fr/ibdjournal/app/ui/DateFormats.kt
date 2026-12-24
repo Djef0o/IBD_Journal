@@ -31,6 +31,7 @@ object DateFormats {
         val monthYear = skeleton("MMMMyyyy", FormatStyle.LONG)
         val dayMonth = skeleton("dMMMM", FormatStyle.LONG)
         val dayMonthYear = skeleton("dMMMMyyyy", FormatStyle.LONG)
+        val dayMonthYearShort = skeleton("dMMMyyyy", FormatStyle.MEDIUM)
         val fullDate = skeleton("EEEEdMMMMyyyy", FormatStyle.FULL)
         val weekdayDayMonth = skeleton("EEEEdMMMM", FormatStyle.FULL)
         // Short localized time: 24 h in French, "8:00 PM" in US English…
@@ -74,6 +75,9 @@ object DateFormats {
 
     /** "12 mars 1985" / "March 12, 1985". */
     fun dayMonthYear(date: LocalDate): String = date.format(formatters.dayMonthYear)
+
+    /** Same date with an abbreviated month, for narrow columns: "12 nov. 2026" / "Nov 12, 2026". */
+    fun dayMonthYearShort(date: LocalDate): String = date.format(formatters.dayMonthYearShort)
 
     /** Abbreviated month: "nov." / "Nov". */
     fun monthShort(date: LocalDate): String =

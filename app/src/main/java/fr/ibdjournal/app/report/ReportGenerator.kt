@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.LocaleList
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.FileProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.ibdjournal.app.data.CareRepository
@@ -69,13 +68,13 @@ class ReportGenerator @Inject constructor(
 
     /**
      * The application context does not follow the language chosen in the app before Android 13
-     * (AppCompat only applies it to activities): we impose it on it for the PDF texts.
+     * (AppCompat only applies it to activities). The default locales do, and dates and numbers
+     * are written with them: the PDF texts must use the same ones. The setting itself can be
+     * ahead of them, when it is changed in the phone's settings while the app is stopped.
      */
     private fun localizedContext(): Context {
-        val locales = AppCompatDelegate.getApplicationLocales()
-        if (locales.isEmpty) return context
         val configuration = Configuration(context.resources.configuration).apply {
-            setLocales(LocaleList.forLanguageTags(locales.toLanguageTags()))
+            setLocales(LocaleList.getDefault())
         }
         return context.createConfigurationContext(configuration)
     }

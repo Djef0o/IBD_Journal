@@ -2,10 +2,10 @@
 <resources>
     <!-- Analysis: meals and symptoms -->
     <string name="foodlink_title">Meals and symptoms</string>
-    <string name="foodlink_row">Followed by a bad day %1$d of %2$d times (usual: %3$d\u00A0%%)</string>
+    <string name="foodlink_row">Followed by a bad day %1$d of %2$d times (usual: %3$d%%)</string>
     <string name="foodlink_empty">Not enough meals to compare over this period: a food must have been eaten at least %1$d times, with stools logged the same day or the next.</string>
-    <string name="foodlink_none">No food stands out over this period. None is followed by a bad day clearly more often than usual (%1$d\u00A0%%).</string>
-    <string name="foodlink_mostly_bad">No food can stand out over this period: almost every day was a bad day (%1$d\u00A0%%), whatever you ate.</string>
+    <string name="foodlink_none">No food stands out over this period. None is followed by a bad day clearly more often than usual (%1$d%%).</string>
+    <string name="foodlink_mostly_bad">No food can stand out over this period: almost every day was a bad day (%1$d%%), whatever you ate.</string>
     <string name="foodlink_caveat">An observation on what you logged, not a cause. Talk to your doctor or dietitian before removing foods.</string>
     <string name="foodlink_definition">Bad day: liquid stool (Bristol 6-7), blood, or pain of 3 and above, the same day or the next.</string>
 </resources>

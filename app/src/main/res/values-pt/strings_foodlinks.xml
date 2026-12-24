@@ -2,10 +2,10 @@
 <resources>
     <!-- Analysis: meals and symptoms -->
     <string name="foodlink_title">Refeições e sintomas</string>
-    <string name="foodlink_row">Seguido de um dia ruim %1$d de %2$d vezes (habitual: %3$d\u00A0%%)</string>
+    <string name="foodlink_row">Seguido de um dia ruim %1$d de %2$d vezes (habitual: %3$d%%)</string>
     <string name="foodlink_empty">Não há refeições suficientes para comparar neste período: é preciso ter comido um alimento pelo menos %1$d vezes, com evacuações registradas no mesmo dia ou no dia seguinte.</string>
-    <string name="foodlink_none">Nenhum alimento se destaca neste período. Nenhum é seguido de um dia ruim claramente mais vezes do que o habitual (%1$d\u00A0%%).</string>
-    <string name="foodlink_mostly_bad">Nenhum alimento pode se destacar neste período: quase todos os dias foram ruins (%1$d\u00A0%%), não importa o que você comeu.</string>
+    <string name="foodlink_none">Nenhum alimento se destaca neste período. Nenhum é seguido de um dia ruim claramente mais vezes do que o habitual (%1$d%%).</string>
+    <string name="foodlink_mostly_bad">Nenhum alimento pode se destacar neste período: quase todos os dias foram ruins (%1$d%%), não importa o que você comeu.</string>
     <string name="foodlink_caveat">Uma observação sobre o que você registrou, não uma causa. Converse com seu médico ou nutricionista antes de retirar alimentos.</string>
     <string name="foodlink_definition">Dia ruim: fezes líquidas (Bristol 6-7), sangue ou dor de 3 ou mais, no mesmo dia ou no dia seguinte.</string>
 </resources>

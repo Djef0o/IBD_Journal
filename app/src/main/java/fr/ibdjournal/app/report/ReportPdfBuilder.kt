@@ -564,6 +564,7 @@ class ReportPdfBuilder(private val context: Context) {
             table(null, rows)
         }
 
+        /** All vaccinations, with their note: it is what names an "other" vaccine. */
         fun vaccinations() {
             if (data.vaccinations.isEmpty()) return
             val columns = columns(150f, 120f)
@@ -579,7 +580,9 @@ class ReportPdfBuilder(private val context: Context) {
             val rows = data.vaccinations.map { vaccination ->
                 textRow(
                     listOf(
-                        vaccineName(vaccination.type),
+                        listOf(vaccineName(vaccination.type), vaccination.note.trim())
+                            .filter { it.isNotEmpty() }
+                            .joinToString(" · "),
                         DateFormats.dayMonthYear(vaccination.date),
                         vaccination.nextDue?.let { DateFormats.dayMonthYear(it) } ?: "–",
                     ),
@@ -614,7 +617,7 @@ class ReportPdfBuilder(private val context: Context) {
             val referenceColumn = Column(referenceX, CONTENT_WIDTH - referenceX)
             val header = textRow(
                 listOf(string(R.string.report_col_test)) +
-                    panels.dates.map { DateFormats.dayMonthYear(it) } +
+                    panels.dates.map { DateFormats.dayMonthYearShort(it) } +
                     string(R.string.report_col_reference),
                 listOf(testColumn) + dateColumns + referenceColumn,
                 headerCellPaint,
@@ -637,7 +640,9 @@ class ReportPdfBuilder(private val context: Context) {
         }
 
         private fun labRow(row: LabPanelRow, testColumn: Column, dateColumns: List<Column>, referenceColumn: Column): TableRow {
-            val label = layout("${string(row.test.labelRes)} (${row.test.unit})", bodyPaint, testColumn.width)
+            // Word joiner after each slash: a unit such as "ng/mL" is never cut in two.
+            val unit = row.test.unit.replace("/", "/\u2060")
+            val label = layout("${string(row.test.labelRes)} ($unit)", bodyPaint, testColumn.width)
             val cells = row.cells.mapIndexed { index, cell ->
                 val column = dateColumns[index]
                 val text = cell?.let {
@@ -700,7 +705,12 @@ class ReportPdfBuilder(private val context: Context) {
                 linesRow(listOf(layout(line, bodyPaint, CONTENT_WIDTH)))
             }
             if (rows.isEmpty()) return
-            section(string(R.string.report_followup_extra_title), string(R.string.report_followup_extra_note), rows.first().height)
+            section(
+                string(R.string.report_followup_extra_title),
+                string(R.string.report_followup_extra_note),
+                // A handful of lines at most: kept together under their title.
+                rows.map { it.height }.sum(),
+            )
             table(null, rows)
         }
 
