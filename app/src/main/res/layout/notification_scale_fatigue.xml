@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/row_fatigue"
+    android:layout_width="match_parent"
+    android:layout_height="32dp"
+    android:orientation="horizontal">
+
+    <TextView android:id="@+id/fatigue_0" style="@style/NotificationLevel" android:text="0" />
+    <TextView android:id="@+id/fatigue_1" style="@style/NotificationLevel" android:text="1" />
+    <TextView android:id="@+id/fatigue_2" style="@style/NotificationLevel" android:text="2" />
+    <TextView android:id="@+id/fatigue_3" style="@style/NotificationLevel" android:text="3" />
+    <TextView android:id="@+id/fatigue_4" style="@style/NotificationLevel" android:text="4" />
+    <TextView android:id="@+id/fatigue_5" style="@style/NotificationLevel" android:text="5" />
+</LinearLayout>

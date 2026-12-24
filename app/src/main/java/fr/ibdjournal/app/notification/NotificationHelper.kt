@@ -234,7 +234,8 @@ class NotificationHelper @Inject constructor(
      * (stool, then pain, then fatigue); otherwise all questions.
      */
     private fun checkInViews(checkIn: DailyCheckIn, onlyFirstPending: Boolean): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.notification_stool_reminder)
+        val layout = if (onlyFirstPending) R.layout.notification_stool_reminder_collapsed else R.layout.notification_stool_reminder
+        val views = RemoteViews(context.packageName, layout)
         val firstPendingScale = CheckInScale.entries.firstOrNull { it.answer(checkIn) == null }
         fun visibility(shown: Boolean) = if (shown) View.VISIBLE else View.GONE
 
@@ -246,7 +247,8 @@ class NotificationHelper @Inject constructor(
                 putExtra(NotificationReceiver.EXTRA_BRISTOL_TYPE, type)
             }
             views.setOnClickPendingIntent(itemId, pendingIntent)
-            views.setOnClickPendingIntent(BRISTOL_BUTTONS[type], pendingIntent)
+            // In the collapsed view the item is the icon itself.
+            if (!onlyFirstPending) views.setOnClickPendingIntent(BRISTOL_BUTTONS[type], pendingIntent)
             views.setInt(itemId, "setBackgroundResource", if (checkIn.bristolType == type) R.drawable.notification_choice_selected else 0)
         }
 
