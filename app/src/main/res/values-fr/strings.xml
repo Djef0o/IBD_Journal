@@ -119,7 +119,7 @@
     <string name="home_action_stool_sub">En 2 gestes</string>
     <string name="home_feed">Le fil du jour</string>
     <string name="home_see_all">Tout voir</string>
-    <string name="home_empty">Rien de noté pour l’instant. Touche une action ci-dessus.</string>
+    <string name="home_empty">Rien de noté pour l’instant. Touchez une action ci-dessus.</string>
     <string name="home_week">Cette semaine</string>
     <string name="home_week_stools">selles</string>
     <string name="home_week_meals">repas</string>

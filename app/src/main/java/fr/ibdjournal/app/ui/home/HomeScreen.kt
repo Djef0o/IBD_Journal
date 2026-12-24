@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,6 +39,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Flare
@@ -79,6 +81,7 @@ import fr.ibdjournal.app.ui.longestWordWidth
 import fr.ibdjournal.app.domain.localDateTimeAt
 import fr.ibdjournal.app.domain.dayNumberOn
 import fr.ibdjournal.app.domain.isCalmSoFar
+import fr.ibdjournal.app.domain.now
 import fr.ibdjournal.app.domain.ongoingOn
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.labelRes
@@ -185,6 +188,7 @@ fun HomeContent(
     val weekStools = (0..6).flatMap { state.stoolsByDay[weekStart.plus(it, DateTimeUnit.DAY)].orEmpty() }
     val weekMeals = (0..6).flatMap { state.mealsByDay[weekStart.plus(it, DateTimeUnit.DAY)].orEmpty() }
     val weekAverage = weekStools.filter { it.isRealStool }.map { it.bristolType }.average().takeIf { !it.isNaN() }
+    val dosesFirst = dosesBeforeFeed(doses)
 
     Column(
         modifier = Modifier
@@ -208,31 +212,9 @@ fun HomeContent(
                 calm = isCalmSoFar(stools, ongoingFlare = ongoingFlare != null),
             )
 
-            Row(
-                modifier = Modifier.height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                ActionCard(
-                    modifier = Modifier.weight(1f),
-                    title = stringResource(R.string.home_action_meal),
-                    subtitle = stringResource(R.string.home_action_meal_sub),
-                    icon = { Icon(Icons.Outlined.Restaurant, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                    accent = MaterialTheme.colorScheme.tertiary,
-                    container = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
-                    onClick = onAddMeal,
-                )
-                ActionCard(
-                    modifier = Modifier.weight(1f),
-                    title = stringResource(R.string.home_action_stool),
-                    subtitle = stringResource(R.string.home_action_stool_sub),
-                    icon = { Icon(Icons.Outlined.WaterDrop, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                    accent = MaterialTheme.colorScheme.primary,
-                    container = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                    onClick = onAddStool,
-                )
-            }
+            ActionCards(onAddMeal = onAddMeal, onAddStool = onAddStool)
 
-            if (doses.isNotEmpty()) {
+            if (doses.isNotEmpty() && dosesFirst) {
                 DosesCard(doses = doses, onDose = onDose)
             }
 
@@ -247,6 +229,10 @@ fun HomeContent(
                 EmptyFeed()
             } else {
                 Feed(meals = meals, stools = stools, onEditMeal = onEditMeal, onEditStool = onEditStool)
+            }
+
+            if (doses.isNotEmpty() && !dosesFirst) {
+                DosesCard(doses = doses, onDose = onDose)
             }
 
             WeekCard(
@@ -437,46 +423,125 @@ private fun Pill(text: String) {
     }
 }
 
+/**
+ * True while a dose waits for an answer: the doses then come before the day feed, otherwise
+ * after it. Once answered they stay in place until the screen is shown again, so that the card
+ * does not slip away under the finger and a wrong answer can be corrected at once.
+ */
+@Composable
+private fun dosesBeforeFeed(doses: List<DoseDue>): Boolean {
+    val awaiting = doses.any { it.isAwaitingAnswer(now()) }
+    val currentDoses by rememberUpdatedState(doses)
+    var kept by remember { mutableStateOf(false) }
+    LaunchedEffect(awaiting) { if (awaiting) kept = true }
+    LifecycleResumeEffect(Unit) {
+        kept = currentDoses.any { it.isAwaitingAnswer(now()) }
+        onPauseOrDispose {}
+    }
+    return awaiting || kept
+}
+
+/** The two entry buttons; the icon goes above the title when it would cut a word beside it. */
+@Composable
+private fun ActionCards(onAddMeal: () -> Unit, onAddStool: () -> Unit) {
+    val meal = stringResource(R.string.home_action_meal)
+    val stool = stringResource(R.string.home_action_stool)
+    val titleWidth = longestWordWidth(
+        listOf(meal, stool),
+        MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+    )
+    BoxWithConstraints {
+        val cardWidth = (maxWidth - ACTION_GAP) / 2
+        val iconBeside = titleWidth <= cardWidth - ACTION_PADDING * 2 - ACTION_ICON - ACTION_ICON_GAP
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(ACTION_GAP),
+        ) {
+            ActionCard(
+                modifier = Modifier.weight(1f),
+                title = meal,
+                subtitle = stringResource(R.string.home_action_meal_sub),
+                icon = { Icon(Icons.Outlined.Restaurant, contentDescription = null, modifier = Modifier.size(20.dp)) },
+                iconBeside = iconBeside,
+                accent = MaterialTheme.colorScheme.tertiary,
+                container = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
+                onClick = onAddMeal,
+            )
+            ActionCard(
+                modifier = Modifier.weight(1f),
+                title = stool,
+                subtitle = stringResource(R.string.home_action_stool_sub),
+                icon = { Icon(Icons.Outlined.WaterDrop, contentDescription = null, modifier = Modifier.size(20.dp)) },
+                iconBeside = iconBeside,
+                accent = MaterialTheme.colorScheme.primary,
+                container = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                onClick = onAddStool,
+            )
+        }
+    }
+}
+
+private val ACTION_GAP = 12.dp
+private val ACTION_PADDING = 14.dp
+private val ACTION_ICON = 38.dp
+private val ACTION_ICON_GAP = 10.dp
+
 @Composable
 private fun ActionCard(
     modifier: Modifier = Modifier,
     title: String,
     subtitle: String,
     icon: @Composable () -> Unit,
+    iconBeside: Boolean,
     accent: Color,
     container: Color,
     onClick: () -> Unit,
 ) {
+    val badge: @Composable () -> Unit = {
+        Box(
+            modifier = Modifier
+                .size(ACTION_ICON)
+                .clip(RoundedCornerShape(12.dp))
+                .background(container),
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.material3.LocalContentColor provides accent
+            ) { icon() }
+        }
+    }
+    val heading: @Composable () -> Unit = {
+        Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    }
     Surface(
         onClick = onClick,
         // Same height for the cards of the row; grows with the font size.
-        modifier = modifier.fillMaxHeight().heightIn(min = 118.dp),
+        modifier = modifier.fillMaxHeight(),
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(container),
-                contentAlignment = Alignment.Center,
-            ) {
-                androidx.compose.runtime.CompositionLocalProvider(
-                    androidx.compose.material3.LocalContentColor provides accent
-                ) { icon() }
+        Column(modifier = Modifier.padding(ACTION_PADDING)) {
+            if (iconBeside) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(ACTION_ICON_GAP),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    badge()
+                    heading()
+                }
+                Spacer(Modifier.height(8.dp))
+            } else {
+                badge()
+                // Fixed gap, so that the titles stay level when one subtitle wraps.
+                Spacer(Modifier.height(10.dp))
+                heading()
             }
-            // Fixed gap, so that the titles stay level when one subtitle wraps.
-            Spacer(Modifier.height(10.dp))
-            Column {
-                Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

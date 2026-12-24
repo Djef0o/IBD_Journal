@@ -3,6 +3,7 @@ package fr.ibdjournal.app
 import fr.ibdjournal.app.data.model.DoseLog
 import fr.ibdjournal.app.data.model.DoseStatus
 import fr.ibdjournal.app.domain.Adherence
+import fr.ibdjournal.app.domain.DoseDue
 import fr.ibdjournal.app.domain.adherence
 import fr.ibdjournal.app.domain.dosesOn
 import fr.ibdjournal.app.domain.occurrencesBetween
@@ -300,5 +301,18 @@ class AdherenceTest {
         val doses = dosesOn(today, listOf(daily, weekly), logs)
 
         assertEquals(listOf(1L to DoseStatus.TAKEN, 2L to null), doses.map { it.medication.id to it.status })
+    }
+
+    @Test
+    fun aDoseAwaitsAnAnswerFromItsTimeUntilItIsAnswered() {
+        val at = LocalDateTime.parse("2026-11-13T08:00")
+        val daily = Medication(id = 1, name = "Mesalazine", schedule = schedule("2026-11-01", 1, RepeatUnit.DAY))
+        val dose = DoseDue(daily, at, status = null)
+
+        assertFalse(dose.isAwaitingAnswer(LocalDateTime.parse("2026-11-13T07:59")))
+        assertTrue(dose.isAwaitingAnswer(at))
+        assertTrue(dose.isAwaitingAnswer(LocalDateTime.parse("2026-11-13T21:00")))
+        assertFalse(dose.copy(status = DoseStatus.TAKEN).isAwaitingAnswer(at))
+        assertFalse(dose.copy(status = DoseStatus.MISSED).isAwaitingAnswer(at))
     }
 }

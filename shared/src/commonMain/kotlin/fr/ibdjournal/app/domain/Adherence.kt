@@ -45,6 +45,9 @@ fun ReminderSchedule.occurrencesBetween(from: LocalDate, to: LocalDate): List<Lo
 data class DoseDue(val medication: Medication, val at: LocalDateTime, val status: DoseStatus?) {
     /** Key of the occurrence in [DoseLog.scheduledAt]. */
     val scheduledAt: Long get() = at.toEpochMillis()
+
+    /** Its time has come and the user has not answered yet. */
+    fun isAwaitingAnswer(now: LocalDateTime): Boolean = status == null && at <= now
 }
 
 /** Doses scheduled on [date] for all medications, by time. */

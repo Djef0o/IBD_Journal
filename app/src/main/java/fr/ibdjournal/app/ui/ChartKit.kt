@@ -285,7 +285,8 @@ internal fun TimeChart(
                 }
             }
 
-            clipRect(left = 0f, top = 0f, right = left + plotWidth * reveal, bottom = heightPx) {
+            // Reveals up to the canvas edge: the last point overflows the plot by its radius.
+            clipRect(left = 0f, top = 0f, right = left + (plotWidth + right) * reveal, bottom = heightPx) {
                 if (points.size > 1) {
                     val curve = smoothPath(points)
                     val area = Path().apply {
