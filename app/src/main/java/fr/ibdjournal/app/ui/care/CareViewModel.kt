@@ -27,17 +27,24 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import fr.ibdjournal.app.data.AppPrefs
 import fr.ibdjournal.app.data.model.Exam
+import fr.ibdjournal.app.domain.RefillAlert
 
 @HiltViewModel
 class CareViewModel @Inject constructor(
     private val repository: ProfileRepository,
     private val careRepository: CareRepository,
     private val reportReader: LabReportReader,
+    prefs: AppPrefs,
 ) : ViewModel() {
 
     val medications: StateFlow<List<Medication>> = repository.medications
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** Last reorder alert by treatment: the one announced below a treatment follows it. */
+    val refillAlerts: StateFlow<Map<Long, RefillAlert>> = prefs.refillAlerts
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
     val checkups: StateFlow<List<Checkup>> = repository.checkups
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

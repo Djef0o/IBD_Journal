@@ -23,6 +23,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.LocalDateTime
 
 /**
  * Mirrors treatments and check-ups into the phone's calendar: one event per reminder
@@ -42,9 +43,14 @@ class CalendarSync @Inject constructor(
     /** Effective calendar mode: enabled and permitted (otherwise the app falls back to its notifications). */
     suspend fun isActive(): Boolean = prefs.calendarSync.first().enabled && calendar.hasPermission()
 
-    suspend fun sync(medication: Medication) {
+    suspend fun syncDose(medication: Medication) {
         put(CalendarEventKind.DOSE, medication.id, medication.doseEvent()?.let { doseEvent(medication, it) })
-        put(CalendarEventKind.REFILL, medication.id, medication.refillEvent()?.let { refillEvent(medication, it) })
+    }
+
+    /** [countedAlertAt]: time of the alert when the stock is counted. */
+    suspend fun syncRefill(medication: Medication, countedAlertAt: LocalDateTime?) {
+        val event = medication.refillEvent(countedAlertAt)
+        put(CalendarEventKind.REFILL, medication.id, event?.let { refillEvent(medication, it) })
     }
 
     suspend fun sync(checkup: Checkup) {

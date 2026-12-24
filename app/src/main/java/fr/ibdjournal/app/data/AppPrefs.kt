@@ -11,6 +11,9 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.ibdjournal.app.domain.RefillAlert
+import fr.ibdjournal.app.domain.localDateTimeAt
+import fr.ibdjournal.app.domain.toEpochMillis
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -69,6 +72,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) {
     private val KEY_NOTIF_ENABLED = booleanPreferencesKey("notif_enabled")
     private val KEY_NOTIF_HOUR = intPreferencesKey("notif_hour")
     private val KEY_NOTIF_MINUTE = intPreferencesKey("notif_minute")
+    private val REFILL_STOCK_PREFIX = "refill_fired_stock_"
     private val KEY_LAST_REMINDER = longPreferencesKey("last_reminder_at")
     private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
     private val KEY_THEME_PALETTE = stringPreferencesKey("theme_palette")
@@ -167,13 +171,24 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) {
         }
     }
 
-    private fun refillFiredKey(id: Long) = intPreferencesKey("refill_fired_stock_$id")
+    private fun refillStockKey(id: Long) = intPreferencesKey("$REFILL_STOCK_PREFIX$id")
+    private fun refillAtKey(id: Long) = longPreferencesKey("refill_alert_at_$id")
 
-    /** Stock level the last "reorder" nudge fired at: one nudge per box, re-armed by a refill. */
-    suspend fun refillFiredStock(id: Long): Int? = dataStore.data.map { it[refillFiredKey(id)] }.first()
+    /** Last reorder alert by treatment, to give one per box. No time in versions 1.19 and 1.20. */
+    val refillAlerts: Flow<Map<Long, RefillAlert>> = dataStore.data.map { prefs ->
+        prefs.asMap().keys
+            .mapNotNull { key -> key.name.removePrefix(REFILL_STOCK_PREFIX).takeIf { it != key.name }?.toLongOrNull() }
+            .associateWith { id ->
+                RefillAlert(prefs[refillStockKey(id)] ?: 0, prefs[refillAtKey(id)]?.let(::localDateTimeAt))
+            }
+    }
 
-    suspend fun setRefillFiredStock(id: Long, doses: Int) {
-        dataStore.edit { it[refillFiredKey(id)] = doses }
+    suspend fun setRefillAlert(id: Long, alert: RefillAlert?) {
+        dataStore.edit { prefs ->
+            if (alert == null) prefs.remove(refillStockKey(id)) else prefs[refillStockKey(id)] = alert.stock
+            val at = alert?.at?.toEpochMillis()
+            if (at == null) prefs.remove(refillAtKey(id)) else prefs[refillAtKey(id)] = at
+        }
     }
 
     /** Records that a reminder was just shown (used for diagnostics in settings). */

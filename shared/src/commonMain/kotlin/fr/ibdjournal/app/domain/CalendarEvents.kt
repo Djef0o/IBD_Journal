@@ -50,38 +50,24 @@ fun Medication.doseEvent(): CalendarEventSpec? =
     schedule.takeIf { it.enabled }?.event(CalendarEventKind.DOSE, id)
 
 /**
- * "Order" event: series shifted [REFILL_LEAD_DAYS] days before the doses, or a
- * one-off event before the stock runs out. Same rule as [Medication.nextRefillAlert].
+ * "Order" event: series shifted [REFILL_LEAD_DAYS] days before the doses, or a one-off event
+ * before the stock runs out. With a counted stock, at [countedAlertAt] (see [refillAlertAt]).
  */
-fun Medication.refillEvent(): CalendarEventSpec? {
+fun Medication.refillEvent(countedAlertAt: LocalDateTime? = null): CalendarEventSpec? {
     if (!refillAlert) return null
-    // Counted stock: a single event before the stock runs out at the current posology, same rule
-    // as the alarm; nothing once that moment is past (the app notification covers the window).
-    if (stockDoses != null && daysPerDose != null) {
-        val at = stockOutDate(today())!!.minus(DatePeriod(days = REFILL_LEAD_DAYS))
-            .atTime(schedule.hour, schedule.minute)
-        return at.takeIf { it > now() }?.let {
-            CalendarEventSpec(
-                kind = CalendarEventKind.REFILL,
-                itemId = id,
-                start = it,
-                repeatEvery = 1,
-                repeatUnit = RepeatUnit.ONCE,
-            )
-        }
-    }
-    return when (refillBasis) {
-        RefillBasis.BEFORE_DOSE -> schedule.event(CalendarEventKind.REFILL, id, shiftDays = REFILL_LEAD_DAYS)
-        RefillBasis.STOCK_END -> stockEndDate?.let { end ->
-            CalendarEventSpec(
-                kind = CalendarEventKind.REFILL,
-                itemId = id,
-                start = end.minus(DatePeriod(days = REFILL_LEAD_DAYS)).atTime(schedule.hour, schedule.minute),
-                repeatEvery = 1,
-                repeatUnit = RepeatUnit.ONCE,
-            )
-        }
-    }
+    val once = when {
+        hasCountedStock -> countedAlertAt
+        refillBasis == RefillBasis.BEFORE_DOSE ->
+            return schedule.event(CalendarEventKind.REFILL, id, shiftDays = REFILL_LEAD_DAYS)
+        else -> stockEndDate?.minus(DatePeriod(days = REFILL_LEAD_DAYS))?.atTime(schedule.hour, schedule.minute)
+    } ?: return null
+    return CalendarEventSpec(
+        kind = CalendarEventKind.REFILL,
+        itemId = id,
+        start = once,
+        repeatEvery = 1,
+        repeatUnit = RepeatUnit.ONCE,
+    )
 }
 
 /** Checkup event (blood test, stool test), if the reminder is enabled. */
