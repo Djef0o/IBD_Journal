@@ -110,6 +110,10 @@ internal fun labHistories(results: List<LabResult>): Map<LabTest, List<LabResult
         .mapValues { (_, history) -> history.sortedWith(newestFirst) }
         .toSortedMap()
 
+/** New result, on the first of the tests already followed. */
+internal fun newLabEditing(histories: Map<LabTest, List<LabResult>>): LabEditing =
+    LabEditing(null, histories.keys.firstOrNull() ?: LabTest.CRP)
+
 /** Accepts the comma as well as the dot, whatever the keyboard; null if not a positive number. */
 internal fun parseLabValue(text: String): Double? =
     text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 }

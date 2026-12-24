@@ -62,7 +62,7 @@ private val WEIGHT_RANGE = 1.0..400.0
 private fun parseWeight(text: String): Double? =
     text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it in WEIGHT_RANGE }
 
-private fun Weight.display(): String = "${formatDecimal(kg)} kg"
+internal fun Weight.display(): String = "${formatDecimal(kg)} kg"
 
 /** Most recent first; on equal dates, the last entered. */
 private val newestWeightFirst: Comparator<Weight> =

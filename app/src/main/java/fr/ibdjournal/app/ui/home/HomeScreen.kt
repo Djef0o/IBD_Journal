@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -73,6 +75,7 @@ import fr.ibdjournal.app.ui.emergency.EmergencySheet
 import fr.ibdjournal.app.ui.emergency.EmergencyViewModel
 import fr.ibdjournal.app.ui.emergency.UrgentNeedCard
 import fr.ibdjournal.app.ui.formatDecimal
+import fr.ibdjournal.app.ui.longestWordWidth
 import fr.ibdjournal.app.domain.localDateTimeAt
 import fr.ibdjournal.app.domain.dayNumberOn
 import fr.ibdjournal.app.domain.isCalmSoFar
@@ -346,51 +349,72 @@ private fun SummaryCard(stools: List<Stool>, meals: List<Meal>, calm: Boolean) {
                 }
             }
             Spacer(Modifier.height(14.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val realCount = stools.count { it.isRealStool }
-                Stat(
-                    value = realCount.toString(),
-                    label = pluralStringResource(R.plurals.stools_label, realCount, realCount),
-                    modifier = Modifier.weight(1f),
-                )
-                VerticalSeparator()
-                Stat(
-                    value = meals.size.toString(),
-                    label = pluralStringResource(R.plurals.meals_label, meals.size, meals.size),
-                    modifier = Modifier.weight(1f),
-                )
-                VerticalSeparator()
-                Stat(
-                    value = average?.let { formatDecimal(it) } ?: "—",
-                    label = stringResource(R.string.home_stat_bristol),
-                    modifier = Modifier.weight(1f),
-                )
+            val realCount = stools.count { it.isRealStool }
+            Stats(
+                listOf(
+                    Stat(realCount.toString(), pluralStringResource(R.plurals.stools_label, realCount, realCount)),
+                    Stat(meals.size.toString(), pluralStringResource(R.plurals.meals_label, meals.size, meals.size)),
+                    Stat(average?.let { formatDecimal(it) } ?: "—", stringResource(R.string.home_stat_bristol)),
+                ),
+            )
+        }
+    }
+}
+
+private data class Stat(val value: String, val label: String)
+
+/** Figures side by side, or one per line when a column would cut a word. */
+@Composable
+private fun Stats(stats: List<Stat>) {
+    val valueStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
+    val labelStyle = MaterialTheme.typography.bodySmall
+    val valueWidth = longestWordWidth(stats.map { it.value }, valueStyle)
+    val labelWidth = longestWordWidth(stats.map { it.label }, labelStyle)
+    val value: @Composable (Stat, Modifier) -> Unit = { stat, modifier ->
+        Text(text = stat.value, style = valueStyle, modifier = modifier)
+    }
+    val label: @Composable (Stat, Modifier) -> Unit = { stat, modifier ->
+        Text(
+            text = stat.label,
+            style = labelStyle,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = modifier,
+        )
+    }
+    BoxWithConstraints {
+        val separators = (SEPARATOR_MARGIN * 2 + 1.dp) * (stats.size - 1)
+        val columnWidth = (maxWidth - separators) / stats.size
+        if (maxOf(valueWidth, labelWidth) <= columnWidth) {
+            // Aligned at the top: a label on two lines leaves the figures level.
+            Row {
+                stats.forEachIndexed { index, stat ->
+                    if (index > 0) VerticalSeparator(Modifier.align(Alignment.CenterVertically))
+                    Column(Modifier.weight(1f)) {
+                        value(stat, Modifier)
+                        label(stat, Modifier)
+                    }
+                }
+            }
+        } else {
+            Column {
+                stats.forEach { stat ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        value(stat, Modifier.alignByBaseline().widthIn(min = valueWidth))
+                        label(stat, Modifier.alignByBaseline().weight(1f))
+                    }
+                }
             }
         }
     }
 }
 
-@Composable
-private fun Stat(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(modifier) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
+private val SEPARATOR_MARGIN = 10.dp
 
 @Composable
-private fun VerticalSeparator() {
+private fun VerticalSeparator(modifier: Modifier = Modifier) {
     Box(
-        Modifier
-            .padding(horizontal = 10.dp)
+        modifier
+            .padding(horizontal = SEPARATOR_MARGIN)
             .width(1.dp)
             .height(34.dp)
             .background(MaterialTheme.colorScheme.outlineVariant),
@@ -643,27 +667,15 @@ private fun WeekCard(stools: List<Stool>, meals: List<Meal>, average: Double?) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // Days without a stool (type 0) and false urges are not stools.
-                val realCount = stools.count { it.isRealStool }
-                Stat(
-                    value = realCount.toString(),
-                    label = pluralStringResource(R.plurals.stools_label, realCount, realCount),
-                    modifier = Modifier.weight(1f),
-                )
-                VerticalSeparator()
-                Stat(
-                    value = average?.let { formatDecimal(it) } ?: "—",
-                    label = stringResource(R.string.home_stat_bristol),
-                    modifier = Modifier.weight(1f),
-                )
-                VerticalSeparator()
-                Stat(
-                    value = meals.size.toString(),
-                    label = stringResource(R.string.home_week_meals),
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            // Days without a stool (type 0) and false urges are not stools.
+            val realCount = stools.count { it.isRealStool }
+            Stats(
+                listOf(
+                    Stat(realCount.toString(), pluralStringResource(R.plurals.stools_label, realCount, realCount)),
+                    Stat(average?.let { formatDecimal(it) } ?: "—", stringResource(R.string.home_stat_bristol)),
+                    Stat(meals.size.toString(), stringResource(R.string.home_week_meals)),
+                ),
+            )
         }
     }
 }

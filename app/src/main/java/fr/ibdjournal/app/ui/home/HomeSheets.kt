@@ -22,19 +22,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.calendar.BristolIcon
 import fr.ibdjournal.app.ui.calendar.bristolDescription
+import fr.ibdjournal.app.ui.longestWordWidth
 import fr.ibdjournal.app.ui.security.AppModalBottomSheet
 
 /**
@@ -106,13 +104,7 @@ fun QuickStoolSheet(
 @Composable
 private fun QuickTypeGrid(onSelect: (Int) -> Unit) {
     val descriptions = (0..7).map { stringResource(bristolDescription(it)) }
-    val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.labelSmall
-    val density = LocalDensity.current
-    val longestWord = remember(descriptions, measurer, style, density) {
-        val pixels = descriptions.flatMap { it.split(' ') }.maxOf { measurer.measure(it, style).size.width }
-        with(density) { pixels.toDp() }
-    }
+    val longestWord = longestWordWidth(descriptions, MaterialTheme.typography.labelSmall)
     BoxWithConstraints {
         val tileWidth = (maxWidth - TILE_GAP * 3) / 4
         val columns = if (longestWord + TILE_PADDING * 2 <= tileWidth) 4 else 2
