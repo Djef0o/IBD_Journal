@@ -2,7 +2,6 @@ package fr.ibdjournal.app
 
 import android.app.LocaleManager
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -66,10 +65,12 @@ import fr.ibdjournal.app.ui.security.LocalLocked
 import fr.ibdjournal.app.ui.security.LockScreen
 import fr.ibdjournal.app.ui.security.SecurityUpgradeScreen
 import fr.ibdjournal.app.ui.security.SecurityViewModel
+import fr.ibdjournal.app.widget.refreshAllWidgets
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.runtime.LaunchedEffect
+import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -92,6 +93,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         launchRequests.handle(intent)
         refreshStaleLanguage()
+        refreshWidgetLanguage()
 
         setContent {
             val viewModel: MainViewModel = hiltViewModel()
@@ -152,14 +154,27 @@ private fun AppCompatActivity.refreshStaleLanguage() {
     languageChecked = true
     val manager = getSystemService(LocaleManager::class.java)
     val chosen = manager.applicationLocales
-    val configuration = Configuration(resources.configuration)
-    configuration.setLocales(if (chosen.isEmpty) manager.systemLocales else chosen)
     // Read back from a context: Android puts the first language the app supports at the top.
-    val expected = createConfigurationContext(configuration).resources.configuration.locales[0]
+    val expected = inAppLanguage().resources.configuration.locales[0]
     val displayed = resources.configuration.locales[0]
     if (displayed == expected) return
     manager.applicationLocales = LocaleList(displayed)
     manager.applicationLocales = chosen
+}
+
+/** Language the widgets were last redrawn in by this process. */
+private var widgetLanguage: Locale? = null
+
+/**
+ * Before Android 13, choosing the app's language recreates the activity but tells the widgets
+ * nothing. Later versions send [fr.ibdjournal.app.widget.WidgetLanguageReceiver] a broadcast.
+ */
+private fun AppCompatActivity.refreshWidgetLanguage() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
+    val language = resources.configuration.locales[0]
+    if (language == widgetLanguage) return
+    widgetLanguage = language
+    refreshAllWidgets(applicationContext)
 }
 
 private data class Tab(

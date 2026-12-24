@@ -42,6 +42,7 @@
                 android:contentDescription="@string/stool_type_0" />
 
             <TextView
+                android:id="@+id/label_bristol_0"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_0"
@@ -69,6 +70,7 @@
                 android:contentDescription="@string/stool_type_1" />
 
             <TextView
+                android:id="@+id/label_bristol_1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_1"
@@ -96,6 +98,7 @@
                 android:contentDescription="@string/stool_type_2" />
 
             <TextView
+                android:id="@+id/label_bristol_2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_2"
@@ -123,6 +126,7 @@
                 android:contentDescription="@string/stool_type_3" />
 
             <TextView
+                android:id="@+id/label_bristol_3"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_3"
@@ -150,6 +154,7 @@
                 android:contentDescription="@string/stool_type_4" />
 
             <TextView
+                android:id="@+id/label_bristol_4"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_4"
@@ -177,6 +182,7 @@
                 android:contentDescription="@string/stool_type_5" />
 
             <TextView
+                android:id="@+id/label_bristol_5"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_5"
@@ -204,6 +210,7 @@
                 android:contentDescription="@string/stool_type_6" />
 
             <TextView
+                android:id="@+id/label_bristol_6"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_6"
@@ -231,6 +238,7 @@
                 android:contentDescription="@string/stool_type_7" />
 
             <TextView
+                android:id="@+id/label_bristol_7"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_7"
@@ -265,6 +273,7 @@
             android:id="@+id/pain_hint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:text="@string/level_hint_pain"
             android:textSize="10sp"
             android:textAppearance="@style/TextAppearance.Compat.Notification" />
@@ -307,6 +316,7 @@
             android:id="@+id/fatigue_hint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:text="@string/level_hint_fatigue"
             android:textSize="10sp"
             android:textAppearance="@style/TextAppearance.Compat.Notification" />

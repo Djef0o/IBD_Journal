@@ -75,12 +75,14 @@
         android:paddingBottom="2dp">
 
         <TextView
+            android:id="@+id/pain_title"
             style="@style/NotificationCollapsedTitle"
             android:layout_width="wrap_content"
             android:layout_marginEnd="8dp"
             android:text="@string/pain" />
 
         <TextView
+            android:id="@+id/pain_hint"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -111,12 +113,14 @@
         android:paddingBottom="2dp">
 
         <TextView
+            android:id="@+id/fatigue_title"
             style="@style/NotificationCollapsedTitle"
             android:layout_width="wrap_content"
             android:layout_marginEnd="8dp"
             android:text="@string/fatigue" />
 
         <TextView
+            android:id="@+id/fatigue_hint"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"

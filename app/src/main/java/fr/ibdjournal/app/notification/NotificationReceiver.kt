@@ -12,6 +12,7 @@ import fr.ibdjournal.app.data.AppPrefs
 import fr.ibdjournal.app.data.model.DoseStatus
 import fr.ibdjournal.app.domain.parseWeightKg
 import fr.ibdjournal.app.domain.today
+import fr.ibdjournal.app.inAppLanguage
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -77,11 +78,10 @@ class NotificationReceiver : BroadcastReceiver() {
         appPrefs.saveDailyCheckIn(updated)
         pendingActions.recordCheckIn(updated)
         notificationHelper.showDailyCheckIn(updated)
-        toast(
-            context,
-            if (bristolType == 0) context.getString(R.string.stool_recorded_type_0)
-            else context.getString(R.string.stool_recorded_format, bristolType),
-        )
+        toast(context) {
+            if (bristolType == 0) getString(R.string.stool_recorded_type_0)
+            else getString(R.string.stool_recorded_format, bristolType)
+        }
     }
 
     /** Pain or fatigue chosen in the notification: carried by the reminder's stool, or waiting for it. */
@@ -93,7 +93,7 @@ class NotificationReceiver : BroadcastReceiver() {
         appPrefs.saveDailyCheckIn(updated)
         pendingActions.recordCheckIn(updated)
         notificationHelper.showDailyCheckIn(updated)
-        toast(context, context.getString(scale.recordedFormat, level))
+        toast(context) { getString(scale.recordedFormat, level) }
     }
 
     /**
@@ -106,16 +106,17 @@ class NotificationReceiver : BroadcastReceiver() {
         val kg = parseWeightKg(typed)
         if (kg == null) {
             treatmentReminders.showWeighIn()
-            toast(context, context.getString(R.string.weigh_in_invalid))
+            toast(context) { getString(R.string.weigh_in_invalid) }
             return
         }
         pendingActions.logWeight(today(), kg)
         treatmentReminders.cancelWeighInNotification()
-        toast(context, context.getString(R.string.weigh_in_recorded, kg))
+        toast(context) { getString(R.string.weigh_in_recorded, kg) }
     }
 
-    private suspend fun toast(context: Context, message: String) = withContext(Dispatchers.Main) {
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    private suspend fun toast(context: Context, message: Context.() -> String) {
+        val text = context.inAppLanguage().message()
+        withContext(Dispatchers.Main) { Toast.makeText(context, text, Toast.LENGTH_SHORT).show() }
     }
 
     private suspend fun onReminderAlarm(context: Context, intent: Intent) {

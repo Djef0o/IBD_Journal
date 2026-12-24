@@ -18,6 +18,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.ibdjournal.app.MainActivity
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.AppPrefs
+import fr.ibdjournal.app.inAppLanguage
 import java.time.LocalDateTime
 import java.time.ZoneId
 import javax.inject.Inject
@@ -175,6 +176,14 @@ class NotificationHelper @Inject constructor(
             R.id.btn_bristol_0, R.id.btn_bristol_1, R.id.btn_bristol_2, R.id.btn_bristol_3,
             R.id.btn_bristol_4, R.id.btn_bristol_5, R.id.btn_bristol_6, R.id.btn_bristol_7,
         )
+        private val BRISTOL_LABELS = intArrayOf(
+            R.id.label_bristol_0, R.id.label_bristol_1, R.id.label_bristol_2, R.id.label_bristol_3,
+            R.id.label_bristol_4, R.id.label_bristol_5, R.id.label_bristol_6, R.id.label_bristol_7,
+        )
+        private val BRISTOL_NAMES = intArrayOf(
+            R.string.stool_type_0, R.string.stool_type_1, R.string.stool_type_2, R.string.stool_type_3,
+            R.string.stool_type_4, R.string.stool_type_5, R.string.stool_type_6, R.string.stool_type_7,
+        )
     }
 
     /** New evening reminder: answers start from zero for today. */
@@ -194,10 +203,11 @@ class NotificationHelper @Inject constructor(
             manager.cancel(NOTIFICATION_ID)
             return
         }
+        val texts = context.inAppLanguage()
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                context.getString(R.string.daily_reminder),
+                texts.getString(R.string.daily_reminder),
                 NotificationManager.IMPORTANCE_DEFAULT,
             )
         )
@@ -209,13 +219,13 @@ class NotificationHelper @Inject constructor(
             Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val collapsed = checkInViews(checkIn, onlyFirstPending = true)
-        val expanded = checkInViews(checkIn, onlyFirstPending = false)
+        val collapsed = checkInViews(texts, checkIn, onlyFirstPending = true)
+        val expanded = checkInViews(texts, checkIn, onlyFirstPending = false)
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_reminder)
-            .setContentTitle(context.getString(R.string.daily_reminder))
-            .setContentText(context.getString(R.string.daily_reminder_desc))
+            .setContentTitle(texts.getString(R.string.daily_reminder))
+            .setContentText(texts.getString(R.string.daily_reminder_desc))
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCustomContentView(collapsed)
             .setCustomBigContentView(expanded)
@@ -232,14 +242,17 @@ class NotificationHelper @Inject constructor(
     /**
      * [onlyFirstPending]: collapsed view, reduced to the first unanswered question
      * (stool, then pain, then fatigue); otherwise all questions.
+     *
+     * Every text comes from [texts]: the system would read the layout's own in the phone's language.
      */
-    private fun checkInViews(checkIn: DailyCheckIn, onlyFirstPending: Boolean): RemoteViews {
+    private fun checkInViews(texts: Context, checkIn: DailyCheckIn, onlyFirstPending: Boolean): RemoteViews {
         val layout = if (onlyFirstPending) R.layout.notification_stool_reminder_collapsed else R.layout.notification_stool_reminder
         val views = RemoteViews(context.packageName, layout)
         val firstPendingScale = CheckInScale.entries.firstOrNull { it.answer(checkIn) == null }
         fun visibility(shown: Boolean) = if (shown) View.VISIBLE else View.GONE
 
         val showStool = !onlyFirstPending || checkIn.bristolType == null
+        views.setTextViewText(R.id.notification_title, texts.getString(R.string.stool_type_question))
         views.setViewVisibility(R.id.notification_title, visibility(showStool))
         views.setViewVisibility(R.id.row_bristol, visibility(showStool))
         BRISTOL_ITEMS.forEachIndexed { type, itemId ->
@@ -247,15 +260,26 @@ class NotificationHelper @Inject constructor(
                 putExtra(NotificationReceiver.EXTRA_BRISTOL_TYPE, type)
             }
             views.setOnClickPendingIntent(itemId, pendingIntent)
+            val name = texts.getString(BRISTOL_NAMES[type])
             // In the collapsed view the item is the icon itself.
-            if (!onlyFirstPending) views.setOnClickPendingIntent(BRISTOL_BUTTONS[type], pendingIntent)
+            if (onlyFirstPending) {
+                views.setContentDescription(itemId, name)
+            } else {
+                views.setOnClickPendingIntent(BRISTOL_BUTTONS[type], pendingIntent)
+                views.setContentDescription(BRISTOL_BUTTONS[type], name)
+                views.setTextViewText(BRISTOL_LABELS[type], name)
+            }
             views.setInt(itemId, "setBackgroundResource", if (checkIn.bristolType == type) R.drawable.notification_choice_selected else 0)
         }
 
         // Enlarged, a question no longer fits on one line beside its hint
         val hintBelow = context.resources.configuration.fontScale > 1f
         CheckInScale.entries.forEach { scale ->
+            val hint = texts.getString(scale.hint)
+            views.setTextViewText(scale.titleId, texts.getString(if (onlyFirstPending) scale.shortTitle else scale.question))
+            views.setTextViewText(scale.hintId, hint)
             if (!onlyFirstPending) {
+                views.setTextViewText(scale.hintBelowId, hint)
                 views.setViewVisibility(scale.hintId, visibility(!hintBelow))
                 views.setViewVisibility(scale.hintBelowId, visibility(hintBelow))
             }

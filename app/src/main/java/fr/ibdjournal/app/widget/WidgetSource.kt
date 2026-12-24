@@ -54,7 +54,7 @@ class WidgetSource @Inject constructor(
             }.collect { stools ->
                 withContext(Dispatchers.IO) {
                     save(stools.map { it.toStool() }.dailyStats())
-                    WeekWidgetProvider.refresh(context)
+                    refreshWidget<WeekWidgetProvider>(context)
                 }
             }
         }
@@ -63,7 +63,7 @@ class WidgetSource @Inject constructor(
     /** Erased journal: the counts go too, and the widgets show their empty state. */
     suspend fun clear() = withContext(Dispatchers.IO) {
         synchronized(lock) { file.delete() }
-        WeekWidgetProvider.refresh(context)
+        refreshWidget<WeekWidgetProvider>(context)
     }
 
     private fun save(stats: List<DayStats>) = synchronized(lock) {
