@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,6 +56,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.ui.ScreenHeader
+import fr.ibdjournal.app.ui.WeekBars
 import fr.ibdjournal.app.data.model.Flare
 import fr.ibdjournal.app.data.model.Meal
 import fr.ibdjournal.app.data.model.MealType
@@ -91,12 +91,12 @@ import fr.ibdjournal.app.ui.labelRes
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
-import kotlinx.datetime.plus
 
 /** Dashboard: day summary, quick actions, day feed and reminder. */
 @Composable
 fun HomeScreen(
     onOpenSettings: () -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
     quickStoolRequested: Boolean = false,
     onQuickStoolHandled: () -> Unit = {},
     viewModel: CalendarViewModel = hiltViewModel(),
@@ -123,6 +123,7 @@ fun HomeScreen(
         state = state,
         flares = flares,
         onOpenSettings = onOpenSettings,
+        onOpenDay = onOpenDay,
         onAddMeal = { viewModel.addMeal(today()) },
         onAddStool = { showQuickStool = true },
         onEditMeal = viewModel::editMeal,
@@ -173,6 +174,7 @@ fun HomeScreen(
 fun HomeContent(
     state: CalendarUiState,
     onOpenSettings: () -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
     onAddMeal: () -> Unit,
     onAddStool: () -> Unit,
     onEditMeal: (Meal) -> Unit = {},
@@ -187,10 +189,6 @@ fun HomeContent(
     val meals = state.mealsByDay[today].orEmpty()
     val stools = state.stoolsByDay[today].orEmpty()
 
-    val weekStart = today.minus(6, DateTimeUnit.DAY)
-    val weekStools = (0..6).flatMap { state.stoolsByDay[weekStart.plus(it, DateTimeUnit.DAY)].orEmpty() }
-    val weekMeals = (0..6).flatMap { state.mealsByDay[weekStart.plus(it, DateTimeUnit.DAY)].orEmpty() }
-    val weekAverage = weekStools.filter { it.isRealStool }.map { it.bristolType }.average().takeIf { !it.isNaN() }
     val dosesFirst = dosesBeforeFeed(doses)
 
     Column(
@@ -209,10 +207,12 @@ fun HomeContent(
                 FlareCard(flare = ongoingFlare, today = today)
             }
 
-            SummaryCard(
-                stools = stools,
-                meals = meals,
+            WeekCard(
+                stoolsByDay = state.stoolsByDay,
+                mealsByDay = state.mealsByDay,
+                today = today,
                 calm = isCalmSoFar(stools, ongoingFlare = ongoingFlare != null),
+                onOpenDay = onOpenDay,
             )
 
             ActionCards(onAddMeal = onAddMeal, onAddStool = onAddStool)
@@ -237,12 +237,6 @@ fun HomeContent(
             if (doses.isNotEmpty() && !dosesFirst) {
                 DosesCard(doses = doses, onDose = onDose)
             }
-
-            WeekCard(
-                stools = weekStools,
-                meals = weekMeals,
-                average = weekAverage,
-            )
 
             if (state.reminder.enabled) {
                 ReminderCard(hour = state.reminder.hour, minute = state.reminder.minute)
@@ -296,95 +290,54 @@ private fun FlareCard(flare: Flare, today: LocalDate) {
     }
 }
 
+/** Today's count, the last 7 days in bars and their figures. */
 @Composable
-private fun SummaryCard(stools: List<Stool>, meals: List<Meal>, calm: Boolean) {
-    val average = stools.filter { it.isRealStool }.map { it.bristolType }.average().takeIf { !it.isNaN() }
+private fun WeekCard(
+    stoolsByDay: Map<LocalDate, List<Stool>>,
+    mealsByDay: Map<LocalDate, List<Meal>>,
+    today: LocalDate,
+    calm: Boolean,
+    onOpenDay: (LocalDate) -> Unit,
+) {
+    val week = (0..6).map { today.minus(it, DateTimeUnit.DAY) }
+    // Days without a stool (type 0) and false urges are not stools.
+    val stools = week.flatMap { stoolsByDay[it].orEmpty() }.filter { it.isRealStool }
+    val todayCount = stools.count { it.date == today }
+    val meals = week.sumOf { mealsByDay[it].orEmpty().size }
     BorderedCard(shape = 24.dp) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                CardTitle(stringResource(R.string.home_today))
                 Text(
-                    text = stringResource(R.string.home_today).uppercase(),
-                    style = MaterialTheme.typography.labelMedium,
+                    text = pluralStringResource(R.plurals.stools_count, todayCount, todayCount),
+                    style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (calm) {
-                    Pill(text = stringResource(R.string.home_calm))
-                }
             }
-            Spacer(Modifier.height(14.dp))
-            val realCount = stools.count { it.isRealStool }
-            Stats(
-                listOf(
-                    Stat(realCount.toString(), pluralStringResource(R.plurals.stools_label, realCount, realCount)),
-                    Stat(meals.size.toString(), pluralStringResource(R.plurals.meals_label, meals.size, meals.size)),
-                    Stat(average?.let { formatDecimal(it) } ?: "—", stringResource(R.string.home_stat_bristol)),
-                ),
-            )
-    }
-}
-
-private data class Stat(val value: String, val label: String)
-
-/** Figures side by side, or one per line when a column would cut a word. */
-@Composable
-private fun Stats(stats: List<Stat>) {
-    val valueStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
-    val labelStyle = MaterialTheme.typography.bodySmall
-    val valueWidth = longestWordWidth(stats.map { it.value }, valueStyle)
-    val labelWidth = longestWordWidth(stats.map { it.label }, labelStyle)
-    val value: @Composable (Stat, Modifier) -> Unit = { stat, modifier ->
-        Text(text = stat.value, style = valueStyle, modifier = modifier)
-    }
-    val label: @Composable (Stat, Modifier) -> Unit = { stat, modifier ->
-        Text(
-            text = stat.label,
-            style = labelStyle,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = modifier,
-        )
-    }
-    BoxWithConstraints {
-        val separators = (SEPARATOR_MARGIN * 2 + 1.dp) * (stats.size - 1)
-        val columnWidth = (maxWidth - separators) / stats.size
-        if (maxOf(valueWidth, labelWidth) <= columnWidth) {
-            // Aligned at the top: a label on two lines leaves the figures level.
-            Row {
-                stats.forEachIndexed { index, stat ->
-                    if (index > 0) VerticalSeparator(Modifier.align(Alignment.CenterVertically))
-                    Column(Modifier.weight(1f)) {
-                        value(stat, Modifier)
-                        label(stat, Modifier)
-                    }
-                }
-            }
-        } else {
-            Column {
-                stats.forEach { stat ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        value(stat, Modifier.alignByBaseline().widthIn(min = valueWidth))
-                        label(stat, Modifier.alignByBaseline().weight(1f))
-                    }
-                }
+            if (calm) {
+                Pill(text = stringResource(R.string.home_calm))
             }
         }
+        Spacer(Modifier.height(10.dp))
+        WeekBars(stoolsByDay = stoolsByDay, today = today, onOpenDay = onOpenDay)
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = listOfNotNull(
+                stringResource(R.string.widget_week_title),
+                pluralStringResource(R.plurals.stools_count, stools.size, stools.size),
+                if (stools.isEmpty()) null
+                else stringResource(R.string.history_avg, formatDecimal(stools.map { it.bristolType }.average())),
+                pluralStringResource(R.plurals.meals_count, meals, meals),
+                // Lines only break between two figures.
+            ).joinToString(" · ") { it.replace(' ', '\u00A0') },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
-}
-
-private val SEPARATOR_MARGIN = 10.dp
-
-@Composable
-private fun VerticalSeparator(modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .padding(horizontal = SEPARATOR_MARGIN)
-            .width(1.dp)
-            .height(34.dp)
-            .background(MaterialTheme.colorScheme.outlineVariant),
-    )
 }
 
 @Composable
@@ -693,23 +646,6 @@ private fun FeedRow(entry: FeedEntry, onClick: () -> Unit) {
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             )
         }
-    }
-}
-
-@Composable
-private fun WeekCard(stools: List<Stool>, meals: List<Meal>, average: Double?) {
-    BorderedCard {
-        CardTitle(stringResource(R.string.home_week))
-        Spacer(Modifier.height(12.dp))
-        // Days without a stool (type 0) and false urges are not stools.
-        val realCount = stools.count { it.isRealStool }
-        Stats(
-            listOf(
-                Stat(realCount.toString(), pluralStringResource(R.plurals.stools_label, realCount, realCount)),
-                Stat(average?.let { formatDecimal(it) } ?: "—", stringResource(R.string.home_stat_bristol)),
-                Stat(meals.size.toString(), stringResource(R.string.home_week_meals)),
-            ),
-        )
     }
 }
 

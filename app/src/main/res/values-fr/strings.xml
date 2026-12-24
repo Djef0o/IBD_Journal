@@ -104,8 +104,6 @@
     <string name="home_action_stool_sub">En 2 gestes</string>
     <string name="home_feed">Le fil du jour</string>
     <string name="home_empty">Rien de noté pour l’instant. Touchez une action ci-dessus.</string>
-    <string name="home_week">Cette semaine</string>
-    <string name="home_week_meals">repas</string>
     <string name="home_reminder">Prochain rappel · %1$s</string>
     <string name="home_reminder_sub">Tous les jours</string>
     <string name="home_calm">Calme pour l’instant</string>
@@ -179,9 +177,10 @@
         <item quantity="one">selle</item>
         <item quantity="other">selles</item>
     </plurals>
-    <plurals name="meals_label">
-        <item quantity="one">repas noté</item>
-        <item quantity="other">repas notés</item>
+    <plurals name="meals_count">
+        <item quantity="one">%1$d repas</item>
+        <item quantity="many">%1$d repas</item>
+        <item quantity="other">%1$d repas</item>
     </plurals>
     <string name="stool_symptoms">Symptômes</string>
     <string name="level_hint_common">0 = absent · 5 = très marqué</string>

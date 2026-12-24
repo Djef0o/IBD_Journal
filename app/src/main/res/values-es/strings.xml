@@ -104,8 +104,6 @@
     <string name="home_action_stool_sub">En 2 toques</string>
     <string name="home_feed">Resumen del día</string>
     <string name="home_empty">Aún no hay nada anotado. Toca una acción de arriba.</string>
-    <string name="home_week">Esta semana</string>
-    <string name="home_week_meals">comidas</string>
     <string name="home_reminder">Próximo recordatorio · %1$s</string>
     <string name="home_reminder_sub">Todos los días</string>
     <string name="home_calm">Tranquilo por ahora</string>
@@ -183,10 +181,10 @@
         <item quantity="many">deposiciones</item>
         <item quantity="other">deposiciones</item>
     </plurals>
-    <plurals name="meals_label">
-        <item quantity="one">comida anotada</item>
-        <item quantity="many">comidas anotadas</item>
-        <item quantity="other">comidas anotadas</item>
+    <plurals name="meals_count">
+        <item quantity="one">%1$d comida</item>
+        <item quantity="many">%1$d comidas</item>
+        <item quantity="other">%1$d comidas</item>
     </plurals>
     <string name="stool_symptoms">Síntomas</string>
     <string name="level_hint_common">0 = ausente · 5 = muy intenso</string>

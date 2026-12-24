@@ -104,8 +104,6 @@
     <string name="home_action_stool_sub">In 2 taps</string>
     <string name="home_feed">Today\'s feed</string>
     <string name="home_empty">Nothing logged yet. Tap an action above.</string>
-    <string name="home_week">This week</string>
-    <string name="home_week_meals">meals</string>
     <string name="home_reminder">Next reminder · %1$s</string>
     <string name="home_reminder_sub">Every day</string>
     <string name="home_calm">Quiet so far</string>
@@ -179,9 +177,9 @@
         <item quantity="one">stool</item>
         <item quantity="other">stools</item>
     </plurals>
-    <plurals name="meals_label">
-        <item quantity="one">meal logged</item>
-        <item quantity="other">meals logged</item>
+    <plurals name="meals_count">
+        <item quantity="one">%1$d meal</item>
+        <item quantity="other">%1$d meals</item>
     </plurals>
     <string name="stool_symptoms">Symptoms</string>
     <string name="level_hint_common">0 = absent · 5 = severe</string>

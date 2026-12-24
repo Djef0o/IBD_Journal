@@ -286,6 +286,7 @@ private fun MainScaffold(launchRequests: LaunchRequests, locked: Boolean) {
                             restoreState = true
                         }
                     },
+                    onOpenDay = { date -> navController.navigate("day/${date.toEpochDays()}") },
                     // Never above the PIN screen: the entry opens once the journal is unlocked.
                     quickStoolRequested = quickStool && !locked,
                     onQuickStoolHandled = launchRequests::consumeQuickStool,
