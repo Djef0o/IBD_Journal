@@ -45,6 +45,7 @@ Deine Gesundheitsdaten bleiben auf deinem Smartphone.
 ### Weitere Funktionen
 - Erinnerungen als App-Benachrichtigungen oder als Termine im Telefonkalender.
 - Mit Passwort verschlüsselte Sicherung und Wiederherstellung in einer Datei, die du selbst aufbewahrst.
+- Stuhlgang oder Mahlzeit von außerhalb der App hinzufügen: App-Symbol lange drücken oder Schaltflächen in den Schnelleinstellungen von Android. Ist das Tagebuch gesperrt, fragt es weiterhin nach der PIN.
 - Geführter Ersteinstieg, helles und dunkles Design, mehrere Farbpaletten.
 - Verfügbar auf Englisch, Französisch, Deutsch, Spanisch, Italienisch und Portugiesisch.
 

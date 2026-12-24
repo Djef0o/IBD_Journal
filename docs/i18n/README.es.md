@@ -45,6 +45,7 @@ Tus datos de salud permanecen en tu teléfono.
 ### Además
 - Recordatorios como notificaciones de la app o como eventos en el calendario del teléfono.
 - Copia de seguridad y restauración cifrada con contraseña, en un archivo que guardas tú.
+- Añadir una deposición o una comida desde fuera de la app: mantén pulsado el icono de la app o usa los botones de los ajustes rápidos de Android. Si el diario está bloqueado, sigue pidiendo el PIN.
 - Primer inicio guiado, temas claro y oscuro, varias paletas de colores.
 - Disponible en inglés, francés, alemán, español, italiano y portugués.
 

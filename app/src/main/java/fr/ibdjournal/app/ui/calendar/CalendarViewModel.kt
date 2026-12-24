@@ -130,11 +130,26 @@ class CalendarViewModel @Inject constructor(
     // --- Meals ---
 
     /** Adds a meal on [date]; the draft left for that day comes back. */
-    fun addMeal(date: LocalDate) {
+    fun addMeal(date: LocalDate) = addMeal(date, uiState.value.mealsByDay[date].orEmpty())
+
+    /**
+     * Adds a meal today, asked from outside the app: the screen may not have loaded the day yet,
+     * and another entry may be open. An unfinished one is kept as a draft.
+     */
+    fun addMealNow() {
+        val today = today()
+        val open = _mealEditor.value
+        if (open != null && open.editingMeal == null && open.date == today) return
+        closeMealEditor()
+        closeStoolSheet()
+        viewModelScope.launch { addMeal(today, repository.observeMeals(today, today).first()) }
+    }
+
+    private fun addMeal(date: LocalDate, recorded: List<Meal>) {
         val draft = drafts.meal?.takeIf { it.editingMeal == null && it.date == date }
         openMealEditor(
             draft?.copy(restored = true)
-                ?: MealEditorState(date = date, editingMeal = null, type = suggestedMealType(date))
+                ?: MealEditorState(date = date, editingMeal = null, type = suggestedMealType(date, recorded))
         )
     }
 
@@ -168,8 +183,8 @@ class CalendarViewModel @Inject constructor(
      * Today: the meal of the current hour. Another day: the first one not recorded yet.
      * A snack when that meal is already recorded.
      */
-    private fun suggestedMealType(date: LocalDate): MealType {
-        val recorded = uiState.value.mealsByDay[date].orEmpty().map { it.type }
+    private fun suggestedMealType(date: LocalDate, meals: List<Meal>): MealType {
+        val recorded = meals.map { it.type }
         val now = now()
         val meal = if (date == now.date) {
             when (now.hour) {

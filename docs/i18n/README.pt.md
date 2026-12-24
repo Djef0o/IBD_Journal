@@ -45,6 +45,7 @@ Os seus dados de saúde ficam no seu celular.
 ### Também
 - Lembretes como notificações do aplicativo ou como eventos no calendário do celular.
 - Backup e restauração criptografados por senha, em um arquivo que você mesmo guarda.
+- Adicionar uma evacuação ou uma refeição de fora do aplicativo: toque longo no ícone do aplicativo ou botões nas Configurações rápidas do Android. Se o diário estiver bloqueado, ele continua pedindo o PIN.
 - Primeira abertura guiada, temas claro e escuro, várias paletas de cores.
 - Disponível em inglês, francês, alemão, espanhol, italiano e português.
 

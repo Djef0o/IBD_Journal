@@ -54,6 +54,7 @@ Your health data stays on your phone.
 - Reminders as app notifications or as events in the phone calendar.
 - Password-encrypted backup and restore to a file you keep yourself, with a monthly reminder; CSV export (spreadsheet) in a password-protected AES-256 ZIP archive.
 - **PIN lock and local encryption**: a PIN (4 to 8 digits) is chosen at first launch, or right after updating. The journal database (SQLCipher) and meal photos are encrypted with a random key that only the PIN, or optionally your fingerprint, can unlock. The app locks one minute after leaving the screen; wrong PINs trigger waiting times. A forgotten PIN cannot be recovered: the only way out is to erase the data and restore an encrypted backup.
+- Add a stool or a meal from outside the app: long press on the app icon, or buttons in Android's Quick Settings. The journal still asks for its PIN when locked.
 - Home-screen widgets: an "add a stool" button, and the last 7 days (stool counts and blood marks only; readable without the PIN, placing it is your choice).
 - Sleep, stress and mood (1 to 5) and menstrual period noted per day, compared with bad days in Trends and averaged in the report.
 - Optional count of intakes left per treatment, counted down as doses are confirmed taken, with a low-stock notification.

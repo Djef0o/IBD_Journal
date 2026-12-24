@@ -9,6 +9,8 @@
     <color name="widget_on_accent">#FFFFFF</color>
     <color name="widget_blood">#B3261E</color>
     <color name="widget_track">#DDE3D6</color>
+    <!-- App icon shortcuts: drawn by the launcher, same color in both themes. -->
+    <color name="shortcut_background">#2F6B57</color>
     <!-- Same Bristol palette as the in-app stool chart (theme/BristolColors.kt). -->
     <color name="widget_bristol_red">#D32F2F</color>
     <color name="widget_bristol_brown">#8D6E63</color>

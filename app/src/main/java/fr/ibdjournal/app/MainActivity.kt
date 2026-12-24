@@ -225,10 +225,10 @@ private fun MainScaffold(launchRequests: LaunchRequests, locked: Boolean) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = tabs.any { it.route == currentRoute }
-    val quickStool by launchRequests.quickStool.collectAsStateWithLifecycle()
-    // Asked from the home-screen button: land on Home, which opens the quick stool entry.
-    LaunchedEffect(quickStool) {
-        if (quickStool && currentRoute != "home") {
+    val quickEntry by launchRequests.quickEntry.collectAsStateWithLifecycle()
+    // Asked from outside the app: land on Home, which opens the entry.
+    LaunchedEffect(quickEntry) {
+        if (quickEntry != null && currentRoute != "home") {
             navController.navigate("home") {
                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                 launchSingleTop = true
@@ -288,8 +288,8 @@ private fun MainScaffold(launchRequests: LaunchRequests, locked: Boolean) {
                     },
                     onOpenDay = { date -> navController.navigate("day/${date.toEpochDays()}") },
                     // Never above the PIN screen: the entry opens once the journal is unlocked.
-                    quickStoolRequested = quickStool && !locked,
-                    onQuickStoolHandled = launchRequests::consumeQuickStool,
+                    quickEntry = quickEntry.takeUnless { locked },
+                    onQuickEntryHandled = launchRequests::consumeQuickEntry,
                 )
             }
             composable("history") {

@@ -45,6 +45,7 @@ I tuoi dati sanitari restano sul tuo telefono.
 ### Altro
 - Promemoria come notifiche dell'app o come eventi nel calendario del telefono.
 - Backup e ripristino cifrati con password, su un file che conservi tu.
+- Aggiungere un'evacuazione o un pasto da fuori dell'app: pressione prolungata sull'icona dell'app o pulsanti nelle Impostazioni rapide di Android. Se il diario è bloccato, chiede comunque il PIN.
 - Primo avvio guidato, temi chiaro e scuro, diverse palette di colori.
 - Disponibile in inglese, francese, tedesco, spagnolo, italiano e portoghese.
 

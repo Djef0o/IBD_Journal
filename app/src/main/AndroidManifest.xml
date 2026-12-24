@@ -100,6 +100,28 @@
                 android:resource="@xml/widget_week_info" />
         </receiver>
 
+        <!-- Quick Settings buttons: open the app on an entry. -->
+        <service
+            android:name=".StoolTile"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_reminder"
+            android:label="@string/widget_quick_stool_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".MealTile"
+            android:exported="true"
+            android:icon="@drawable/ic_entry_meal"
+            android:label="@string/add_meal"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".LanguageChangeReceiver"
             android:exported="false">
