@@ -1,0 +1,5 @@
+Registro mais rápido: uma evacuação ou uma refeição recente em dois toques, lanches e desfazer uma exclusão.
+Histórico, Tendências e Cuidados mais claros. Exames previstos no relatório PDF.
+Lembretes e widgets no idioma do app.
+Corrigido: com as doses contadas, o aviso de pedido podia nunca chegar. O lembrete da noite não fica mais cortado com fonte grande.
+Nota: um backup com um lanche não pode ser importado em versões anteriores à 1.21.

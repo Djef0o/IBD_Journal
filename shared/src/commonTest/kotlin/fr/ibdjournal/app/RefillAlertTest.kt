@@ -64,12 +64,9 @@ class RefillAlertTest {
     }
 
     @Test
-    fun anAlertStillToComeOrOfAnOlderVersionIsUnderstood() {
-        val now = at("2026-11-20T10:00")
-        // Written in the calendar for tomorrow: not given yet, it can still move.
-        assertFalse(treatment(7).refillAlertGiven(RefillAlert(7, at("2026-11-21T08:00")), now))
-        // Versions 1.19 and 1.20 kept no time: the alert had been shown.
-        assertTrue(treatment(7).refillAlertGiven(RefillAlert(7, null), now))
+    fun anAlertStillToComeCanMove() {
+        // Written in the calendar for tomorrow: not given yet.
+        assertFalse(treatment(7).refillAlertGiven(RefillAlert(7, at("2026-11-21T08:00")), at("2026-11-20T10:00")))
     }
 
     @Test

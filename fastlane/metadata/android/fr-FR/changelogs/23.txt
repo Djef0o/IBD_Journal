@@ -1,0 +1,5 @@
+Saisie plus rapide : une selle ou un repas récent en deux gestes, les collations, et l’annulation d’une suppression.
+Calendrier, Tendances et Soins plus clairs. Examens prévus dans le rapport PDF.
+Rappels et widgets dans la langue de l’app.
+Corrigé : avec un stock compté, l’alerte de commande pouvait ne jamais arriver. Le rappel du soir n’est plus coupé en grande police.
+À noter : une sauvegarde avec une collation est refusée par les versions antérieures à 1.21.
