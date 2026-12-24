@@ -7,6 +7,7 @@ import fr.ibdjournal.app.data.AppPrefs
 import fr.ibdjournal.app.notification.PendingActions
 import fr.ibdjournal.app.notification.ReminderSource
 import fr.ibdjournal.app.notification.TreatmentReminderScheduler
+import fr.ibdjournal.app.ui.calendar.DiaryDrafts
 import fr.ibdjournal.app.widget.WidgetSource
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -28,6 +29,7 @@ class JournalEraser @Inject constructor(
     private val calendarSync: CalendarSync,
     private val appPrefs: AppPrefs,
     private val widgetSource: WidgetSource,
+    private val diaryDrafts: DiaryDrafts,
 ) {
     suspend fun eraseEverything() {
         // Reminders and calendar events are found through the copy, readable while locked.
@@ -36,6 +38,7 @@ class JournalEraser @Inject constructor(
         reminderSource.clear()
         widgetSource.clear()
         pendingActions.clear()
+        diaryDrafts.clear()
         vault.erase()
         appPrefs.resetJournal()
         withContext(Dispatchers.IO) { context.cacheDir.listFiles()?.forEach { it.deleteRecursively() } }

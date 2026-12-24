@@ -12,6 +12,7 @@ import fr.ibdjournal.app.data.AppPrefs
 import fr.ibdjournal.app.data.model.DoseStatus
 import fr.ibdjournal.app.domain.parseWeightKg
 import fr.ibdjournal.app.domain.today
+import fr.ibdjournal.app.inAppLanguage
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,7 +45,7 @@ class NotificationReceiver : BroadcastReceiver() {
                 when (intent.action) {
                     ACTION_RECORD_STOOL -> recordStool(context, intent)
                     ACTION_RECORD_LEVEL -> recordLevel(context, intent)
-                    TreatmentReminderScheduler.ACTION_RECORD_WEIGHT -> recordWeight(context, intent)
+                    TreatmentReminderScheduler.ACTION_RECORD_WEIGHT -> recordWeight(intent)
                     NotificationHelper.ACTION_ALARM_REMINDER -> onReminderAlarm(context, intent)
                     TreatmentReminderScheduler.ACTION_TREATMENT_REMINDER -> treatmentReminders.onAlarm(intent)
                     TreatmentReminderScheduler.ACTION_DOSE_TAKEN -> logDose(intent, DoseStatus.TAKEN)
@@ -77,11 +78,10 @@ class NotificationReceiver : BroadcastReceiver() {
         appPrefs.saveDailyCheckIn(updated)
         pendingActions.recordCheckIn(updated)
         notificationHelper.showDailyCheckIn(updated)
-        toast(
-            context,
-            if (bristolType == 0) context.getString(R.string.stool_recorded_type_0)
-            else context.getString(R.string.stool_recorded_format, bristolType),
-        )
+        toast(context) {
+            if (bristolType == 0) getString(R.string.stool_recorded_type_0)
+            else getString(R.string.stool_recorded_format, bristolType)
+        }
     }
 
     /** Pain or fatigue chosen in the notification: carried by the reminder's stool, or waiting for it. */
@@ -93,29 +93,28 @@ class NotificationReceiver : BroadcastReceiver() {
         appPrefs.saveDailyCheckIn(updated)
         pendingActions.recordCheckIn(updated)
         notificationHelper.showDailyCheckIn(updated)
-        toast(context, context.getString(scale.recordedFormat, level))
+        toast(context) { getString(scale.recordedFormat, level) }
     }
 
     /**
-     * Weight typed in the weigh-in notification. Implausible or unreadable: the notification is
-     * shown again (otherwise it would stay on its "sending" spinner) with a message.
+     * Weight typed in the weigh-in notification. The outcome is written in the notification
+     * itself, in front of the user: a toast would be hidden behind the open shade.
      */
-    private suspend fun recordWeight(context: Context, intent: Intent) {
+    private suspend fun recordWeight(intent: Intent) {
         val typed = RemoteInput.getResultsFromIntent(intent)
             ?.getCharSequence(TreatmentReminderScheduler.KEY_WEIGHT_INPUT)?.toString().orEmpty()
         val kg = parseWeightKg(typed)
         if (kg == null) {
-            treatmentReminders.showWeighIn()
-            toast(context, context.getString(R.string.weigh_in_invalid))
+            treatmentReminders.showWeighIn(retry = true)
             return
         }
         pendingActions.logWeight(today(), kg)
-        treatmentReminders.cancelWeighInNotification()
-        toast(context, context.getString(R.string.weigh_in_recorded, kg))
+        treatmentReminders.showWeightRecorded(kg)
     }
 
-    private suspend fun toast(context: Context, message: String) = withContext(Dispatchers.Main) {
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    private suspend fun toast(context: Context, message: Context.() -> String) {
+        val text = context.inAppLanguage().message()
+        withContext(Dispatchers.Main) { Toast.makeText(context, text, Toast.LENGTH_SHORT).show() }
     }
 
     private suspend fun onReminderAlarm(context: Context, intent: Intent) {

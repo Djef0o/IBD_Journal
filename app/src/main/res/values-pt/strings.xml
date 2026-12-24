@@ -10,7 +10,9 @@
     <!-- Refeições -->
     <string name="meal_breakfast">Café da manhã</string>
     <string name="meal_lunch">Almoço</string>
+    <string name="meal_snack">Lanche</string>
     <string name="meal_dinner">Jantar</string>
+    <string name="meal_log_again">Registrar de novo</string>
     <string name="add_meal">Adicionar refeição</string>
     <string name="edit_meal">Editar refeição</string>
     <string name="meal_description_hint">O que você está comendo? (alimentos, quantidades, sintomas…)</string>
@@ -103,11 +105,10 @@
     <string name="home_feed">Registros do dia</string>
     <string name="home_empty">Nada registrado ainda. Toque em uma ação acima.</string>
     <string name="home_week">Esta semana</string>
-    <string name="home_week_avg">média</string>
     <string name="home_week_meals">refeições</string>
     <string name="home_reminder">Próximo lembrete · %1$s</string>
     <string name="home_reminder_sub">Todos os dias</string>
-    <string name="home_calm">Dia tranquilo</string>
+    <string name="home_calm">Tranquilo por enquanto</string>
 
     <!-- Registro rápido -->
     <string name="quick_stool_title">Nova evacuação</string>
@@ -117,12 +118,14 @@
     <!-- Histórico -->
     <string name="history_title">Histórico</string>
     <string name="history_month">Este mês</string>
-    <string name="history_avg">média %1$s</string>
+    <string name="history_avg">Bristol méd. %1$s</string>
     <string name="history_recent">Últimos dias</string>
     <string name="history_no_entry">Nenhum registro</string>
     <string name="history_legend">Bristol</string>
     <string name="history_chart_caption">Evacuações por dia · últimos 7 dias</string>
     <string name="history_legend_note">Verde = fezes normais · laranja = moles ou líquidas</string>
+    <string name="history_count_legend">Número = evacuações do dia</string>
+    <string name="history_day_last_type">a última de tipo %1$d</string>
 
     <!-- Tendências -->
     <string name="analysis_title">Tendências</string>
@@ -137,7 +140,7 @@
     <string name="analysis_meals">Refeições registradas</string>
     <string name="analysis_days">Dias acompanhados</string>
     <string name="analysis_daily">Evacuações por dia</string>
-    <string name="analysis_daily_period">Todo o histórico · deslize para ver dias anteriores</string>
+    <string name="analysis_daily_period">Deslize para ver dias anteriores</string>
     <string name="analysis_daily_hint">Toque em uma barra para ver o dia</string>
     <string name="analysis_detail_types">Tipos %1$s</string>
     <string name="analysis_legend_hard">Duras (1–2)</string>
@@ -149,8 +152,8 @@
     <string name="analysis_symptoms_days">Dias afetados</string>
     <string name="analysis_blood">Sangue</string>
     <string name="analysis_mucus">Muco</string>
-    <string name="analysis_pain_strong">Dor forte (≥ 3/5)</string>
-    <string name="analysis_fatigue_strong">Cansaço forte (≥ 3/5)</string>
+    <string name="analysis_pain_strong">Dor forte (≥\u00A03/5)</string>
+    <string name="analysis_fatigue_strong">Cansaço forte (≥\u00A03/5)</string>
     <string name="analysis_urgency">Urgência</string>
     <string name="analysis_nocturnal">Evacuações noturnas</string>
     <plurals name="analysis_symptom_days">
@@ -159,6 +162,8 @@
         <item quantity="other">%1$d dias</item>
     </plurals>
     <string name="analysis_liquid_per_day">Evacuações líquidas por dia (tipos 6–7)</string>
+    <string name="analysis_liquid_short">Líquidas por dia</string>
+    <string name="analysis_compare">Variação em relação aos %1$d dias anteriores</string>
     <string name="analysis_no_data">Ainda não há dados suficientes. Continue registrando seus dias.</string>
     <string name="analysis_type">Tipo %1$d</string>
     <string name="close">Fechar</string>
@@ -211,7 +216,6 @@
     <string name="stool_flag_blood">Sangue relatado</string>
     <string name="stool_flag_mucus">Muco relatado</string>
     <string name="stool_flag_pain">Dor %1$d/5</string>
-    <string name="stool_flag_none">Nada a relatar</string>
     <string name="bristol_icon_desc">Bristol tipo %1$d</string>
     <string name="level_out_of_five">%1$d / 5</string>
 

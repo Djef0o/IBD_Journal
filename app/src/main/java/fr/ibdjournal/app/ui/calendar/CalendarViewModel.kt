@@ -14,6 +14,9 @@ import fr.ibdjournal.app.data.model.Meal
 import fr.ibdjournal.app.data.model.MealType
 import fr.ibdjournal.app.data.model.Product
 import fr.ibdjournal.app.data.model.Stool
+import fr.ibdjournal.app.domain.RECENT_MEAL_DAYS
+import fr.ibdjournal.app.domain.now
+import fr.ibdjournal.app.domain.recentMeals
 import fr.ibdjournal.app.domain.today
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -26,7 +29,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -39,32 +45,13 @@ data class CalendarUiState(
     val reminder: NotificationSettings = NotificationSettings(),
 )
 
-/**
- * Meal editor draft. Separate from [CalendarUiState]: typing in the
- * description only recomposes the sheet, without regrouping meals and stools.
- */
-data class MealEditorState(
-    val date: LocalDate,
-    val editingMeal: Meal?,
-    val type: MealType,
-    val description: String = "",
-    /** Newly picked photo (picker URI), not yet copied into the app. */
-    val newPhotoUri: Uri? = null,
-    val removePhoto: Boolean = false,
-    val product: Product? = null,
-    /** Saved photo, decrypted (or legacy URI); null while loading or without photo. */
-    val savedPhoto: Any? = null,
-)
-
-/** Open stool entry sheet; [stool] is null for an addition. */
-data class StoolEditorState(val stool: Stool?, val initialBristol: Int? = null, val initialFalseUrge: Boolean = false)
-
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class CalendarViewModel @Inject constructor(
     private val repository: DiaryRepository,
     appPrefs: AppPrefs,
     careRepository: CareRepository,
+    private val drafts: DiaryDrafts,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -79,6 +66,9 @@ class CalendarViewModel @Inject constructor(
 
     private val _stoolEditor = MutableStateFlow<StoolEditorState?>(null)
     val stoolEditor: StateFlow<StoolEditorState?> = _stoolEditor.asStateFlow()
+
+    private val _notice = MutableStateFlow<DiaryNotice?>(null)
+    val notice: StateFlow<DiaryNotice?> = _notice.asStateFlow()
 
     private val _showScanner = MutableStateFlow(false)
     val showScanner: StateFlow<Boolean> = _showScanner.asStateFlow()
@@ -111,6 +101,21 @@ class CalendarViewModel @Inject constructor(
     val flares: StateFlow<List<Flare>> = careRepository.flares
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /**
+     * Meals the open editor offers to log again in one tap. Only while adding, and only as long
+     * as nothing is entered: a tap would drop what was typed.
+     */
+    val recentMeals: StateFlow<List<Meal>> = _mealEditor
+        .map { editor -> editor?.takeIf { it.editingMeal == null && !it.hasChanges }?.type }
+        .distinctUntilChanged()
+        .flatMapLatest { type ->
+            if (type == null) return@flatMapLatest flowOf(emptyList())
+            val today = today()
+            repository.observeMeals(today.minus(RECENT_MEAL_DAYS, DateTimeUnit.DAY), today)
+                .map { recentMeals(it, type) }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     // --- Navigation ---
 
     fun shiftDay(direction: Int) {
@@ -123,24 +128,78 @@ class CalendarViewModel @Inject constructor(
 
     // --- Meals ---
 
-    fun openMealEditor(type: MealType, meal: Meal?) {
-        _mealEditor.value = MealEditorState(
-            date = selectedDate.value,
-            editingMeal = meal,
-            type = type,
-            description = meal?.description.orEmpty(),
-            product = meal?.product,
+    /** Adds a meal on [date]; the draft left for that day comes back. */
+    fun addMeal(date: LocalDate) {
+        val draft = drafts.meal?.takeIf { it.editingMeal == null && it.date == date }
+        openMealEditor(
+            draft?.copy(restored = true)
+                ?: MealEditorState(date = date, editingMeal = null, type = suggestedMealType(date))
         )
-        val path = meal?.photoUri ?: return
+    }
+
+    fun editMeal(meal: Meal) {
+        val draft = drafts.meal?.takeIf { it.editingMeal == meal }
+        openMealEditor(
+            draft?.copy(restored = true)
+                ?: MealEditorState(
+                    date = meal.date,
+                    editingMeal = meal,
+                    type = meal.type,
+                    description = meal.description,
+                    product = meal.product,
+                )
+        )
+    }
+
+    private fun openMealEditor(editor: MealEditorState) {
+        _notice.value = null
+        _mealEditor.value = editor
+        val meal = editor.editingMeal ?: return
+        val path = meal.photoUri ?: return
         viewModelScope.launch {
             // Photo stored encrypted, except for very old meals pointing to a URI.
             val photo: Any? = if ("://" in path) path else repository.readPhoto(path)
-            _mealEditor.update { editor -> editor?.takeIf { it.editingMeal?.id == meal.id }?.copy(savedPhoto = photo) ?: editor }
+            _mealEditor.update { open -> open?.takeIf { it.editingMeal?.id == meal.id }?.copy(savedPhoto = photo) ?: open }
         }
     }
 
+    /**
+     * Today: the meal of the current hour. Another day: the first one not recorded yet.
+     * A snack when that meal is already recorded.
+     */
+    private fun suggestedMealType(date: LocalDate): MealType {
+        val recorded = uiState.value.mealsByDay[date].orEmpty().map { it.type }
+        val now = now()
+        val meal = if (date == now.date) {
+            when (now.hour) {
+                in 4..10 -> MealType.BREAKFAST
+                in 11..15 -> MealType.LUNCH
+                in 16..17 -> MealType.SNACK
+                else -> MealType.DINNER
+            }
+        } else {
+            MealType.entries.firstOrNull { it != MealType.SNACK && it !in recorded }
+        }
+        return meal?.takeIf { it !in recorded } ?: MealType.SNACK
+    }
+
+    /** Closes without saving: what was typed is kept as a draft. */
     fun closeMealEditor() {
+        val editor = _mealEditor.value ?: return
         _mealEditor.value = null
+        if (editor.hasChanges) {
+            drafts.meal = editor
+            _notice.value = DiaryNotice.MealDraftKept(editor)
+        } else if (editor.restored) {
+            drafts.meal = null
+        }
+    }
+
+    /** Drops the reopened draft and starts again from the saved meal, or from an empty one. */
+    fun restartMeal() {
+        val editor = _mealEditor.value ?: return
+        drafts.meal = null
+        if (editor.editingMeal != null) editMeal(editor.editingMeal) else addMeal(editor.date)
     }
 
     fun onEditorDescriptionChanged(description: String) {
@@ -166,6 +225,9 @@ class CalendarViewModel @Inject constructor(
 
     fun saveMeal() {
         val editor = _mealEditor.value ?: return
+        // Closed at once: a second tap on Save must not record the meal twice.
+        _mealEditor.value = null
+        if (editor.restored) drafts.meal = null
         viewModelScope.launch {
             val existingPath = editor.editingMeal?.photoUri
             // Copies the picked photo into the app storage: the picker URI
@@ -189,63 +251,122 @@ class CalendarViewModel @Inject constructor(
                     product = editor.product,
                 )
             )
-            _mealEditor.value = null
+        }
+    }
+
+    /**
+     * One-tap entry: logs the content of [meal] again, for the day and type of the open editor.
+     * Without its photo, which shows another plate. The message that follows allows undoing it.
+     */
+    fun saveRecentMeal(meal: Meal) {
+        val editor = _mealEditor.value ?: return
+        // Closed at once: a second tap must not record the meal twice.
+        _mealEditor.value = null
+        if (editor.restored) drafts.meal = null
+        val copy = Meal(
+            date = editor.date,
+            type = editor.type,
+            description = meal.description.trim(),
+            product = meal.product,
+        )
+        viewModelScope.launch {
+            val id = repository.saveMeal(copy)
+            _notice.value = DiaryNotice.MealSaved(copy.copy(id = id))
         }
     }
 
     fun deleteMeal(meal: Meal) {
+        _mealEditor.value = null
+        if (drafts.meal?.editingMeal?.id == meal.id) drafts.meal = null
         viewModelScope.launch {
-            repository.deleteMeal(meal)
-            _mealEditor.value = null
+            _notice.value = DiaryNotice.MealDeleted(repository.deleteMeal(meal))
         }
     }
 
     // --- Stools ---
 
-    fun openStoolSheet(stool: Stool?, initialBristol: Int? = null, initialFalseUrge: Boolean = false) {
-        _stoolEditor.value = StoolEditorState(stool, initialBristol, initialFalseUrge)
+    /** Adds a stool on [day]; the draft left for that day comes back. */
+    fun addStool(day: LocalDate) {
+        _notice.value = null
+        val draft = drafts.stool?.takeIf { it.stool == null && it.day == day }
+        _stoolEditor.value = draft?.copy(restored = true)
+            ?: StoolEditorState(stool = null, day = day, initial = StoolForm.new(day))
     }
 
+    fun editStool(stool: Stool) {
+        _notice.value = null
+        val draft = drafts.stool?.takeIf { it.stool == stool }
+        _stoolEditor.value = draft?.copy(restored = true)
+            ?: StoolEditorState(stool = stool, day = stool.date, initial = StoolForm.of(stool))
+    }
+
+    fun onStoolFormChanged(form: StoolForm) {
+        _stoolEditor.update { it?.copy(form = form) }
+    }
+
+    /** Closes without saving: what was entered is kept as a draft. */
     fun closeStoolSheet() {
+        val editor = _stoolEditor.value ?: return
         _stoolEditor.value = null
+        if (editor.hasChanges) {
+            drafts.stool = editor
+            _notice.value = DiaryNotice.StoolDraftKept(editor)
+        } else if (editor.restored) {
+            drafts.stool = null
+        }
     }
 
-    fun saveStool(
-        bristolType: Int,
-        bloodLevel: Int,
-        mucusLevel: Int,
-        painLevel: Int,
-        fatigueLevel: Int,
-        comment: String,
-        urgency: Boolean = false,
-        nocturnal: Boolean = false,
-        falseUrge: Boolean = false,
-    ) {
-        val existing = _stoolEditor.value?.stool
-        val date = selectedDate.value
+    /** Drops the reopened draft and starts again from the saved stool, or from an empty one. */
+    fun restartStool() {
+        val editor = _stoolEditor.value ?: return
+        drafts.stool = null
+        if (editor.stool != null) editStool(editor.stool) else addStool(editor.day)
+    }
+
+    fun saveStool() {
+        val editor = _stoolEditor.value ?: return
+        // Closed at once: a second tap on Save must not record the stool twice.
+        _stoolEditor.value = null
+        if (editor.restored) drafts.stool = null
+        viewModelScope.launch { repository.saveStool(editor.form.toStool(editor.stool)) }
+    }
+
+    /** One-tap entry, dated now. The message that follows allows undoing or adding details. */
+    fun saveQuickStool(bristolType: Int, falseUrge: Boolean) {
+        val stool = StoolForm(at = now(), bristolType = bristolType, falseUrge = falseUrge).toStool(existing = null)
         viewModelScope.launch {
-            repository.saveStool(
-                Stool(
-                    id = existing?.id ?: 0,
-                    date = date,
-                    bristolType = bristolType,
-                    bloodLevel = bloodLevel,
-                    mucusLevel = mucusLevel,
-                    painLevel = painLevel,
-                    fatigueLevel = fatigueLevel,
-                    comment = comment,
-                    urgency = urgency,
-                    nocturnal = nocturnal,
-                    falseUrge = falseUrge,
-                    createdAt = existing?.createdAt ?: System.currentTimeMillis(),
-                )
-            )
-            _stoolEditor.value = null
+            val id = repository.saveStool(stool)
+            _notice.value = DiaryNotice.StoolSaved(stool.copy(id = id))
         }
     }
 
     fun deleteStool(stool: Stool) {
-        viewModelScope.launch { repository.deleteStool(stool) }
+        _stoolEditor.value = null
+        if (drafts.stool?.stool?.id == stool.id) drafts.stool = null
+        viewModelScope.launch {
+            repository.deleteStool(stool)
+            _notice.value = DiaryNotice.StoolDeleted(stool)
+        }
+    }
+
+    // --- Message with a way back ---
+
+    /** Main action of the message: undo, or resume the draft. */
+    fun onNoticeAction(notice: DiaryNotice) {
+        dismissNotice(notice)
+        when (notice) {
+            is DiaryNotice.StoolSaved -> viewModelScope.launch { repository.deleteStool(notice.stool) }
+            is DiaryNotice.StoolDeleted -> viewModelScope.launch { repository.saveStool(notice.stool) }
+            is DiaryNotice.MealSaved -> viewModelScope.launch { repository.deleteMeal(notice.meal) }
+            is DiaryNotice.MealDeleted -> viewModelScope.launch { repository.restoreMeal(notice.deleted) }
+            is DiaryNotice.StoolDraftKept -> _stoolEditor.value = notice.draft.copy(restored = true)
+            is DiaryNotice.MealDraftKept -> openMealEditor(notice.draft.copy(restored = true))
+        }
+    }
+
+    /** Hides [notice], unless a newer message has replaced it. */
+    fun dismissNotice(notice: DiaryNotice) {
+        _notice.compareAndSet(notice, null)
     }
 
     // --- Scanner ---

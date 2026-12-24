@@ -18,13 +18,13 @@ Os seus dados de saúde ficam no seu celular.
 ### Diário diário
 - **Evacuações em dois toques**: escala de Bristol (tipo 0 = nenhuma evacuação naquele dia), sangue, muco, dor e cansaço (0–5), urgência, evacuações noturnas.
 - **Falsa vontade**: vontade de evacuar sem eliminar fezes, comum durante crises. Registrada separadamente e nunca contada como evacuação.
-- **Refeições**: foto ou leitura de código de barras (dados do produto pelo Open Food Facts).
+- **Refeições e lanches**: foto ou leitura de código de barras (dados do produto pelo Open Food Facts); uma refeição recente é registrada de novo com um toque.
 - **Lembrete noturno**: uma notificação para registrar o tipo de evacuação, a dor e o cansaço sem abrir o aplicativo. Ela permanece até que as três perguntas sejam respondidas.
 
 <img src="../screenshots/notification.png" width="400" alt="Notificação noturna interativa">
 
 ### Histórico e tendências
-- Calendário mensal colorido pela consistência das fezes.
+- Calendário mensal colorido pela consistência das fezes, com o número de evacuações por dia e um ponto vermelho em caso de sangue.
 - Evacuações por dia, 30 dias / 90 dias / todo o histórico, e dias com cada sintoma comparados ao período anterior.
 - **Relatório para o médico (PDF)**: resumo do período, sintomas, tratamentos com adesão e últimos exames de sangue com as faixas de referência do laboratório.
 

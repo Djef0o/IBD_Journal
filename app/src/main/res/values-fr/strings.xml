@@ -10,7 +10,9 @@
     <!-- Meals -->
     <string name="meal_breakfast">Petit-déjeuner</string>
     <string name="meal_lunch">Déjeuner</string>
+    <string name="meal_snack">Collation</string>
     <string name="meal_dinner">Dîner</string>
+    <string name="meal_log_again">Noter à nouveau</string>
     <string name="add_meal">Ajouter un repas</string>
     <string name="edit_meal">Modifier le repas</string>
     <string name="meal_description_hint">Que mangez-vous ? (aliments, quantités, symptômes…)</string>
@@ -101,13 +103,12 @@
     <string name="home_action_stool">Selle</string>
     <string name="home_action_stool_sub">En 2 gestes</string>
     <string name="home_feed">Le fil du jour</string>
-    <string name="home_empty">Rien de noté pour l’instant. Touche une action ci-dessus.</string>
+    <string name="home_empty">Rien de noté pour l’instant. Touchez une action ci-dessus.</string>
     <string name="home_week">Cette semaine</string>
-    <string name="home_week_avg">moyenne</string>
     <string name="home_week_meals">repas</string>
     <string name="home_reminder">Prochain rappel · %1$s</string>
     <string name="home_reminder_sub">Tous les jours</string>
-    <string name="home_calm">Journée calme</string>
+    <string name="home_calm">Calme pour l’instant</string>
 
     <!-- Saisie rapide -->
     <string name="quick_stool_title">Nouvelle selle</string>
@@ -117,12 +118,14 @@
     <!-- Historique -->
     <string name="history_title">Historique</string>
     <string name="history_month">Ce mois</string>
-    <string name="history_avg">moyenne %1$s</string>
+    <string name="history_avg">Bristol moy. %1$s</string>
     <string name="history_recent">Derniers jours</string>
     <string name="history_no_entry">Aucune entrée</string>
     <string name="history_legend">Bristol</string>
     <string name="history_chart_caption">Nombre de selles par jour · 7 derniers jours</string>
     <string name="history_legend_note">Vert = selles normales · orange = molles ou liquides</string>
+    <string name="history_count_legend">Chiffre = selles du jour</string>
+    <string name="history_day_last_type">dernière de type %1$d</string>
 
     <!-- Tendances -->
     <string name="analysis_title">Tendances</string>
@@ -137,7 +140,7 @@
     <string name="analysis_meals">Repas notés</string>
     <string name="analysis_days">Jours suivis</string>
     <string name="analysis_daily">Selles par jour</string>
-    <string name="analysis_daily_period">Tout l\'historique · faites glisser pour remonter le temps</string>
+    <string name="analysis_daily_period">Faites glisser pour remonter le temps</string>
     <string name="analysis_daily_hint">Touchez une barre pour voir le jour</string>
     <string name="analysis_detail_types">Types %1$s</string>
     <string name="analysis_legend_hard">Dur (1–2)</string>
@@ -149,8 +152,8 @@
     <string name="analysis_symptoms_days">Jours touchés</string>
     <string name="analysis_blood">Sang</string>
     <string name="analysis_mucus">Glaires</string>
-    <string name="analysis_pain_strong">Douleur forte (≥ 3/5)</string>
-    <string name="analysis_fatigue_strong">Fatigue forte (≥ 3/5)</string>
+    <string name="analysis_pain_strong">Douleur forte (≥\u00A03/5)</string>
+    <string name="analysis_fatigue_strong">Fatigue forte (≥\u00A03/5)</string>
     <string name="analysis_urgency">Urgence</string>
     <string name="analysis_nocturnal">Selles nocturnes</string>
     <plurals name="analysis_symptom_days">
@@ -158,6 +161,8 @@
         <item quantity="other">%1$d jours</item>
     </plurals>
     <string name="analysis_liquid_per_day">Selles liquides par jour (types 6–7)</string>
+    <string name="analysis_liquid_short">Liquides par jour</string>
+    <string name="analysis_compare">Écart avec les %1$d jours précédents</string>
     <string name="analysis_no_data">Pas encore assez de données. Continuez à noter vos journées.</string>
     <string name="analysis_type">Type %1$d</string>
     <string name="close">Fermer</string>
@@ -206,7 +211,6 @@
     <string name="stool_flag_blood">Sang signalé</string>
     <string name="stool_flag_mucus">Glaires signalées</string>
     <string name="stool_flag_pain">Douleur %1$d/5</string>
-    <string name="stool_flag_none">Rien à signaler</string>
     <string name="bristol_icon_desc">Bristol type %1$d</string>
     <string name="level_out_of_five">%1$d / 5</string>
 

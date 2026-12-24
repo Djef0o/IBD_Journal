@@ -10,7 +10,9 @@
     <!-- Comidas -->
     <string name="meal_breakfast">Desayuno</string>
     <string name="meal_lunch">Almuerzo</string>
+    <string name="meal_snack">Tentempié</string>
     <string name="meal_dinner">Cena</string>
+    <string name="meal_log_again">Anotar de nuevo</string>
     <string name="add_meal">Añadir una comida</string>
     <string name="edit_meal">Editar la comida</string>
     <string name="meal_description_hint">¿Qué comes? (alimentos, cantidades, síntomas…)</string>
@@ -103,11 +105,10 @@
     <string name="home_feed">Resumen del día</string>
     <string name="home_empty">Aún no hay nada anotado. Toca una acción de arriba.</string>
     <string name="home_week">Esta semana</string>
-    <string name="home_week_avg">media</string>
     <string name="home_week_meals">comidas</string>
     <string name="home_reminder">Próximo recordatorio · %1$s</string>
     <string name="home_reminder_sub">Todos los días</string>
-    <string name="home_calm">Día tranquilo</string>
+    <string name="home_calm">Tranquilo por ahora</string>
 
     <!-- Registro rápido -->
     <string name="quick_stool_title">Nueva deposición</string>
@@ -117,12 +118,14 @@
     <!-- Historial -->
     <string name="history_title">Historial</string>
     <string name="history_month">Este mes</string>
-    <string name="history_avg">media %1$s</string>
+    <string name="history_avg">Bristol med. %1$s</string>
     <string name="history_recent">Últimos días</string>
     <string name="history_no_entry">Sin entradas</string>
     <string name="history_legend">Bristol</string>
     <string name="history_chart_caption">Deposiciones por día · últimos 7 días</string>
     <string name="history_legend_note">Verde = deposiciones normales · naranja = blandas o líquidas</string>
+    <string name="history_count_legend">Número = deposiciones del día</string>
+    <string name="history_day_last_type">la última de tipo %1$d</string>
 
     <!-- Tendencias -->
     <string name="analysis_title">Tendencias</string>
@@ -137,7 +140,7 @@
     <string name="analysis_meals">Comidas anotadas</string>
     <string name="analysis_days">Días registrados</string>
     <string name="analysis_daily">Deposiciones por día</string>
-    <string name="analysis_daily_period">Todo el historial · desliza para ver días anteriores</string>
+    <string name="analysis_daily_period">Desliza para ver días anteriores</string>
     <string name="analysis_daily_hint">Toca una barra para ver el día</string>
     <string name="analysis_detail_types">Tipos %1$s</string>
     <string name="analysis_legend_hard">Duras (1–2)</string>
@@ -149,8 +152,8 @@
     <string name="analysis_symptoms_days">Días afectados</string>
     <string name="analysis_blood">Sangre</string>
     <string name="analysis_mucus">Moco</string>
-    <string name="analysis_pain_strong">Dolor fuerte (≥ 3/5)</string>
-    <string name="analysis_fatigue_strong">Cansancio fuerte (≥ 3/5)</string>
+    <string name="analysis_pain_strong">Dolor fuerte (≥\u00A03/5)</string>
+    <string name="analysis_fatigue_strong">Cansancio fuerte (≥\u00A03/5)</string>
     <string name="analysis_urgency">Urgencia</string>
     <string name="analysis_nocturnal">Deposiciones nocturnas</string>
     <plurals name="analysis_symptom_days">
@@ -159,6 +162,8 @@
         <item quantity="other">%1$d días</item>
     </plurals>
     <string name="analysis_liquid_per_day">Deposiciones líquidas por día (tipos 6–7)</string>
+    <string name="analysis_liquid_short">Líquidas por día</string>
+    <string name="analysis_compare">Cambio respecto a los %1$d días anteriores</string>
     <string name="analysis_no_data">Aún no hay suficientes datos. Sigue anotando tus días.</string>
     <string name="analysis_type">Tipo %1$d</string>
     <string name="close">Cerrar</string>
@@ -211,7 +216,6 @@
     <string name="stool_flag_blood">Sangre indicada</string>
     <string name="stool_flag_mucus">Moco indicado</string>
     <string name="stool_flag_pain">Dolor %1$d/5</string>
-    <string name="stool_flag_none">Nada que destacar</string>
     <string name="bristol_icon_desc">Bristol tipo %1$d</string>
     <string name="level_out_of_five">%1$d / 5</string>
 

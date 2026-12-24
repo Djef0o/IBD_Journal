@@ -18,13 +18,13 @@ Vos données de santé restent sur votre téléphone.
 ### Journal quotidien
 - **Selles en deux touches** : échelle de Bristol (type 0 = pas de selle ce jour-là), sang, glaires, douleur et fatigue (0–5), impériosité, selles nocturnes.
 - **Fausses envies** : envie d'aller sans évacuer de selle, fréquente pendant les poussées. Notées séparément, elles ne sont jamais comptées comme des selles.
-- **Repas** : photo ou scan de code-barres (détails du produit depuis Open Food Facts).
+- **Repas et collations** : photo ou scan de code-barres (détails du produit depuis Open Food Facts) ; un repas récent se note à nouveau en un geste.
 - **Rappel du soir** : une seule notification pour noter le type de selle, la douleur et la fatigue sans ouvrir l'application. Elle reste affichée tant que les trois ne sont pas renseignés.
 
 <img src="../screenshots/notification.png" width="400" alt="Notification interactive du soir">
 
 ### Historique et tendances
-- Calendrier mensuel coloré selon la consistance des selles.
+- Calendrier mensuel coloré selon la consistance des selles, avec le nombre de selles par jour et un point rouge en cas de sang.
 - Selles par jour, 30 jours / 90 jours / tout l'historique, jours avec chaque symptôme comparés à la période précédente.
 - **Compte rendu médecin (PDF)** : résumé de la période, symptômes, traitements avec observance, derniers bilans sanguins avec les valeurs de référence du laboratoire.
 

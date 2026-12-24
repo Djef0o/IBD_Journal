@@ -14,7 +14,7 @@
     <string name="wellbeing_factor_low_mood">Umore basso (1–2)</string>
     <string name="wellbeing_factor_period">Ciclo</string>
     <string name="wellbeing_link_title">Sonno, stress, umore e sintomi</string>
-    <string name="wellbeing_link_row">Giornata brutta %1$d volte su %2$d (altri giorni: %3$d %%)</string>
+    <string name="wellbeing_link_row">Giornata brutta %1$d volte su %2$d (altri giorni: %3$d%%)</string>
     <string name="wellbeing_link_caveat">Un\'osservazione su ciò che hai annotato, non una causa. Parlane con il tuo medico prima di cambiare qualcosa.</string>
     <string name="wellbeing_link_definition">Confronta i giorni con e senza questo fattore, tra i giorni con un\'evacuazione annotata. Giornata brutta: evacuazione liquida (Bristol 6–7), sangue o dolore da 3 in su.</string>
     <string name="report_wellbeing_title">Sonno, stress e umore</string>
@@ -23,5 +23,5 @@
     <string name="report_wellbeing_stress">Stress: %1$s / 5 in media</string>
     <string name="report_wellbeing_mood">Umore: %1$s / 5 in media</string>
     <string name="report_wellbeing_period">Ciclo: %1$s</string>
-    <string name="report_wellbeing_link">%1$s: giornata brutta %2$d volte su %3$d (altri giorni: %4$d %%)</string>
+    <string name="report_wellbeing_link">%1$s: giornata brutta %2$d volte su %3$d (altri giorni: %4$d%%)</string>
 </resources>

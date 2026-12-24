@@ -20,6 +20,7 @@
     <string name="lab_result_note">Nota (opcional)</string>
     <string name="lab_result_reference_title">Valores del laboratorio (opcional)</string>
     <string name="lab_result_reference_desc">Tal como aparecen en el informe del laboratorio, en la misma unidad.</string>
+    <string name="lab_result_reference_reused">Copiados de tu resultado del %1$s. Compruébalos con el informe del laboratorio.</string>
     <string name="lab_result_reference_low">Mín.</string>
     <string name="lab_result_reference_high">Máx.</string>
     <string name="lab_result_number_invalid">Introduce un número</string>
@@ -31,8 +32,8 @@
 
     <!-- Observance d'un traitement : prises confirmées / prévues sur 30 jours -->
     <plurals name="treatment_adherence">
-        <item quantity="one">Adherencia (30 días): %1$d/%2$d toma (%3$d %%)</item>
-        <item quantity="other">Adherencia (30 días): %1$d/%2$d tomas (%3$d %%)</item>
+        <item quantity="one">Adherencia (30 días): %1$d/%2$d toma (%3$d\u00A0%%)</item>
+        <item quantity="other">Adherencia (30 días): %1$d/%2$d tomas (%3$d\u00A0%%)</item>
     </plurals>
     <string name="lab_band_label">Rango del laboratorio</string>
 </resources>

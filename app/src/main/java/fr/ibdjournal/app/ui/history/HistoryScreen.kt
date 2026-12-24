@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -43,7 +45,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
@@ -214,10 +218,8 @@ private fun MonthCard(
 
             Spacer(Modifier.height(10.dp))
             Legend()
-            if (flareDays.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
-                FlareLegend()
-            }
+            Spacer(Modifier.height(4.dp))
+            MarksLegend(showFlare = flareDays.isNotEmpty())
             Spacer(Modifier.height(4.dp))
             Text(
                 text = stringResource(R.string.history_legend_note),
@@ -236,40 +238,62 @@ private fun DayCell(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val lastType = stools.maxByOrNull { it.createdAt }?.bristolType
+    val realStools = stools.filter { it.isRealStool }
+    // A false urge does not hide the consistency of the day's last stool.
+    val lastType = (realStools.ifEmpty { stools }).maxByOrNull { it.createdAt }?.bristolType
+    val hasBlood = stools.any { it.bloodLevel > 0 }
     val dayColor = lastType?.let { bristolColor(it) }
     val shape = RoundedCornerShape(11.dp)
     val background = dayColor?.copy(alpha = 0.16f)
         ?: MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
     val border = if (isToday) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)) else null
+    // Two lines of text and the color bar: the cell grows with the font size. Summed from the
+    // real line heights, because Android enlarges small text more than large text.
+    val typography = MaterialTheme.typography
+    val height = with(LocalDensity.current) {
+        typography.labelSmall.lineHeight.toDp() + typography.titleSmall.lineHeight.toDp() + 12.dp
+    }.coerceAtLeast(48.dp)
+    val fullDate = DateFormats.fullDate(date)
+    val description = listOfNotNull(
+        if (isFlare) stringResource(R.string.flaremark_day_desc, fullDate) else fullDate,
+        if (lastType == null) {
+            stringResource(R.string.history_no_entry)
+        } else {
+            pluralStringResource(R.plurals.stools_count, realStools.size, realStools.size)
+        },
+        if (realStools.isEmpty()) null else stringResource(R.string.history_day_last_type, lastType ?: 0),
+        if (hasBlood) stringResource(R.string.stool_flag_blood) else null,
+    ).joinToString(", ")
 
     Box(
         modifier = modifier
             .padding(2.dp)
-            .height(42.dp)
+            .height(height)
             .clip(shape)
             .background(background)
             .then(if (border != null) Modifier.border(border, shape) else Modifier)
             .clickable(onClick = onClick)
-            .then(
-                if (isFlare) {
-                    val description = stringResource(R.string.flaremark_day_desc, DateFormats.fullDate(date))
-                    Modifier.semantics { contentDescription = description }
-                } else {
-                    Modifier
-                },
-            ),
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         if (isFlare) FlareMark(Modifier.align(Alignment.TopCenter))
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        if (hasBlood) BloodDot(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 5.dp))
+        Column(
+            modifier = Modifier.clearAndSetSemantics {},
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Text(
                 text = date.day.toString(),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(3.dp))
             if (lastType != null) {
+                Text(
+                    text = realStools.size.toString(),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                )
                 Box(
                     Modifier
                         .width(16.dp)
@@ -277,11 +301,19 @@ private fun DayCell(
                         .clip(CircleShape)
                         .background(bristolColor(lastType)),
                 )
-            } else {
-                Spacer(Modifier.height(3.dp))
             }
         }
     }
+}
+
+@Composable
+private fun BloodDot(modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .size(6.dp)
+            .clip(CircleShape)
+            .background(bristolColor(0)),
+    )
 }
 
 /** Thin bar along the top edge of a flare day: adjacent days read as one continuous stretch. */
@@ -295,23 +327,40 @@ private fun FlareMark(modifier: Modifier = Modifier) {
     )
 }
 
+/** What the number, the red dot and the top bar of a day mean. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FlareLegend() {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier
-                .width(16.dp)
-                .height(3.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.error.copy(alpha = 0.7f)),
-        )
-        Spacer(Modifier.width(6.dp))
-        Text(
-            text = stringResource(R.string.flaremark_legend),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+private fun MarksLegend(showFlare: Boolean) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        LegendText(stringResource(R.string.history_count_legend))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BloodDot()
+            Spacer(Modifier.width(6.dp))
+            LegendText(stringResource(R.string.analysis_legend_blood))
+        }
+        if (showFlare) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .width(16.dp)
+                        .height(3.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.error.copy(alpha = 0.7f)),
+                )
+                Spacer(Modifier.width(6.dp))
+                LegendText(stringResource(R.string.flaremark_legend))
+            }
+        }
     }
+}
+
+@Composable
+private fun LegendText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable
@@ -366,9 +415,10 @@ private fun StatsCard(
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                 )
+                // Neutral colors: the average is a figure, not a verdict.
                 Surface(
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                 ) {
                     Text(
                         text = stringResource(
@@ -376,7 +426,7 @@ private fun StatsCard(
                             average?.let { formatDecimal(it) } ?: "—",
                         ),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     )

@@ -8,7 +8,7 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 
 /**
- * Period analyzed by the Trends screen (tiles and symptoms). [days] null = the whole
+ * Period analyzed by the Trends screen. [days] null = the whole
  * history, with no comparison period. Labels: platform side.
  */
 enum class AnalysisPeriod(val days: Int?) {
@@ -40,31 +40,55 @@ enum class Symptom(val isPresent: (Stool) -> Boolean) {
 /** [previousDays] is null without a comparison period or if nothing was logged in it. */
 data class SymptomDays(val symptom: Symptom, val days: Int, val previousDays: Int?)
 
+/** Key figures of a period. Averages are null when there is nothing to average. */
+data class PeriodFigures(
+    /** Real stools: excluding no-stool days (type 0) and false urges. */
+    val stools: Int = 0,
+    val averageBristol: Double? = null,
+    /** Liquid stools per day with a stool entry. */
+    val liquidPerDay: Double? = null,
+    val meals: Int = 0,
+    /** Days with at least one stool entry or meal. */
+    val daysTracked: Int = 0,
+)
+
+private fun figures(stools: List<Stool>, meals: List<Meal>): PeriodFigures {
+    val real = stools.filter { it.isRealStool }
+    val stoolDays = stools.mapTo(mutableSetOf()) { it.date }
+    return PeriodFigures(
+        stools = real.size,
+        averageBristol = if (real.isEmpty()) null else real.map { it.bristolType }.average(),
+        liquidPerDay = if (stoolDays.isEmpty()) {
+            null
+        } else {
+            stools.count { it.bristolType >= LIQUID_MIN_TYPE }.toDouble() / stoolDays.size
+        },
+        meals = meals.size,
+        daysTracked = meals.mapTo(stoolDays.toMutableSet()) { it.date }.size,
+    )
+}
+
 data class AnalysisSummary(
     val period: AnalysisPeriod = AnalysisPeriod.LAST_30,
     /** Number of days covered by the period (denominator of the symptom bars). */
     val periodDays: Int = 30,
-    /** Stools of the period (tiles). */
+    /** Stools of the period. */
     val stools: List<Stool> = emptyList(),
     /** Meals of the period. */
     val meals: List<Meal> = emptyList(),
-    /** All recorded stools (per-day chart, scrollable). */
+    /** All recorded stools (chart of the report, which can go back further than the period). */
     val stoolHistory: List<Stool> = emptyList(),
     val symptomDays: List<SymptomDays> = emptyList(),
-    /** Liquid stools per logged day over the period; null with no logged day. */
-    val liquidPerDay: Double? = null,
-) {
-    /** Real stools: excluding no-stool days (type 0) and false urges. */
-    val realStools: List<Stool> get() = stools.filter { it.isRealStool }
-
-    /** Average Bristol of real stools, or null with no stool. */
-    val averageBristol: Double? get() = realStools.map { it.bristolType }.average().takeIf { !it.isNaN() }
-}
+    val figures: PeriodFigures = PeriodFigures(),
+    /** Same figures just before; null without a comparison period or if no stool was logged in it. */
+    val previousFigures: PeriodFigures? = null,
+)
 
 /** First day of [period] ending at [today], or null for "the whole history". */
 fun AnalysisPeriod.startFrom(today: LocalDate): LocalDate? =
     days?.let { today.minus(DatePeriod(days = it - 1)) }
 
+/** [meals] must go back to the comparison period for [AnalysisSummary.previousFigures] to count them. */
 fun analyze(
     history: List<Stool>,
     meals: List<Meal>,
@@ -76,21 +100,19 @@ fun analyze(
         ?: today
     val periodDays = start.daysUntil(today) + 1
     val current = history.filter { it.date in start..today }
+    val currentMeals = meals.filter { it.date in start..today }
     // Comparison period: same length, right before.
-    val previous = period.days?.let { days ->
-        val previousStart = start.minus(DatePeriod(days = days))
-        history.filter { it.date >= previousStart && it.date < start }
-    }.orEmpty()
+    val previousStart = period.days?.let { start.minus(DatePeriod(days = it)) } ?: start
+    val previous = history.filter { it.date >= previousStart && it.date < start }
 
     fun daysWith(stools: List<Stool>, symptom: Symptom) =
         stools.filter(symptom.isPresent).map { it.date }.distinct().size
 
-    val trackedDays = current.map { it.date }.distinct().size
     return AnalysisSummary(
         period = period,
         periodDays = periodDays,
         stools = current,
-        meals = meals.filter { it.date in start..today },
+        meals = currentMeals,
         stoolHistory = history,
         symptomDays = Symptom.entries.map { symptom ->
             SymptomDays(
@@ -99,10 +121,11 @@ fun analyze(
                 previousDays = if (previous.isEmpty()) null else daysWith(previous, symptom),
             )
         },
-        liquidPerDay = if (trackedDays == 0) {
+        figures = figures(current, currentMeals),
+        previousFigures = if (previous.isEmpty()) {
             null
         } else {
-            current.count { it.bristolType >= LIQUID_MIN_TYPE }.toDouble() / trackedDays
+            figures(previous, meals.filter { it.date >= previousStart && it.date < start })
         },
     )
 }

@@ -1,8 +1,11 @@
 package fr.ibdjournal.app
 
+import android.app.LocaleManager
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
+import android.os.LocaleList
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -22,13 +25,17 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -59,8 +66,10 @@ import fr.ibdjournal.app.ui.security.LockScreen
 import fr.ibdjournal.app.ui.security.SecurityUpgradeScreen
 import fr.ibdjournal.app.ui.security.SecurityViewModel
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.runtime.LaunchedEffect
+import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -82,6 +91,8 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         launchRequests.handle(intent)
+        refreshStaleLanguage()
+        announceLanguageChange()
 
         setContent {
             val viewModel: MainViewModel = hiltViewModel()
@@ -128,6 +139,46 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
+/** Checked once per process: the language can only go stale while the app is not running. */
+private var languageChecked = false
+
+/**
+ * When the app's language is changed from the system settings while the app is not running but
+ * still among the recent ones, Android reopens it in the previous language. Android only updates
+ * a running app when the language really changes, so this goes through the displayed language
+ * before setting the chosen one again; the activity is then recreated once.
+ */
+private fun AppCompatActivity.refreshStaleLanguage() {
+    if (languageChecked || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    languageChecked = true
+    val manager = getSystemService(LocaleManager::class.java)
+    val chosen = manager.applicationLocales
+    // Read back from a context: Android puts the first language the app supports at the top.
+    val expected = inAppLanguage().resources.configuration.locales[0]
+    val displayed = resources.configuration.locales[0]
+    if (displayed == expected) return
+    manager.applicationLocales = LocaleList(displayed)
+    manager.applicationLocales = chosen
+}
+
+/** Language last announced to [LanguageChangeReceiver] by this process. */
+private var announcedLanguage: Locale? = null
+
+/**
+ * Before Android 13, choosing the app's language only recreates the activity. Later versions
+ * send [LanguageChangeReceiver] a broadcast themselves.
+ */
+private fun AppCompatActivity.announceLanguageChange() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
+    val language = resources.configuration.locales[0]
+    if (language == announcedLanguage) return
+    announcedLanguage = language
+    sendBroadcast(
+        Intent(this, LanguageChangeReceiver::class.java)
+            .setAction(LanguageChangeReceiver.ACTION_APP_LANGUAGE_CHANGED),
+    )
+}
+
 private data class Tab(
     val route: String,
     val labelRes: Int,
@@ -141,6 +192,32 @@ private val tabs = listOf(
     Tab("care", R.string.nav_care, Icons.Outlined.MedicalServices),
     Tab("settings", R.string.nav_settings, Icons.Outlined.Settings),
 )
+
+/**
+ * One text size for all the tabs, on a single line: with a large system font, it stops at what
+ * the longest label allows instead of leaving labels of different sizes side by side.
+ */
+@Composable
+private fun tabLabelStyle(barWidth: Dp): TextStyle {
+    val style = MaterialTheme.typography.labelMedium
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labels = tabs.map { stringResource(it.labelRes) }
+    return remember(barWidth, style, measurer, density, labels) {
+        with(density) {
+            // Material separates the tabs by 8 dp; 3 dp more on each side keep the first and last
+            // labels off the edges of the screen.
+            val available = ((barWidth - 8.dp * (tabs.size - 1)) / tabs.size - 6.dp).toPx()
+            val longest = labels.maxOf { measurer.measure(it, style, softWrap = false).size.width }
+            val ratio = (available / longest).coerceAtMost(1f)
+            // Through pixels: Android enlarges small text more than large text.
+            style.copy(
+                fontSize = (style.fontSize.toPx() * ratio).toSp(),
+                letterSpacing = (style.letterSpacing.toPx() * ratio).toSp(),
+            )
+        }
+    }
+}
 
 @Composable
 private fun MainScaffold(launchRequests: LaunchRequests, locked: Boolean) {
@@ -163,35 +240,33 @@ private fun MainScaffold(launchRequests: LaunchRequests, locked: Boolean) {
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
-                    tabs.forEach { tab ->
-                        NavigationBarItem(
-                            selected = currentRoute == tab.route,
-                            onClick = {
-                                navController.navigate(tab.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
+                BoxWithConstraints {
+                    val labelStyle = tabLabelStyle(maxWidth)
+                    NavigationBar {
+                        tabs.forEach { tab ->
+                            NavigationBarItem(
+                                selected = currentRoute == tab.route,
+                                onClick = {
+                                    navController.navigate(tab.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
                                     }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(tab.icon, contentDescription = null) },
-                            // A single line, shrunk if needed: with a large system font,
-                            // "Today" wrapped onto two lines and shifted its tab.
-                            label = {
-                                Text(
-                                    stringResource(tab.labelRes),
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    autoSize = TextAutoSize.StepBased(
-                                        minFontSize = 8.sp,
-                                        maxFontSize = MaterialTheme.typography.labelMedium.fontSize,
-                                    ),
-                                )
-                            },
-                            colors = NavigationBarItemDefaults.colors(),
-                        )
+                                },
+                                icon = { Icon(tab.icon, contentDescription = null) },
+                                label = {
+                                    Text(
+                                        stringResource(tab.labelRes),
+                                        style = labelStyle,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(),
+                            )
+                        }
                     }
                 }
             }

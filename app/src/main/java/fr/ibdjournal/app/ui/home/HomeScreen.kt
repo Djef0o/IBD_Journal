@@ -4,7 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +39,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Flare
@@ -64,6 +70,7 @@ import fr.ibdjournal.app.ui.calendar.CalendarUiState
 import fr.ibdjournal.app.ui.calendar.CalendarViewModel
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.calendar.DiaryEditors
+import fr.ibdjournal.app.ui.calendar.DiaryNoticeBar
 import fr.ibdjournal.app.ui.calendar.stoolSummary
 import fr.ibdjournal.app.ui.calendar.stoolTitle
 import androidx.compose.material.icons.outlined.MedicalInformation
@@ -72,8 +79,11 @@ import fr.ibdjournal.app.ui.emergency.EmergencySheet
 import fr.ibdjournal.app.ui.emergency.EmergencyViewModel
 import fr.ibdjournal.app.ui.emergency.UrgentNeedCard
 import fr.ibdjournal.app.ui.formatDecimal
+import fr.ibdjournal.app.ui.longestWordWidth
 import fr.ibdjournal.app.domain.localDateTimeAt
 import fr.ibdjournal.app.domain.dayNumberOn
+import fr.ibdjournal.app.domain.isCalmSoFar
+import fr.ibdjournal.app.domain.now
 import fr.ibdjournal.app.domain.ongoingOn
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.labelRes
@@ -103,7 +113,6 @@ fun HomeScreen(
             onQuickStoolHandled()
         }
     }
-    var showMealTypes by rememberSaveable { mutableStateOf(false) }
     var showEmergencyChooser by rememberSaveable { mutableStateOf(false) }
     var showUrgentCard by rememberSaveable { mutableStateOf(false) }
     var showEmergencySheet by rememberSaveable { mutableStateOf(false) }
@@ -113,35 +122,28 @@ fun HomeScreen(
         state = state,
         flares = flares,
         onOpenSettings = onOpenSettings,
-        onAddMeal = { showMealTypes = true },
+        onAddMeal = { viewModel.addMeal(today()) },
         onAddStool = { showQuickStool = true },
-        onEditMeal = { meal -> viewModel.openMealEditor(meal.type, meal) },
-        onEditStool = { stool -> viewModel.openStoolSheet(stool) },
+        onEditMeal = viewModel::editMeal,
+        onEditStool = viewModel::editStool,
         doses = doses,
         onEmergency = { showEmergencyChooser = true },
         onDose = dosesViewModel::toggle,
     )
 
-    if (showMealTypes) {
-        MealTypeSheet(
-            onDismiss = { showMealTypes = false },
-            onPick = { type ->
-                showMealTypes = false
-                viewModel.openMealEditor(type, null)
-            },
-        )
-    }
-
     if (showQuickStool) {
         QuickStoolSheet(
             onDismiss = { showQuickStool = false },
-            onDetails = { type, falseUrge ->
+            onDetails = {
                 showQuickStool = false
-                viewModel.openStoolSheet(null, initialBristol = type, initialFalseUrge = falseUrge)
+                viewModel.addStool(today())
             },
             onSave = { type, falseUrge ->
-                showQuickStool = false
-                viewModel.saveStool(type, 0, 0, 0, 0, "", falseUrge = falseUrge)
+                // A double tap must not record two stools.
+                if (showQuickStool) {
+                    showQuickStool = false
+                    viewModel.saveQuickStool(type, falseUrge)
+                }
             },
         )
     }
@@ -162,6 +164,7 @@ fun HomeScreen(
     if (showUrgentCard) UrgentNeedCard(onDismiss = { showUrgentCard = false })
     if (showEmergencySheet) EmergencySheet(data = emergencyData, onDismiss = { showEmergencySheet = false })
 
+    DiaryNoticeBar(viewModel)
     DiaryEditors(viewModel)
 }
 
@@ -187,6 +190,7 @@ fun HomeContent(
     val weekStools = (0..6).flatMap { state.stoolsByDay[weekStart.plus(it, DateTimeUnit.DAY)].orEmpty() }
     val weekMeals = (0..6).flatMap { state.mealsByDay[weekStart.plus(it, DateTimeUnit.DAY)].orEmpty() }
     val weekAverage = weekStools.filter { it.isRealStool }.map { it.bristolType }.average().takeIf { !it.isNaN() }
+    val dosesFirst = dosesBeforeFeed(doses)
 
     Column(
         modifier = Modifier
@@ -204,30 +208,15 @@ fun HomeContent(
                 FlareCard(flare = ongoingFlare, today = today)
             }
 
-            SummaryCard(stools = stools, meals = meals)
+            SummaryCard(
+                stools = stools,
+                meals = meals,
+                calm = isCalmSoFar(stools, ongoingFlare = ongoingFlare != null),
+            )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ActionCard(
-                    modifier = Modifier.weight(1f),
-                    title = stringResource(R.string.home_action_meal),
-                    subtitle = stringResource(R.string.home_action_meal_sub),
-                    icon = { Icon(Icons.Outlined.Restaurant, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                    accent = MaterialTheme.colorScheme.tertiary,
-                    container = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
-                    onClick = onAddMeal,
-                )
-                ActionCard(
-                    modifier = Modifier.weight(1f),
-                    title = stringResource(R.string.home_action_stool),
-                    subtitle = stringResource(R.string.home_action_stool_sub),
-                    icon = { Icon(Icons.Outlined.WaterDrop, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                    accent = MaterialTheme.colorScheme.primary,
-                    container = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                    onClick = onAddStool,
-                )
-            }
+            ActionCards(onAddMeal = onAddMeal, onAddStool = onAddStool)
 
-            if (doses.isNotEmpty()) {
+            if (doses.isNotEmpty() && dosesFirst) {
                 DosesCard(doses = doses, onDose = onDose)
             }
 
@@ -242,6 +231,10 @@ fun HomeContent(
                 EmptyFeed()
             } else {
                 Feed(meals = meals, stools = stools, onEditMeal = onEditMeal, onEditStool = onEditStool)
+            }
+
+            if (doses.isNotEmpty() && !dosesFirst) {
+                DosesCard(doses = doses, onDose = onDose)
             }
 
             WeekCard(
@@ -319,7 +312,7 @@ private fun FlareCard(flare: Flare, today: LocalDate) {
 }
 
 @Composable
-private fun SummaryCard(stools: List<Stool>, meals: List<Meal>) {
+private fun SummaryCard(stools: List<Stool>, meals: List<Meal>, calm: Boolean) {
     val average = stools.filter { it.isRealStool }.map { it.bristolType }.average().takeIf { !it.isNaN() }
     BorderedCard(shape = 24.dp) {
             Row(
@@ -333,57 +326,76 @@ private fun SummaryCard(stools: List<Stool>, meals: List<Meal>) {
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                val calm = stools.isNotEmpty() && stools.all {
-                    it.bloodLevel == 0 && it.mucusLevel == 0 && it.painLevel == 0
-                }
                 if (calm) {
                     Pill(text = stringResource(R.string.home_calm))
                 }
             }
             Spacer(Modifier.height(14.dp))
             val realCount = stools.count { it.isRealStool }
-            StatRow(
+            Stats(
                 listOf(
-                    realCount.toString() to pluralStringResource(R.plurals.stools_label, realCount, realCount),
-                    meals.size.toString() to pluralStringResource(R.plurals.meals_label, meals.size, meals.size),
-                    (average?.let { formatDecimal(it) } ?: "—") to stringResource(R.string.home_stat_bristol),
-                )
+                    Stat(realCount.toString(), pluralStringResource(R.plurals.stools_label, realCount, realCount)),
+                    Stat(meals.size.toString(), pluralStringResource(R.plurals.meals_label, meals.size, meals.size)),
+                    Stat(average?.let { formatDecimal(it) } ?: "—", stringResource(R.string.home_stat_bristol)),
+                ),
             )
     }
 }
 
+private data class Stat(val value: String, val label: String)
+
+/** Figures side by side, or one per line when a column would cut a word. */
 @Composable
-private fun Stat(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(modifier) {
+private fun Stats(stats: List<Stat>) {
+    val valueStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
+    val labelStyle = MaterialTheme.typography.bodySmall
+    val valueWidth = longestWordWidth(stats.map { it.value }, valueStyle)
+    val labelWidth = longestWordWidth(stats.map { it.label }, labelStyle)
+    val value: @Composable (Stat, Modifier) -> Unit = { stat, modifier ->
+        Text(text = stat.value, style = valueStyle, modifier = modifier)
+    }
+    val label: @Composable (Stat, Modifier) -> Unit = { stat, modifier ->
         Text(
-            text = value,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
+            text = stat.label,
+            style = labelStyle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = modifier,
         )
     }
-}
-
-/** One row of [Stat] separated by vertical separators. */
-@Composable
-private fun StatRow(entries: List<Pair<String, String>>) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        entries.forEachIndexed { index, (value, label) ->
-            if (index > 0) VerticalSeparator()
-            Stat(value = value, label = label, modifier = Modifier.weight(1f))
+    BoxWithConstraints {
+        val separators = (SEPARATOR_MARGIN * 2 + 1.dp) * (stats.size - 1)
+        val columnWidth = (maxWidth - separators) / stats.size
+        if (maxOf(valueWidth, labelWidth) <= columnWidth) {
+            // Aligned at the top: a label on two lines leaves the figures level.
+            Row {
+                stats.forEachIndexed { index, stat ->
+                    if (index > 0) VerticalSeparator(Modifier.align(Alignment.CenterVertically))
+                    Column(Modifier.weight(1f)) {
+                        value(stat, Modifier)
+                        label(stat, Modifier)
+                    }
+                }
+            }
+        } else {
+            Column {
+                stats.forEach { stat ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        value(stat, Modifier.alignByBaseline().widthIn(min = valueWidth))
+                        label(stat, Modifier.alignByBaseline().weight(1f))
+                    }
+                }
+            }
         }
     }
 }
 
+private val SEPARATOR_MARGIN = 10.dp
+
 @Composable
-private fun VerticalSeparator() {
+private fun VerticalSeparator(modifier: Modifier = Modifier) {
     Box(
-        Modifier
-            .padding(horizontal = 10.dp)
+        modifier
+            .padding(horizontal = SEPARATOR_MARGIN)
             .width(1.dp)
             .height(34.dp)
             .background(MaterialTheme.colorScheme.outlineVariant),
@@ -406,48 +418,125 @@ private fun Pill(text: String) {
     }
 }
 
+/**
+ * True while a dose waits for an answer: the doses then come before the day feed, otherwise
+ * after it. Once answered they stay in place until the screen is shown again, so that the card
+ * does not slip away under the finger and a wrong answer can be corrected at once.
+ */
+@Composable
+private fun dosesBeforeFeed(doses: List<DoseDue>): Boolean {
+    val awaiting = doses.any { it.isAwaitingAnswer(now()) }
+    val currentDoses by rememberUpdatedState(doses)
+    var kept by remember { mutableStateOf(false) }
+    LaunchedEffect(awaiting) { if (awaiting) kept = true }
+    LifecycleResumeEffect(Unit) {
+        kept = currentDoses.any { it.isAwaitingAnswer(now()) }
+        onPauseOrDispose {}
+    }
+    return awaiting || kept
+}
+
+/** The two entry buttons; the icon goes above the title when it would cut a word beside it. */
+@Composable
+private fun ActionCards(onAddMeal: () -> Unit, onAddStool: () -> Unit) {
+    val meal = stringResource(R.string.home_action_meal)
+    val stool = stringResource(R.string.home_action_stool)
+    val titleWidth = longestWordWidth(
+        listOf(meal, stool),
+        MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+    )
+    BoxWithConstraints {
+        val cardWidth = (maxWidth - ACTION_GAP) / 2
+        val iconBeside = titleWidth <= cardWidth - ACTION_PADDING * 2 - ACTION_ICON - ACTION_ICON_GAP
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(ACTION_GAP),
+        ) {
+            ActionCard(
+                modifier = Modifier.weight(1f),
+                title = meal,
+                subtitle = stringResource(R.string.home_action_meal_sub),
+                icon = { Icon(Icons.Outlined.Restaurant, contentDescription = null, modifier = Modifier.size(20.dp)) },
+                iconBeside = iconBeside,
+                accent = MaterialTheme.colorScheme.tertiary,
+                container = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
+                onClick = onAddMeal,
+            )
+            ActionCard(
+                modifier = Modifier.weight(1f),
+                title = stool,
+                subtitle = stringResource(R.string.home_action_stool_sub),
+                icon = { Icon(Icons.Outlined.WaterDrop, contentDescription = null, modifier = Modifier.size(20.dp)) },
+                iconBeside = iconBeside,
+                accent = MaterialTheme.colorScheme.primary,
+                container = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                onClick = onAddStool,
+            )
+        }
+    }
+}
+
+private val ACTION_GAP = 12.dp
+private val ACTION_PADDING = 14.dp
+private val ACTION_ICON = 38.dp
+private val ACTION_ICON_GAP = 10.dp
+
 @Composable
 private fun ActionCard(
     modifier: Modifier = Modifier,
     title: String,
     subtitle: String,
     icon: @Composable () -> Unit,
+    iconBeside: Boolean,
     accent: Color,
     container: Color,
     onClick: () -> Unit,
 ) {
+    val badge: @Composable () -> Unit = {
+        Box(
+            modifier = Modifier
+                .size(ACTION_ICON)
+                .clip(RoundedCornerShape(12.dp))
+                .background(container),
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.material3.LocalContentColor provides accent
+            ) { icon() }
+        }
+    }
+    val heading: @Composable () -> Unit = {
+        Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    }
     Surface(
         onClick = onClick,
-        modifier = modifier.height(118.dp),
+        // Same height for the cards of the row; grows with the font size.
+        modifier = modifier.fillMaxHeight(),
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(container),
-                contentAlignment = Alignment.Center,
-            ) {
-                androidx.compose.runtime.CompositionLocalProvider(
-                    androidx.compose.material3.LocalContentColor provides accent
-                ) { icon() }
+        Column(modifier = Modifier.padding(ACTION_PADDING)) {
+            if (iconBeside) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(ACTION_ICON_GAP),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    badge()
+                    heading()
+                }
+                Spacer(Modifier.height(8.dp))
+            } else {
+                badge()
+                // Fixed gap, so that the titles stay level when one subtitle wraps.
+                Spacer(Modifier.height(10.dp))
+                heading()
             }
-            Column {
-                Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -476,6 +565,7 @@ private sealed interface FeedEntry {
             get() = when (meal.type) {
                 MealType.BREAKFAST -> 8 * 60
                 MealType.LUNCH -> 13 * 60
+                MealType.SNACK -> 16 * 60
                 MealType.DINNER -> 19 * 60 + 30
             }
     }
@@ -626,15 +716,15 @@ private fun WeekCard(stools: List<Stool>, meals: List<Meal>, average: Double?) {
     BorderedCard {
         CardTitle(stringResource(R.string.home_week))
         Spacer(Modifier.height(12.dp))
-            // Days without a stool (type 0) and false urges are not stools.
-            val realCount = stools.count { it.isRealStool }
-            StatRow(
-                listOf(
-                    realCount.toString() to pluralStringResource(R.plurals.stools_label, realCount, realCount),
-                    (average?.let { formatDecimal(it) } ?: "—") to stringResource(R.string.home_week_avg),
-                    meals.size.toString() to stringResource(R.string.home_week_meals),
-                )
-            )
+        // Days without a stool (type 0) and false urges are not stools.
+        val realCount = stools.count { it.isRealStool }
+        Stats(
+            listOf(
+                Stat(realCount.toString(), pluralStringResource(R.plurals.stools_label, realCount, realCount)),
+                Stat(average?.let { formatDecimal(it) } ?: "—", stringResource(R.string.home_stat_bristol)),
+                Stat(meals.size.toString(), stringResource(R.string.home_week_meals)),
+            ),
+        )
     }
 }
 
@@ -688,16 +778,19 @@ private fun DosesCard(doses: List<DoseDue>, onDose: (DoseDue, DoseStatus) -> Uni
         CardTitle(stringResource(R.string.home_doses_title))
             doses.forEach { dose ->
                 Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
+                // The buttons move below when the treatment does not fit beside them.
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.padding(end = 8.dp)) {
                         Text(
                             text = listOf(dose.medication.name, dose.medication.dosage)
                                 .filter { it.isNotBlank() }
                                 .joinToString(" · "),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = DateFormats.time(dose.at.hour, dose.at.minute),
@@ -705,22 +798,22 @@ private fun DosesCard(doses: List<DoseDue>, onDose: (DoseDue, DoseStatus) -> Uni
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Spacer(Modifier.width(8.dp))
-                    FilterChip(
-                        selected = dose.status == DoseStatus.TAKEN,
-                        onClick = { onDose(dose, DoseStatus.TAKEN) },
-                        label = { Text(stringResource(R.string.dose_taken)) },
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    FilterChip(
-                        selected = dose.status == DoseStatus.MISSED,
-                        onClick = { onDose(dose, DoseStatus.MISSED) },
-                        label = { Text(stringResource(R.string.dose_missed)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer,
-                        ),
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(
+                            selected = dose.status == DoseStatus.TAKEN,
+                            onClick = { onDose(dose, DoseStatus.TAKEN) },
+                            label = { Text(stringResource(R.string.dose_taken)) },
+                        )
+                        FilterChip(
+                            selected = dose.status == DoseStatus.MISSED,
+                            onClick = { onDose(dose, DoseStatus.MISSED) },
+                            label = { Text(stringResource(R.string.dose_missed)) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer,
+                            ),
+                        )
+                    }
                 }
             }
     }

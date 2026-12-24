@@ -10,7 +10,9 @@
     <!-- Mahlzeiten -->
     <string name="meal_breakfast">Frühstück</string>
     <string name="meal_lunch">Mittagessen</string>
+    <string name="meal_snack">Snack</string>
     <string name="meal_dinner">Abendessen</string>
+    <string name="meal_log_again">Erneut notieren</string>
     <string name="add_meal">Mahlzeit hinzufügen</string>
     <string name="edit_meal">Mahlzeit bearbeiten</string>
     <string name="meal_description_hint">Was isst du? (Lebensmittel, Mengen, Symptome…)</string>
@@ -103,11 +105,10 @@
     <string name="home_feed">Heutige Einträge</string>
     <string name="home_empty">Noch nichts eingetragen. Tippe oben auf eine Aktion.</string>
     <string name="home_week">Diese Woche</string>
-    <string name="home_week_avg">Durchschnitt</string>
     <string name="home_week_meals">Mahlzeiten</string>
     <string name="home_reminder">Nächste Erinnerung · %1$s</string>
     <string name="home_reminder_sub">Täglich</string>
-    <string name="home_calm">Ruhiger Tag</string>
+    <string name="home_calm">Bisher ruhig</string>
 
     <!-- Schnelleingabe -->
     <string name="quick_stool_title">Neuer Stuhlgang</string>
@@ -117,12 +118,14 @@
     <!-- Verlauf -->
     <string name="history_title">Verlauf</string>
     <string name="history_month">Dieser Monat</string>
-    <string name="history_avg">Durchschnitt %1$s</string>
+    <string name="history_avg">Ø Bristol %1$s</string>
     <string name="history_recent">Letzte Tage</string>
     <string name="history_no_entry">Kein Eintrag</string>
     <string name="history_legend">Bristol</string>
     <string name="history_chart_caption">Stuhlgänge pro Tag · letzte 7 Tage</string>
     <string name="history_legend_note">Grün = normaler Stuhl · Orange = weich oder flüssig</string>
+    <string name="history_count_legend">Zahl = Stuhlgänge des Tages</string>
+    <string name="history_day_last_type">letzter vom Typ %1$d</string>
 
     <!-- Trends -->
     <string name="analysis_title">Trends</string>
@@ -137,7 +140,7 @@
     <string name="analysis_meals">Mahlzeiten</string>
     <string name="analysis_days">Erfasste Tage</string>
     <string name="analysis_daily">Stuhlgänge pro Tag</string>
-    <string name="analysis_daily_period">Gesamter Verlauf · wische für frühere Tage</string>
+    <string name="analysis_daily_period">Wische für frühere Tage</string>
     <string name="analysis_daily_hint">Tippe auf einen Balken, um den Tag zu sehen</string>
     <string name="analysis_detail_types">Typen %1$s</string>
     <string name="analysis_legend_hard">Hart (1–2)</string>
@@ -149,8 +152,8 @@
     <string name="analysis_symptoms_days">Betroffene Tage</string>
     <string name="analysis_blood">Blut</string>
     <string name="analysis_mucus">Schleim</string>
-    <string name="analysis_pain_strong">Starke Schmerzen (≥ 3/5)</string>
-    <string name="analysis_fatigue_strong">Starke Erschöpfung (≥ 3/5)</string>
+    <string name="analysis_pain_strong">Starke Schmerzen (≥\u00A03/5)</string>
+    <string name="analysis_fatigue_strong">Starke Erschöpfung (≥\u00A03/5)</string>
     <string name="analysis_urgency">Stuhldrang</string>
     <string name="analysis_nocturnal">Nächtlicher Stuhlgang</string>
     <plurals name="analysis_symptom_days">
@@ -158,6 +161,8 @@
         <item quantity="other">%1$d Tage</item>
     </plurals>
     <string name="analysis_liquid_per_day">Flüssige Stühle pro Tag (Typ 6–7)</string>
+    <string name="analysis_liquid_short">Flüssige pro Tag</string>
+    <string name="analysis_compare">Veränderung zu den %1$d Tagen davor</string>
     <string name="analysis_no_data">Noch nicht genug Daten. Trage deine Tage weiter ein.</string>
     <string name="analysis_type">Typ %1$d</string>
     <string name="close">Schließen</string>
@@ -206,7 +211,6 @@
     <string name="stool_flag_blood">Blut festgestellt</string>
     <string name="stool_flag_mucus">Schleim festgestellt</string>
     <string name="stool_flag_pain">Schmerzen %1$d/5</string>
-    <string name="stool_flag_none">Keine Auffälligkeiten</string>
     <string name="bristol_icon_desc">Bristol-Typ %1$d</string>
     <string name="level_out_of_five">%1$d / 5</string>
 

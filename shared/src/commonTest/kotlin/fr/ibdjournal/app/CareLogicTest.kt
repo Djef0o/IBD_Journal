@@ -5,6 +5,7 @@ import fr.ibdjournal.app.data.model.AppointmentKind
 import fr.ibdjournal.app.data.model.Flare
 import fr.ibdjournal.app.data.model.Meal
 import fr.ibdjournal.app.data.model.MealType
+import fr.ibdjournal.app.data.model.Product
 import fr.ibdjournal.app.data.model.SteroidCourse
 import fr.ibdjournal.app.data.model.SteroidStep
 import fr.ibdjournal.app.data.model.Stool
@@ -16,13 +17,17 @@ import kotlinx.datetime.LocalDateTime
 import fr.ibdjournal.app.domain.cumulativeMgThrough
 import fr.ibdjournal.app.domain.doseOn
 import fr.ibdjournal.app.domain.end
+import fr.ibdjournal.app.domain.FoodAnalysis
 import fr.ibdjournal.app.domain.foodSymptomLinks
+import fr.ibdjournal.app.domain.recentMeals
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class SteroidCourseTest {
     private val start = LocalDate(2026, 11, 1)
@@ -52,6 +57,48 @@ class SteroidCourseTest {
     }
 }
 
+class RecentMealsTest {
+    private fun meal(day: Int, type: MealType, text: String, product: Product? = null, photo: String? = null) =
+        Meal(date = LocalDate(2026, 10, day), type = type, description = text, product = product, photoUri = photo)
+
+    @Test
+    fun mealsOfTheChosenTypeComeFirstThenTheLatestOfTheOthers() {
+        val meals = listOf(
+            meal(1, MealType.LUNCH, "Riz"),
+            meal(2, MealType.LUNCH, "Pâtes"),
+            meal(3, MealType.BREAKFAST, "Pain"),
+            meal(4, MealType.DINNER, "Soupe"),
+        )
+        assertEquals(
+            listOf("Pâtes", "Riz", "Soupe", "Pain"),
+            recentMeals(meals, MealType.LUNCH).map { it.description },
+        )
+        assertEquals(listOf("Pain", "Soupe"), recentMeals(meals, MealType.BREAKFAST, limit = 2).map { it.description })
+    }
+
+    @Test
+    fun sameContentIsOfferedOnceWhateverItsCase() {
+        val meals = listOf(
+            meal(1, MealType.LUNCH, "riz, poulet "),
+            meal(5, MealType.LUNCH, "Riz, poulet"),
+            meal(6, MealType.DINNER, "Riz, poulet"),
+        )
+        assertEquals(listOf(LocalDate(2026, 10, 5)), recentMeals(meals, MealType.LUNCH).map { it.date })
+    }
+
+    @Test
+    fun aScannedProductIsEnoughButAPhotoAloneIsNot() {
+        val yogurt = Product("1", "Yaourt", null, null, null, null)
+        val biscuit = Product("2", "Biscuit", null, null, null, null)
+        val meals = listOf(
+            meal(1, MealType.SNACK, "", product = yogurt),
+            meal(2, MealType.SNACK, "", product = biscuit),
+            meal(3, MealType.SNACK, "", photo = "photos/a.enc"),
+        )
+        assertEquals(listOf(biscuit, yogurt), recentMeals(meals, MealType.SNACK).map { it.product })
+    }
+}
+
 class FoodSymptomLinksTest {
     private val first = LocalDate(2026, 10, 1)
 
@@ -70,7 +117,7 @@ class FoodSymptomLinksTest {
             meals += meal(offset, if (milk) "Lait, riz" else "Riz, poulet")
             stools += Stool(date = day(offset), bristolType = if (milk) 7 else 4)
         }
-        val links = foodSymptomLinks(meals, stools)
+        val links = foodSymptomLinks(meals, stools).links
         assertEquals(listOf("lait"), links.map { it.item })
         assertEquals(1.0, links.single().badRate)
         assertEquals(4.0 / 12, links.single().baseline)
@@ -80,12 +127,25 @@ class FoodSymptomLinksTest {
     fun staysSilentBelowTheMinimumOccurrences() {
         val meals = (0 until 3).map { meal(it * 3, "Lait") } + (3 until 9).map { meal(it * 3, "Riz") }
         val stools = (0 until 9).map { Stool(date = day(it * 3), bristolType = if (it < 3) 7 else 4) }
-        assertEquals(emptyList(), foodSymptomLinks(meals, stools))
+        val foods = foodSymptomLinks(meals, stools)
+        assertEquals(emptyList(), foods.links)
+        assertEquals(1, foods.comparedFoods) // only "riz"
+        assertFalse(foods.mostlyBadDays)
+    }
+
+    @Test
+    fun noFoodCanStandOutWhenAlmostEveryDayIsBad() {
+        val meals = (0 until 10).map { meal(it * 3, if (it < 5) "Lait" else "Riz") }
+        val stools = (0 until 10).map { Stool(date = day(it * 3), bristolType = if (it == 9) 4 else 7) }
+        val foods = foodSymptomLinks(meals, stools)
+        assertEquals(emptyList(), foods.links)
+        assertEquals(2, foods.comparedFoods)
+        assertTrue(foods.mostlyBadDays)
     }
 
     @Test
     fun daysWithoutLoggedStoolsAreIgnored() {
-        assertEquals(emptyList(), foodSymptomLinks((0 until 10).map { meal(it * 3, "Lait") }, emptyList()))
+        assertEquals(FoodAnalysis(), foodSymptomLinks((0 until 10).map { meal(it * 3, "Lait") }, emptyList()))
     }
 }
 

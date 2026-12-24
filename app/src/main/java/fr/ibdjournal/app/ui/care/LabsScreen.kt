@@ -71,7 +71,7 @@ fun LabsScreen(onBack: () -> Unit, viewModel: CareViewModel = hiltViewModel()) {
                     }
                 },
                 actions = {
-                    IconButton(onClick = { editLab = LabEditing(null, labHistories.keys.firstOrNull() ?: LabTest.CRP) }) {
+                    IconButton(onClick = { editLab = newLabEditing(labHistories) }) {
                         Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.lab_result_add))
                     }
                 },
@@ -130,6 +130,7 @@ fun LabsScreen(onBack: () -> Unit, viewModel: CareViewModel = hiltViewModel()) {
     editLab?.let { editing ->
         LabResultEditorSheet(
             editing = editing,
+            results = labResults,
             onDismiss = { editLab = null },
             onSave = viewModel::saveLabResult,
             onDelete = viewModel::deleteLabResult,

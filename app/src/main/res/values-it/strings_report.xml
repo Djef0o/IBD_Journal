@@ -18,6 +18,7 @@
     <string name="report_col_days">Giorni con sintomi</string>
     <string name="report_col_previous">Periodo precedente</string>
     <string name="report_previous">%1$s (%2$s)</string>
+    <string name="report_symptoms_tracked">Giorni monitorati: %1$d, contro %2$d nel periodo precedente</string>
     <string name="report_schedule">%1$s alle %2$s, dal %3$s</string>
     <string name="report_schedule_once">Una volta, il %1$s alle %2$s</string>
     <string name="report_adherence">Aderenza nel periodo: %1$s delle assunzioni previste confermate (%2$d su %3$d) · dimenticate: %4$d · senza risposta: %5$d</string>

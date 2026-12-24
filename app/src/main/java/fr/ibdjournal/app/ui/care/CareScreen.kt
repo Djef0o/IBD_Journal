@@ -42,13 +42,17 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -82,6 +86,7 @@ import fr.ibdjournal.app.ui.labelRes
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.domain.status
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -121,6 +126,8 @@ fun CareScreen(onOpenLabs: () -> Unit, onOpenTravel: () -> Unit, viewModel: Care
         onDeleteMedication = viewModel::deleteMedication,
         onSaveCheckup = viewModel::saveCheckup,
         onDeleteCheckup = viewModel::deleteCheckup,
+        onSaveLabResult = viewModel::saveLabResult,
+        onDeleteLabResult = viewModel::deleteLabResult,
         exams = exams,
         onSaveExam = viewModel::saveExam,
         onDeleteExam = viewModel::deleteExam,
@@ -161,6 +168,8 @@ fun CareContent(
     onDeleteMedication: (Medication) -> Unit,
     onSaveCheckup: (Checkup) -> Unit,
     onDeleteCheckup: (Checkup) -> Unit,
+    onSaveLabResult: (LabResult) -> Unit = {},
+    onDeleteLabResult: (LabResult) -> Unit = {},
     onOpenLabs: () -> Unit = {},
     onOpenTravel: () -> Unit = {},
     exams: List<Exam> = emptyList(),
@@ -191,6 +200,11 @@ fun CareContent(
     var editExam by remember { mutableStateOf<Editing<Exam>?>(null) }
     var editWeight by remember { mutableStateOf<Editing<Weight>?>(null) }
     var weightHistory by remember { mutableStateOf(false) }
+    var editLab by remember { mutableStateOf<LabEditing?>(null) }
+    val scrollState = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    // Position of the weight section in the page, for its shortcut.
+    var weightTop by remember { mutableIntStateOf(0) }
 
     var notificationsGranted by remember { mutableStateOf(hasNotificationPermission(context)) }
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -225,11 +239,23 @@ fun CareContent(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
         ) {
             if (anyReminder && !notificationsGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 PermissionCard(onGrant = { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) })
             }
+            CareShortcuts(
+                weights = weights,
+                labResults = labResults,
+                onOpenWeight = {
+                    // Nothing to look at yet: straight to the first weighing.
+                    if (weights.isEmpty()) editWeight = Editing(null)
+                    else scope.launch { scrollState.animateScrollTo(weightTop) }
+                },
+                onAddWeight = { editWeight = Editing(null) },
+                onOpenLabs = onOpenLabs,
+                onAddLabResult = { editLab = newLabEditing(labHistories(labResults)) },
+            )
 
             SectionHeader(
                 title = stringResource(R.string.treatments_title),
@@ -310,6 +336,7 @@ fun CareContent(
                 title = stringResource(R.string.weight_title),
                 addLabel = stringResource(R.string.weight_add),
                 onAdd = { editWeight = Editing(null) },
+                modifier = Modifier.onPlaced { weightTop = it.positionInParent().y.roundToInt() },
             )
             if (weights.isEmpty()) {
                 EmptyLine(stringResource(R.string.weights_empty))
@@ -367,9 +394,19 @@ fun CareContent(
     editWeight?.let { editing ->
         WeightEditorSheet(
             initial = editing.item,
+            weights = weights,
             onDismiss = { editWeight = null },
             onSave = onSaveWeight,
             onDelete = onDeleteWeight,
+        )
+    }
+    editLab?.let { editing ->
+        LabResultEditorSheet(
+            editing = editing,
+            results = labResults,
+            onDismiss = { editLab = null },
+            onSave = onSaveLabResult,
+            onDelete = onDeleteLabResult,
         )
     }
 }
@@ -472,10 +509,10 @@ internal fun SectionTitle(title: String) {
 }
 
 @Composable
-internal fun SectionHeader(title: String, addLabel: String, onAdd: () -> Unit) {
+internal fun SectionHeader(title: String, addLabel: String, onAdd: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 16.dp),
+        modifier = modifier.padding(start = 16.dp, end = 4.dp, top = 16.dp),
     ) {
         Text(
             text = title,

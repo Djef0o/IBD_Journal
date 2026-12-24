@@ -20,6 +20,7 @@
     <string name="lab_result_note">Nota (facoltativa)</string>
     <string name="lab_result_reference_title">Valori del laboratorio (facoltativi)</string>
     <string name="lab_result_reference_desc">Come riportati nel referto del laboratorio, nella stessa unità.</string>
+    <string name="lab_result_reference_reused">Ripresi dal risultato del %1$s. Verificali sul referto del laboratorio.</string>
     <string name="lab_result_reference_low">Min</string>
     <string name="lab_result_reference_high">Max</string>
     <string name="lab_result_number_invalid">Inserisci un numero</string>

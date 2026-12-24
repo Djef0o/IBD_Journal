@@ -25,6 +25,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 
+/** Deleted meal with its photo, still encrypted, kept in memory while the deletion can be undone. */
+class DeletedMeal(val meal: Meal, val encryptedPhoto: ByteArray?)
+
 @Singleton
 class DiaryRepository @Inject constructor(
     private val vault: Vault,
@@ -52,9 +55,24 @@ class DiaryRepository @Inject constructor(
 
     suspend fun saveMeal(meal: Meal) = mealDao.upsert(meal.toMealEntity())
 
-    suspend fun deleteMeal(meal: Meal) {
+    /** Deletes the meal and its photo; the result is enough for [restoreMeal]. */
+    suspend fun deleteMeal(meal: Meal): DeletedMeal {
+        val photo = meal.photoUri?.let { path ->
+            withContext(Dispatchers.IO) { runCatching { File(context.filesDir, path).readBytes() }.getOrNull() }
+        }
         meal.photoUri?.let { deletePhoto(it) }
         mealDao.delete(meal.toMealEntity())
+        return DeletedMeal(meal, photo)
+    }
+
+    suspend fun restoreMeal(deleted: DeletedMeal) {
+        val path = deleted.meal.photoUri
+        if (path != null && deleted.encryptedPhoto != null) {
+            withContext(Dispatchers.IO) {
+                runCatching { File(context.filesDir, path).writeBytes(deleted.encryptedPhoto) }
+            }
+        }
+        mealDao.upsert(deleted.meal.toMealEntity())
     }
 
     // --- Photos (copied into the app's internal storage, encrypted) ---

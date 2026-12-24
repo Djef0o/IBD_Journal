@@ -33,9 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
@@ -55,10 +52,10 @@ import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.calendar.BristolIcon
 import fr.ibdjournal.app.ui.calendar.CalendarViewModel
 import fr.ibdjournal.app.ui.calendar.DiaryEditors
+import fr.ibdjournal.app.ui.calendar.DiaryNoticeBar
 import fr.ibdjournal.app.ui.calendar.stoolSummary
 import fr.ibdjournal.app.ui.calendar.stoolTitle
 import fr.ibdjournal.app.ui.formatDecimal
-import fr.ibdjournal.app.ui.home.MealTypeSheet
 import fr.ibdjournal.app.domain.activeOn
 import fr.ibdjournal.app.domain.dayNumberOn
 import fr.ibdjournal.app.domain.today
@@ -77,7 +74,6 @@ fun DayScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val flares by viewModel.flares.collectAsStateWithLifecycle()
-    var showMealTypes by rememberSaveable { mutableStateOf(false) }
 
     val selected = state.selectedDate
     val meals = state.mealsByDay[selected].orEmpty()
@@ -127,11 +123,11 @@ fun DayScreen(
             EntrySection(
                 title = stringResource(R.string.meals_section),
                 items = meals,
-                onAdd = { showMealTypes = true },
+                onAdd = { viewModel.addMeal(selected) },
             ) { meal ->
                 MealRow(
                     meal = meal,
-                    onClick = { viewModel.openMealEditor(meal.type, meal) },
+                    onClick = { viewModel.editMeal(meal) },
                     onDelete = { viewModel.deleteMeal(meal) },
                 )
             }
@@ -139,27 +135,18 @@ fun DayScreen(
             EntrySection(
                 title = stringResource(R.string.stools_section),
                 items = stools,
-                onAdd = { viewModel.openStoolSheet(null) },
+                onAdd = { viewModel.addStool(selected) },
             ) { stool ->
                 StoolRow(
                     stool = stool,
-                    onClick = { viewModel.openStoolSheet(stool) },
+                    onClick = { viewModel.editStool(stool) },
                     onDelete = { viewModel.deleteStool(stool) },
                 )
             }
         }
     }
 
-    if (showMealTypes) {
-        MealTypeSheet(
-            onDismiss = { showMealTypes = false },
-            onPick = { type ->
-                showMealTypes = false
-                viewModel.openMealEditor(type, null)
-            },
-        )
-    }
-
+    DiaryNoticeBar(viewModel)
     DiaryEditors(viewModel)
 }
 

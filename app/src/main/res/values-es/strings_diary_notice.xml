@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Messages après une saisie ou une suppression, brouillons -->
+    <string name="notice_stool_saved">Tipo %1$d guardado</string>
+    <string name="notice_false_urge_saved">Falsa urgencia guardada</string>
+    <string name="notice_stool_deleted">Deposición eliminada</string>
+    <string name="notice_false_urge_deleted">Falsa urgencia eliminada</string>
+    <string name="notice_meal_saved">Guardado: %1$s</string>
+    <string name="notice_meal_deleted">Comida eliminada</string>
+    <string name="notice_draft_kept">Entrada guardada como borrador</string>
+    <string name="undo">Deshacer</string>
+    <string name="notice_details">Precisar</string>
+    <string name="draft_resume">Reanudar</string>
+    <string name="draft_restored">Borrador recuperado</string>
+    <string name="draft_restart">Empezar de nuevo</string>
+</resources>

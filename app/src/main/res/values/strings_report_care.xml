@@ -8,7 +8,7 @@
     <string name="report_care_flares">Flares</string>
     <string name="report_care_flare_ongoing">ongoing</string>
     <string name="report_care_flare_range">%1$s – %2$s</string>
-    <string name="report_care_flare_hospitalized">hospitalised</string>
+    <string name="report_care_flare_hospitalized">hospitalized</string>
     <string name="report_care_flare_treatment">Treatment: %1$s</string>
     <string name="report_care_steroids">Corticosteroid courses</string>
     <string name="report_care_steroid_row">%1$s · %2$s – %3$s · total %4$s mg</string>

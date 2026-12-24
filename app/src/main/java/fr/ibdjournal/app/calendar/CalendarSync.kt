@@ -16,10 +16,13 @@ import fr.ibdjournal.app.domain.CalendarEventSpec
 import fr.ibdjournal.app.domain.doseEvent
 import fr.ibdjournal.app.domain.event
 import fr.ibdjournal.app.domain.refillEvent
+import fr.ibdjournal.app.inAppLanguage
 import fr.ibdjournal.app.ui.labelRes
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Mirrors treatments and check-ups into the phone's calendar: one event per reminder
@@ -32,6 +35,9 @@ class CalendarSync @Inject constructor(
     private val prefs: AppPrefs,
     private val calendar: PhoneCalendar,
 ) {
+
+    /** Two rescheduling passes can overlap at process start: without it, both could create the same event. */
+    private val mutex = Mutex()
 
     /** Effective calendar mode: enabled and permitted (otherwise the app falls back to its notifications). */
     suspend fun isActive(): Boolean = prefs.calendarSync.first().enabled && calendar.hasPermission()
@@ -63,14 +69,14 @@ class CalendarSync @Inject constructor(
     }
 
     /** Deletes all events created by the app (deactivation, calendar change). */
-    suspend fun removeAll() {
+    suspend fun removeAll() = mutex.withLock {
         prefs.calendarEventIds.first().forEach { (key, eventId) ->
             calendar.delete(eventId)
             prefs.setCalendarEventId(key, null)
         }
     }
 
-    private suspend fun put(kind: CalendarEventKind, itemId: Long, event: CalendarEvent?) {
+    private suspend fun put(kind: CalendarEventKind, itemId: Long, event: CalendarEvent?) = mutex.withLock {
         val key = CalendarEventSpec.keyOf(kind, itemId)
         val existing = prefs.calendarEventIds.first()[key]
         if (event == null) {
@@ -78,10 +84,10 @@ class CalendarSync @Inject constructor(
                 calendar.delete(existing)
                 prefs.setCalendarEventId(key, null)
             }
-            return
+            return@withLock
         }
-        val calendarId = targetCalendarId() ?: return
-        val eventId = calendar.upsert(calendarId, existing, event) ?: return
+        val calendarId = targetCalendarId() ?: return@withLock
+        val eventId = calendar.upsert(calendarId, existing, event) ?: return@withLock
         if (eventId != existing) prefs.setCalendarEventId(key, eventId)
     }
 
@@ -93,34 +99,30 @@ class CalendarSync @Inject constructor(
             ?: (calendars.firstOrNull { it.primary } ?: calendars.firstOrNull())?.id
     }
 
-    private fun doseEvent(medication: Medication, spec: CalendarEventSpec) = CalendarEvent(
-        spec = spec,
-        title = if (medication.dosage.isBlank()) {
-            context.getString(R.string.medication_reminder_text, medication.name)
+    private fun doseEvent(medication: Medication, spec: CalendarEventSpec) = calendarEvent(spec) {
+        if (medication.dosage.isBlank()) {
+            getString(R.string.medication_reminder_text, medication.name)
         } else {
-            context.getString(R.string.medication_reminder_text_dosage, medication.name, medication.dosage)
-        },
-        description = context.getString(R.string.calendar_event_description),
-    )
+            getString(R.string.medication_reminder_text_dosage, medication.name, medication.dosage)
+        }
+    }
 
-    private fun refillEvent(medication: Medication, spec: CalendarEventSpec) = CalendarEvent(
-        spec = spec,
-        title = context.getString(R.string.calendar_refill_title, medication.name),
-        description = context.getString(R.string.calendar_event_description),
-    )
+    private fun refillEvent(medication: Medication, spec: CalendarEventSpec) = calendarEvent(spec) {
+        getString(R.string.calendar_refill_title, medication.name)
+    }
 
-    private fun checkupEvent(checkup: Checkup, spec: CalendarEventSpec) = CalendarEvent(
-        spec = spec,
-        title = listOf(context.getString(checkup.type.labelRes), checkup.note)
-            .filter { it.isNotBlank() }
-            .joinToString(" · "),
-        description = context.getString(R.string.calendar_event_description),
-    )
+    private fun checkupEvent(checkup: Checkup, spec: CalendarEventSpec) = calendarEvent(spec) {
+        listOf(getString(checkup.type.labelRes), checkup.note).filter { it.isNotBlank() }.joinToString(" · ")
+    }
 
     /** "Colonoscopy · Parc Clinic"; steps: "1st preparation dose (colonoscopy)". */
-    private fun examEvent(exam: Exam, step: ExamStep, spec: CalendarEventSpec) = CalendarEvent(
-        spec = spec,
-        title = examStepTitle(context, exam, step),
-        description = context.getString(R.string.calendar_event_description),
-    )
+    private fun examEvent(exam: Exam, step: ExamStep, spec: CalendarEventSpec) = calendarEvent(spec) {
+        examStepTitle(this, exam, step)
+    }
+
+    /** Event written in the app's language, like the notifications. */
+    private inline fun calendarEvent(spec: CalendarEventSpec, title: Context.() -> String): CalendarEvent {
+        val texts = context.inAppLanguage()
+        return CalendarEvent(spec, texts.title(), texts.getString(R.string.calendar_event_description))
+    }
 }

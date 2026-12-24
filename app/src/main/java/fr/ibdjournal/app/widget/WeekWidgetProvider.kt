@@ -3,7 +3,6 @@ package fr.ibdjournal.app.widget
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -15,8 +14,9 @@ import fr.ibdjournal.app.R
 import fr.ibdjournal.app.domain.DayStats
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.domain.weekView
+import fr.ibdjournal.app.inAppLanguage
+import fr.ibdjournal.app.textLocale
 import java.time.format.TextStyle
-import java.util.Locale
 import javax.inject.Inject
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
@@ -48,20 +48,6 @@ class WeekWidgetProvider : AppWidgetProvider() {
     ) {
         manager.updateAppWidget(appWidgetId, weekWidgetViews(context, source.load(), isLarge(newOptions)))
     }
-
-    companion object {
-        /** Asks every placed "last 7 days" widget to redraw. */
-        fun refresh(context: Context) {
-            val manager = AppWidgetManager.getInstance(context)
-            val component = ComponentName(context, WeekWidgetProvider::class.java)
-            val ids = manager.getAppWidgetIds(component)
-            if (ids.isEmpty()) return
-            context.sendBroadcast(
-                Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).setComponent(component)
-                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids),
-            )
-        }
-    }
 }
 
 /** Two rows of widget (~4x2) or more get the detailed bars; smaller gets the compact card. */
@@ -78,6 +64,9 @@ internal fun weekWidgetViews(context: Context, stats: List<DayStats>?, large: Bo
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
     views.setOnClickPendingIntent(R.id.week_root, open)
+    val texts = context.inAppLanguage()
+    views.setTextViewText(R.id.week_title, texts.getString(R.string.widget_week_title))
+    views.setTextViewText(R.id.week_empty, texts.getString(R.string.widget_week_empty))
 
     val empty = stats == null
     views.setViewVisibility(R.id.week_empty, if (empty) View.VISIBLE else View.GONE)
@@ -88,12 +77,12 @@ internal fun weekWidgetViews(context: Context, stats: List<DayStats>?, large: Bo
     val now = today()
     val week = weekView(stats, now)
     val previous = weekView(stats, now.minus(7, DateTimeUnit.DAY))
-    val locale = Locale.getDefault()
-    val summary = summary(context, week.stools, week.bloodDays, previous.stools)
+    val locale = texts.textLocale
+    val summary = summary(texts, week.stools, week.bloodDays, previous.stools)
 
     if (large) {
         views.setViewVisibility(R.id.week_today, View.VISIBLE)
-        views.setTextViewText(R.id.week_today, context.getString(R.string.widget_week_today, week.days[TODAY].stools))
+        views.setTextViewText(R.id.week_today, texts.getString(R.string.widget_week_today, week.days[TODAY].stools))
         week.days.forEachIndexed { i, day ->
             views.setTextViewText(LABELS[i], day.date.toJavaLocalDate().dayOfWeek.getDisplayName(TextStyle.NARROW, locale))
             views.setViewVisibility(BLOODS[i], if (day.blood) View.VISIBLE else View.INVISIBLE)
@@ -106,6 +95,7 @@ internal fun weekWidgetViews(context: Context, stats: List<DayStats>?, large: Bo
     } else {
         views.setViewVisibility(R.id.week_today_count, View.VISIBLE)
         views.setViewVisibility(R.id.week_today_label, View.VISIBLE)
+        views.setTextViewText(R.id.week_today_label, texts.getString(R.string.widget_week_today_label))
         views.setTextViewText(R.id.week_today_count, week.days[TODAY].stools.toString())
         week.days.forEachIndexed { i, day ->
             views.setViewVisibility(BLOODS[i], if (day.blood) View.VISIBLE else View.INVISIBLE)
@@ -152,12 +142,12 @@ private fun bristolSquare(day: DayStats, isToday: Boolean): Int {
     return if (isToday) SQUARES_RING[category] else SQUARES_FILL[category]
 }
 
-private fun summary(context: Context, stools: Int, bloodDays: Int, previousStools: Int): String {
-    if (stools == 0) return context.getString(R.string.widget_week_summary_none)
+private fun summary(texts: Context, stools: Int, bloodDays: Int, previousStools: Int): String {
+    if (stools == 0) return texts.getString(R.string.widget_week_summary_none)
     val parts = mutableListOf(
-        "${stools} " + context.resources.getQuantityString(R.plurals.stools_label, stools),
+        "${stools} " + texts.resources.getQuantityString(R.plurals.stools_label, stools),
     )
-    if (bloodDays > 0) parts += "$bloodDays " + context.getString(R.string.widget_week_blood_word)
+    if (bloodDays > 0) parts += "$bloodDays " + texts.getString(R.string.widget_week_blood_word)
     // U+FE0E forces the text (non-emoji) presentation of the arrows on every launcher.
     parts += when {
         stools > previousStools -> "↗︎"

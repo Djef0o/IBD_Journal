@@ -10,7 +10,9 @@
     <!-- Meals -->
     <string name="meal_breakfast">Breakfast</string>
     <string name="meal_lunch">Lunch</string>
+    <string name="meal_snack">Snack</string>
     <string name="meal_dinner">Dinner</string>
+    <string name="meal_log_again">Log again</string>
     <string name="add_meal">Add a meal</string>
     <string name="edit_meal">Edit meal</string>
     <string name="meal_description_hint">What are you eating? (foods, amounts, symptoms…)</string>
@@ -103,11 +105,10 @@
     <string name="home_feed">Today\'s feed</string>
     <string name="home_empty">Nothing logged yet. Tap an action above.</string>
     <string name="home_week">This week</string>
-    <string name="home_week_avg">average</string>
     <string name="home_week_meals">meals</string>
     <string name="home_reminder">Next reminder · %1$s</string>
     <string name="home_reminder_sub">Every day</string>
-    <string name="home_calm">Quiet day</string>
+    <string name="home_calm">Quiet so far</string>
 
     <!-- Quick entry -->
     <string name="quick_stool_title">New stool</string>
@@ -117,12 +118,14 @@
     <!-- History -->
     <string name="history_title">History</string>
     <string name="history_month">This month</string>
-    <string name="history_avg">average %1$s</string>
+    <string name="history_avg">avg. Bristol %1$s</string>
     <string name="history_recent">Recent days</string>
     <string name="history_no_entry">No entries</string>
     <string name="history_legend">Bristol</string>
     <string name="history_chart_caption">Stools per day · last 7 days</string>
     <string name="history_legend_note">Green = normal stools · orange = loose or watery</string>
+    <string name="history_count_legend">Number = stools that day</string>
+    <string name="history_day_last_type">last one type %1$d</string>
 
     <!-- Trends -->
     <string name="analysis_title">Trends</string>
@@ -137,7 +140,7 @@
     <string name="analysis_meals">Meals logged</string>
     <string name="analysis_days">Days tracked</string>
     <string name="analysis_daily">Stools per day</string>
-    <string name="analysis_daily_period">All history · swipe to see past days</string>
+    <string name="analysis_daily_period">Swipe to see past days</string>
     <string name="analysis_daily_hint">Tap a bar to see the day</string>
     <string name="analysis_detail_types">Types %1$s</string>
     <string name="analysis_legend_hard">Hard (1–2)</string>
@@ -149,8 +152,8 @@
     <string name="analysis_symptoms_days">Days affected</string>
     <string name="analysis_blood">Blood</string>
     <string name="analysis_mucus">Mucus</string>
-    <string name="analysis_pain_strong">Strong pain (≥ 3/5)</string>
-    <string name="analysis_fatigue_strong">Strong fatigue (≥ 3/5)</string>
+    <string name="analysis_pain_strong">Strong pain (≥\u00A03/5)</string>
+    <string name="analysis_fatigue_strong">Strong fatigue (≥\u00A03/5)</string>
     <string name="analysis_urgency">Urgency</string>
     <string name="analysis_nocturnal">Night-time stools</string>
     <plurals name="analysis_symptom_days">
@@ -158,6 +161,8 @@
         <item quantity="other">%1$d days</item>
     </plurals>
     <string name="analysis_liquid_per_day">Liquid stools per day (types 6–7)</string>
+    <string name="analysis_liquid_short">Liquid per day</string>
+    <string name="analysis_compare">Change vs the previous %1$d days</string>
     <string name="analysis_no_data">Not enough data yet. Keep logging your days.</string>
     <string name="analysis_type">Type %1$d</string>
     <string name="close">Close</string>
@@ -206,7 +211,6 @@
     <string name="stool_flag_blood">Blood reported</string>
     <string name="stool_flag_mucus">Mucus reported</string>
     <string name="stool_flag_pain">Pain %1$d/5</string>
-    <string name="stool_flag_none">Nothing to report</string>
     <string name="bristol_icon_desc">Bristol type %1$d</string>
     <string name="level_out_of_five">%1$d / 5</string>
 

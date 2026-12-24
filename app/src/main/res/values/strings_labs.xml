@@ -20,6 +20,7 @@
     <string name="lab_result_note">Note (optional)</string>
     <string name="lab_result_reference_title">Lab reference values (optional)</string>
     <string name="lab_result_reference_desc">As printed on the lab report, in the same unit.</string>
+    <string name="lab_result_reference_reused">Copied from your result of %1$s. Check them against the lab report.</string>
     <string name="lab_result_reference_low">Min</string>
     <string name="lab_result_reference_high">Max</string>
     <string name="lab_result_number_invalid">Enter a number</string>

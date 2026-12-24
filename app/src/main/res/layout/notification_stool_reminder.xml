@@ -42,11 +42,13 @@
                 android:contentDescription="@string/stool_type_0" />
 
             <TextView
+                android:id="@+id/label_bristol_0"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_0"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
-                android:textColor="?android:attr/textColorSecondary" />
+                android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
 
         <!-- Type 1 -->
@@ -68,11 +70,13 @@
                 android:contentDescription="@string/stool_type_1" />
 
             <TextView
+                android:id="@+id/label_bristol_1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_1"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
-                android:textColor="?android:attr/textColorSecondary" />
+                android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
 
         <!-- Type 2 -->
@@ -94,11 +98,13 @@
                 android:contentDescription="@string/stool_type_2" />
 
             <TextView
+                android:id="@+id/label_bristol_2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_2"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
-                android:textColor="?android:attr/textColorSecondary" />
+                android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
 
         <!-- Type 3 -->
@@ -120,11 +126,13 @@
                 android:contentDescription="@string/stool_type_3" />
 
             <TextView
+                android:id="@+id/label_bristol_3"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_3"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
-                android:textColor="?android:attr/textColorSecondary" />
+                android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
 
         <!-- Type 4 -->
@@ -146,11 +154,13 @@
                 android:contentDescription="@string/stool_type_4" />
 
             <TextView
+                android:id="@+id/label_bristol_4"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_4"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
-                android:textColor="?android:attr/textColorSecondary" />
+                android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
 
         <!-- Type 5 -->
@@ -172,11 +182,13 @@
                 android:contentDescription="@string/stool_type_5" />
 
             <TextView
+                android:id="@+id/label_bristol_5"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_5"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
-                android:textColor="?android:attr/textColorSecondary" />
+                android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
 
         <!-- Type 6 -->
@@ -198,11 +210,13 @@
                 android:contentDescription="@string/stool_type_6" />
 
             <TextView
+                android:id="@+id/label_bristol_6"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_6"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
-                android:textColor="?android:attr/textColorSecondary" />
+                android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
 
         <!-- Type 7 -->
@@ -224,11 +238,13 @@
                 android:contentDescription="@string/stool_type_7" />
 
             <TextView
+                android:id="@+id/label_bristol_7"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_7"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
-                android:textColor="?android:attr/textColorSecondary" />
+                android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
 
     </LinearLayout>
@@ -257,24 +273,24 @@
             android:id="@+id/pain_hint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:text="@string/level_hint_pain"
             android:textSize="10sp"
-            android:textColor="?android:attr/textColorSecondary" />
+            android:textAppearance="@style/TextAppearance.Compat.Notification" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/row_pain"
+    <!-- Replaces pain_hint in large font, where the question needs the whole width -->
+    <TextView
+        android:id="@+id/pain_hint_below"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:paddingBottom="4dp"
+        android:text="@string/level_hint_pain"
+        android:textAppearance="@style/TextAppearance.Compat.Notification"
+        android:textSize="10sp"
+        android:visibility="gone" />
 
-        <TextView android:id="@+id/pain_0" style="@style/NotificationLevel" android:text="0" />
-        <TextView android:id="@+id/pain_1" style="@style/NotificationLevel" android:text="1" />
-        <TextView android:id="@+id/pain_2" style="@style/NotificationLevel" android:text="2" />
-        <TextView android:id="@+id/pain_3" style="@style/NotificationLevel" android:text="3" />
-        <TextView android:id="@+id/pain_4" style="@style/NotificationLevel" android:text="4" />
-        <TextView android:id="@+id/pain_5" style="@style/NotificationLevel" android:text="5" />
-    </LinearLayout>
+    <include layout="@layout/notification_scale_pain" />
 
     <!-- Fatigue today, from 0 (energetic) to 5 (exhausted) -->
     <LinearLayout
@@ -300,23 +316,23 @@
             android:id="@+id/fatigue_hint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:text="@string/level_hint_fatigue"
             android:textSize="10sp"
-            android:textColor="?android:attr/textColorSecondary" />
+            android:textAppearance="@style/TextAppearance.Compat.Notification" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/row_fatigue"
+    <!-- Replaces fatigue_hint in large font -->
+    <TextView
+        android:id="@+id/fatigue_hint_below"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:paddingBottom="4dp"
+        android:text="@string/level_hint_fatigue"
+        android:textAppearance="@style/TextAppearance.Compat.Notification"
+        android:textSize="10sp"
+        android:visibility="gone" />
 
-        <TextView android:id="@+id/fatigue_0" style="@style/NotificationLevel" android:text="0" />
-        <TextView android:id="@+id/fatigue_1" style="@style/NotificationLevel" android:text="1" />
-        <TextView android:id="@+id/fatigue_2" style="@style/NotificationLevel" android:text="2" />
-        <TextView android:id="@+id/fatigue_3" style="@style/NotificationLevel" android:text="3" />
-        <TextView android:id="@+id/fatigue_4" style="@style/NotificationLevel" android:text="4" />
-        <TextView android:id="@+id/fatigue_5" style="@style/NotificationLevel" android:text="5" />
-    </LinearLayout>
+    <include layout="@layout/notification_scale_fatigue" />
 
 </LinearLayout>

@@ -14,7 +14,7 @@
     <string name="wellbeing_factor_low_mood">Humor baixo (1–2)</string>
     <string name="wellbeing_factor_period">Menstruação</string>
     <string name="wellbeing_link_title">Sono, estresse, humor e sintomas</string>
-    <string name="wellbeing_link_row">Dia ruim %1$d vezes de %2$d (outros dias: %3$d %%)</string>
+    <string name="wellbeing_link_row">Dia ruim %1$d vezes de %2$d (outros dias: %3$d%%)</string>
     <string name="wellbeing_link_caveat">Uma observação sobre o que você anotou, não uma causa. Converse com seu médico antes de mudar qualquer coisa.</string>
     <string name="wellbeing_link_definition">Compara os dias com e sem este fator, entre os dias com uma evacuação anotada. Dia ruim: evacuação líquida (Bristol 6–7), sangue ou dor de 3 ou mais.</string>
     <string name="report_wellbeing_title">Sono, estresse e humor</string>
@@ -23,5 +23,5 @@
     <string name="report_wellbeing_stress">Estresse: %1$s / 5 em média</string>
     <string name="report_wellbeing_mood">Humor: %1$s / 5 em média</string>
     <string name="report_wellbeing_period">Menstruação: %1$s</string>
-    <string name="report_wellbeing_link">%1$s: dia ruim %2$d vezes de %3$d (outros dias: %4$d %%)</string>
+    <string name="report_wellbeing_link">%1$s: dia ruim %2$d vezes de %3$d (outros dias: %4$d%%)</string>
 </resources>

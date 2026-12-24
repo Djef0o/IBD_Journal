@@ -70,10 +70,9 @@ class RegressionJourneyTest {
         repeat(4) { rule.onNodeWithText(next).performClick() }
         rule.onNodeWithText(s(R.string.start)).performClick()
 
-        // Home, then log a stool in two taps and see the confirmation.
+        // Home, then log a stool in two taps: choosing the type saves it.
         rule.onNodeWithText(s(R.string.home_action_stool)).performClick()
         rule.onNodeWithText(s(R.string.stool_type_4)).performClick()
-        rule.onNodeWithText(s(R.string.save)).performClick()
         // The sheet closes and today's counter shows the logged stool.
         rule.onNodeWithText(s(R.string.quick_stool_title)).assertDoesNotExist()
         // Today's and this week's stool counters both read 1.

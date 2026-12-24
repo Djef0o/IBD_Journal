@@ -14,7 +14,7 @@
     <string name="wellbeing_factor_low_mood">Schlechte Stimmung (1–2)</string>
     <string name="wellbeing_factor_period">Periode</string>
     <string name="wellbeing_link_title">Schlaf, Stress, Stimmung und Symptome</string>
-    <string name="wellbeing_link_row">Schlechter Tag %1$d von %2$d Mal (andere Tage: %3$d %%)</string>
+    <string name="wellbeing_link_row">Schlechter Tag %1$d von %2$d Mal (andere Tage: %3$d\u00A0%%)</string>
     <string name="wellbeing_link_caveat">Eine Beobachtung zu deinen Einträgen, keine Ursache. Sprich mit deinem Arzt, bevor du etwas änderst.</string>
     <string name="wellbeing_link_definition">Vergleicht Tage mit und ohne diesen Faktor, unter den Tagen mit eingetragenem Stuhl. Schlechter Tag: flüssiger Stuhl (Bristol 6–7), Blut oder Schmerz ab 3.</string>
     <string name="report_wellbeing_title">Schlaf, Stress und Stimmung</string>
@@ -23,5 +23,5 @@
     <string name="report_wellbeing_stress">Stress: durchschnittlich %1$s / 5</string>
     <string name="report_wellbeing_mood">Stimmung: durchschnittlich %1$s / 5</string>
     <string name="report_wellbeing_period">Periode: %1$s</string>
-    <string name="report_wellbeing_link">%1$s: schlechter Tag %2$d von %3$d Mal (andere Tage: %4$d %%)</string>
+    <string name="report_wellbeing_link">%1$s: schlechter Tag %2$d von %3$d Mal (andere Tage: %4$d\u00A0%%)</string>
 </resources>

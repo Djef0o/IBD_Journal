@@ -51,7 +51,7 @@ private const val CONTENT_WIDTH = PAGE_WIDTH - 2 * MARGIN
 private const val FOOTER_TOP = PAGE_HEIGHT - 48f
 private const val CONTENT_BOTTOM = FOOTER_TOP - 12f
 
-private const val SECTION_GAP = 20f
+private const val SECTION_GAP = 16f
 private const val ROW_PADDING = 4f
 private const val COLUMN_GAP = 10f
 private const val TILE_GAP = 8f
@@ -69,7 +69,9 @@ private const val MIN_LABEL_SPACING = 14f
 
 /** Lab table: analysis and unit, then one column per date, then the laboratory values. */
 private const val LAB_TEST_WIDTH = 150f
+/** Date column with [REPORT_LAB_PANELS] panels; fewer panels share the same room, up to the maximum. */
 private const val LAB_DATE_WIDTH = 62f
+private const val LAB_DATE_MAX_WIDTH = 90f
 /** Tight rows: ~45 analyses must fit on one to two pages. */
 private const val LAB_ROW_PADDING = 2.5f
 
@@ -305,17 +307,16 @@ class ReportPdfBuilder(private val context: Context) {
 
         fun summary() {
             val summary = data.summary
-            val stools = summary.realStools
+            val figures = summary.figures
             // Days logged: at least one stool entry, including "no stool" (same basis as liquid stools).
             val trackedDays = summary.stools.map { it.date }.distinct().size
-            val daysFollowed = (summary.stools.map { it.date } + summary.meals.map { it.date }).distinct().size
             val tiles = listOf(
-                stools.size.toString() to R.string.analysis_stools,
-                (if (trackedDays == 0) "—" else formatDecimal(stools.size.toDouble() / trackedDays)) to
+                figures.stools.toString() to R.string.analysis_stools,
+                (if (trackedDays == 0) "—" else formatDecimal(figures.stools.toDouble() / trackedDays)) to
                     R.string.report_stools_per_day,
-                (summary.averageBristol?.let(::formatDecimal) ?: "—") to R.string.analysis_avg,
-                (summary.liquidPerDay?.let(::formatDecimal) ?: "—") to R.string.analysis_liquid_per_day,
-                daysFollowed.toString() to R.string.analysis_days,
+                (figures.averageBristol?.let(::formatDecimal) ?: "—") to R.string.analysis_avg,
+                (figures.liquidPerDay?.let(::formatDecimal) ?: "—") to R.string.analysis_liquid_per_day,
+                figures.daysTracked.toString() to R.string.analysis_days,
             )
             val tileWidth = (CONTENT_WIDTH - TILE_GAP * (tiles.size - 1)) / tiles.size
             val innerWidth = tileWidth - 2 * TILE_PADDING
@@ -337,8 +338,13 @@ class ReportPdfBuilder(private val context: Context) {
 
         fun symptoms() {
             val summary = data.summary
-            val subtitle = data.period.days?.let { string(R.string.analysis_symptoms_compare, it) }
+            val scope = data.period.days?.let { string(R.string.analysis_symptoms_compare, it) }
                 ?: string(R.string.analysis_symptoms_days)
+            // Counts of days only compare if both periods were tracked alike: say how much each was.
+            val tracked = summary.previousFigures?.let { previous ->
+                string(R.string.report_symptoms_tracked, summary.figures.daysTracked, previous.daysTracked)
+            }
+            val subtitle = listOfNotNull(scope, tracked).joinToString("\n")
             if (summary.stools.isEmpty()) {
                 section(string(R.string.analysis_symptoms), null, bodyPaint.textSize * 2)
                 paragraph(string(R.string.report_no_data), bodyPaint)
@@ -558,6 +564,7 @@ class ReportPdfBuilder(private val context: Context) {
             table(null, rows)
         }
 
+        /** All vaccinations, with their note: it is what names an "other" vaccine. */
         fun vaccinations() {
             if (data.vaccinations.isEmpty()) return
             val columns = columns(150f, 120f)
@@ -573,7 +580,9 @@ class ReportPdfBuilder(private val context: Context) {
             val rows = data.vaccinations.map { vaccination ->
                 textRow(
                     listOf(
-                        vaccineName(vaccination.type),
+                        listOf(vaccineName(vaccination.type), vaccination.note.trim())
+                            .filter { it.isNotEmpty() }
+                            .joinToString(" · "),
                         DateFormats.dayMonthYear(vaccination.date),
                         vaccination.nextDue?.let { DateFormats.dayMonthYear(it) } ?: "–",
                     ),
@@ -594,19 +603,21 @@ class ReportPdfBuilder(private val context: Context) {
             val panels = data.labPanels
             if (panels.rows.isEmpty()) return
             val testColumn = Column(0f, LAB_TEST_WIDTH)
+            val dateWidth = ((LAB_DATE_WIDTH + COLUMN_GAP) * REPORT_LAB_PANELS / panels.dates.size - COLUMN_GAP)
+                .coerceAtMost(LAB_DATE_MAX_WIDTH)
             // Right-aligned values: digits stay aligned despite the arrows.
             val dateColumns = panels.dates.indices.map { index ->
                 Column(
-                    LAB_TEST_WIDTH + COLUMN_GAP + index * (LAB_DATE_WIDTH + COLUMN_GAP),
-                    LAB_DATE_WIDTH,
+                    LAB_TEST_WIDTH + COLUMN_GAP + index * (dateWidth + COLUMN_GAP),
+                    dateWidth,
                     Layout.Alignment.ALIGN_OPPOSITE,
                 )
             }
-            val referenceX = LAB_TEST_WIDTH + COLUMN_GAP + panels.dates.size * (LAB_DATE_WIDTH + COLUMN_GAP)
+            val referenceX = LAB_TEST_WIDTH + COLUMN_GAP + panels.dates.size * (dateWidth + COLUMN_GAP)
             val referenceColumn = Column(referenceX, CONTENT_WIDTH - referenceX)
             val header = textRow(
                 listOf(string(R.string.report_col_test)) +
-                    panels.dates.map { DateFormats.dayMonthYear(it) } +
+                    panels.dates.map { DateFormats.dayMonthYearShort(it) } +
                     string(R.string.report_col_reference),
                 listOf(testColumn) + dateColumns + referenceColumn,
                 headerCellPaint,
@@ -629,7 +640,9 @@ class ReportPdfBuilder(private val context: Context) {
         }
 
         private fun labRow(row: LabPanelRow, testColumn: Column, dateColumns: List<Column>, referenceColumn: Column): TableRow {
-            val label = layout("${string(row.test.labelRes)} (${row.test.unit})", bodyPaint, testColumn.width)
+            // Word joiner after each slash: a unit such as "ng/mL" is never cut in two.
+            val unit = row.test.unit.replace("/", "/\u2060")
+            val label = layout("${string(row.test.labelRes)} ($unit)", bodyPaint, testColumn.width)
             val cells = row.cells.mapIndexed { index, cell ->
                 val column = dateColumns[index]
                 val text = cell?.let {
@@ -650,7 +663,7 @@ class ReportPdfBuilder(private val context: Context) {
                 row.cells.forEachIndexed { index, cell ->
                     if (cell?.status != null) {
                         val left = MARGIN + dateColumns[index].x - COLUMN_GAP / 2
-                        val right = left + LAB_DATE_WIDTH + COLUMN_GAP
+                        val right = left + dateColumns[index].width + COLUMN_GAP
                         canvas.drawRoundRect(left, top + 1f, right, top + height - 1f, 3f, 3f, fillPaint)
                     }
                 }
@@ -692,7 +705,12 @@ class ReportPdfBuilder(private val context: Context) {
                 linesRow(listOf(layout(line, bodyPaint, CONTENT_WIDTH)))
             }
             if (rows.isEmpty()) return
-            section(string(R.string.report_followup_extra_title), string(R.string.report_followup_extra_note), rows.first().height)
+            section(
+                string(R.string.report_followup_extra_title),
+                string(R.string.report_followup_extra_note),
+                // A handful of lines at most: kept together under their title.
+                rows.map { it.height }.sum(),
+            )
             table(null, rows)
         }
 
@@ -721,7 +739,12 @@ class ReportPdfBuilder(private val context: Context) {
             }
             val rows = lines.map { linesRow(listOf(layout(it, bodyPaint, CONTENT_WIDTH))) }
             if (rows.isEmpty()) return
-            section(string(R.string.report_wellbeing_title), string(R.string.report_wellbeing_note), rows.first().height)
+            // A handful of lines that read together: never split across pages.
+            section(
+                string(R.string.report_wellbeing_title),
+                string(R.string.report_wellbeing_note),
+                rows.map { it.height }.sum(),
+            )
             table(null, rows)
         }
 
@@ -756,6 +779,7 @@ class ReportPdfBuilder(private val context: Context) {
             table(null, rows)
         }
 
+        /** Upcoming check-ups and endoscopic exams, chronological. */
         fun checkups() {
             val columns = columns(150f, 120f)
             val header = textRow(
@@ -767,16 +791,18 @@ class ReportPdfBuilder(private val context: Context) {
                 columns,
                 headerCellPaint,
             )
-            val rows = data.upcomingCheckups.map { upcoming ->
+            val planned = data.upcomingCheckups.map { Triple(it.at, it.checkup.type.labelRes, it.checkup.note) } +
+                data.upcomingExams.map { Triple(it.at, it.type.labelRes, it.note) }
+            val rows = planned.sortedBy { (at) -> at }.map { (at, label, note) ->
                 textRow(
                     listOf(
                         string(
                             R.string.report_checkup_at,
-                            DateFormats.dayMonthYear(upcoming.at.date),
-                            DateFormats.time(upcoming.at.hour, upcoming.at.minute),
+                            DateFormats.dayMonthYear(at.date),
+                            DateFormats.time(at.hour, at.minute),
                         ),
-                        string(upcoming.checkup.type.labelRes),
-                        upcoming.checkup.note,
+                        string(label),
+                        note,
                     ),
                     columns,
                     bodyPaint,

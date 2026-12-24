@@ -18,6 +18,7 @@
     <string name="report_col_days">Betroffene Tage</string>
     <string name="report_col_previous">Vorheriger Zeitraum</string>
     <string name="report_previous">%1$s (%2$s)</string>
+    <string name="report_symptoms_tracked">Erfasste Tage: %1$d, im vorherigen Zeitraum: %2$d</string>
     <string name="report_schedule">%1$s um %2$s, seit %3$s</string>
     <string name="report_schedule_once">Einmalig am %1$s um %2$s</string>
     <string name="report_adherence">Therapietreue im Zeitraum: %1$s der geplanten Einnahmen bestätigt (%2$d von %3$d) · vergessen: %4$d · ohne Antwort: %5$d</string>

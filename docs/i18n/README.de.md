@@ -18,13 +18,13 @@ Deine Gesundheitsdaten bleiben auf deinem Smartphone.
 ### Tägliches Journal
 - **Stuhlgang mit zwei Fingertipps**: Bristol-Skala (Typ 0 = an diesem Tag kein Stuhlgang), Blut, Schleim, Schmerzen und Müdigkeit (0–5), Dringlichkeit, nächtlicher Stuhlgang.
 - **Falscher Stuhldrang**: Drang zur Toilette ohne Stuhlgang, bei Schüben häufig. Wird separat erfasst und nie als Stuhlgang gezählt.
-- **Mahlzeiten**: Foto oder Barcode-Scan (Produktdetails von Open Food Facts).
+- **Mahlzeiten und Snacks**: Foto oder Barcode-Scan (Produktdetails von Open Food Facts); eine kürzliche Mahlzeit wird mit einem Tippen erneut notiert.
 - **Abendliche Erinnerung**: eine Benachrichtigung, um Stuhltyp, Schmerzen und Müdigkeit ohne Öffnen der App zu erfassen. Sie bleibt bestehen, bis alle drei Angaben gemacht sind.
 
 <img src="../screenshots/notification.png" width="400" alt="Interaktive abendliche Benachrichtigung">
 
 ### Verlauf und Trends
-- Monatskalender, eingefärbt nach Stuhlkonsistenz.
+- Monatskalender, eingefärbt nach Stuhlkonsistenz, mit der Zahl der Stuhlgänge pro Tag und einem roten Punkt bei Blut.
 - Stuhlgänge pro Tag, 30 Tage / 90 Tage / gesamter Verlauf, Tage mit jeweiligen Beschwerden im Vergleich zum vorherigen Zeitraum.
 - **Arztbericht (PDF)**: Zusammenfassung des Zeitraums, Beschwerden, Behandlungen mit Einnahmetreue, letzte Blutbilder mit den Referenzbereichen des Labors.
 

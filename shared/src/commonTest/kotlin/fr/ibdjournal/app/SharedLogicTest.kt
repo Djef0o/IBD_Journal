@@ -4,6 +4,7 @@ import fr.ibdjournal.app.data.model.DoseLog
 import fr.ibdjournal.app.data.model.DoseStatus
 import fr.ibdjournal.app.domain.Adherence
 import fr.ibdjournal.app.domain.CalendarEventSpec
+import fr.ibdjournal.app.domain.DoseDue
 import fr.ibdjournal.app.domain.adherence
 import fr.ibdjournal.app.domain.dosesOn
 import fr.ibdjournal.app.domain.occurrencesBetween
@@ -11,17 +12,23 @@ import fr.ibdjournal.app.domain.toEpochMillis
 import kotlinx.datetime.atTime
 import fr.ibdjournal.app.domain.doseEvent
 import fr.ibdjournal.app.domain.refillEvent
+import fr.ibdjournal.app.data.model.Meal
+import fr.ibdjournal.app.data.model.MealType
 import fr.ibdjournal.app.data.model.Medication
 import fr.ibdjournal.app.data.model.RefillBasis
 import fr.ibdjournal.app.data.model.ReminderSchedule
 import fr.ibdjournal.app.data.model.RepeatUnit
 import fr.ibdjournal.app.data.model.Stool
 import fr.ibdjournal.app.domain.AnalysisPeriod
+import fr.ibdjournal.app.domain.PeriodFigures
 import fr.ibdjournal.app.domain.Symptom
 import fr.ibdjournal.app.domain.analyze
+import fr.ibdjournal.app.domain.isCalmSoFar
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
 import fr.ibdjournal.app.data.model.BackupData
 import kotlinx.serialization.json.Json
@@ -155,6 +162,43 @@ class ReminderScheduleTest {
     }
 }
 
+class CalmDayTest {
+
+    private val normal = Stool(date = LocalDate.parse("2026-11-15"), bristolType = 4, createdAt = 0)
+
+    private fun calm(vararg stools: Stool, flare: Boolean = false) = isCalmSoFar(stools.toList(), flare)
+
+    @Test
+    fun upToThreeNormalStoolsWithoutSymptomsAreCalm() {
+        assertTrue(calm(normal))
+        assertTrue(calm(normal, normal.copy(bristolType = 3), normal))
+    }
+
+    @Test
+    fun nothingLoggedIsNotCalm() = assertFalse(calm())
+
+    @Test
+    fun aFourthStoolIsNotCalm() = assertFalse(calm(normal, normal, normal, normal))
+
+    @Test
+    fun aFlareIsNeverCalm() = assertFalse(calm(normal, flare = true))
+
+    @Test
+    fun oneAbnormalEntryIsEnoughNotToBeCalm() {
+        val abnormal = listOf(1, 2, 5, 6, 7).map { normal.copy(bristolType = it) } + listOf(
+            normal.copy(bristolType = 0), // stool-free day
+            normal.copy(bristolType = 0, falseUrge = true),
+            normal.copy(bloodLevel = 1),
+            normal.copy(mucusLevel = 1),
+            normal.copy(painLevel = 1),
+            normal.copy(fatigueLevel = 1),
+            normal.copy(urgency = true),
+            normal.copy(nocturnal = true),
+        )
+        abnormal.forEach { assertFalse(calm(normal, it), "$it") }
+    }
+}
+
 class AnalyzeTest {
 
     private val today = LocalDate.parse("2026-11-15")
@@ -187,7 +231,25 @@ class AnalyzeTest {
 
         val summary = analyze(history, emptyList(), today, AnalysisPeriod.LAST_30)
 
-        assertEquals(1.0, summary.liquidPerDay)
+        assertEquals(1.0, summary.figures.liquidPerDay)
+        assertNull(summary.previousFigures)
+    }
+
+    @Test
+    fun figuresOfThePreviousPeriodStopTheDayBeforeTheCurrentOne() {
+        fun meal(date: String) = Meal(date = LocalDate.parse(date), type = MealType.LUNCH, description = "Riz")
+        val history = listOf(
+            stool("2026-10-17", type = 6), // first day of the period
+            stool("2026-10-16", type = 2), // last day of the previous one
+            stool("2026-09-17", type = 4), // its first day
+            stool("2026-09-16", type = 7), // before it
+        )
+        val meals = listOf(meal("2026-10-17"), meal("2026-10-16"), meal("2026-10-01"), meal("2026-09-16"))
+
+        val summary = analyze(history, meals, today, AnalysisPeriod.LAST_30)
+
+        assertEquals(PeriodFigures(1, 6.0, 1.0, meals = 1, daysTracked = 1), summary.figures)
+        assertEquals(PeriodFigures(2, 3.0, 0.0, meals = 2, daysTracked = 3), summary.previousFigures)
     }
 
     @Test
@@ -198,6 +260,7 @@ class AnalyzeTest {
 
         assertEquals(10, summary.periodDays)
         assertNull(summary.symptomDays.single { it.symptom == Symptom.BLOOD }.previousDays)
+        assertNull(summary.previousFigures)
     }
 }
 
@@ -266,5 +329,18 @@ class AdherenceTest {
         val doses = dosesOn(today, listOf(daily, weekly), logs)
 
         assertEquals(listOf(1L to DoseStatus.TAKEN, 2L to null), doses.map { it.medication.id to it.status })
+    }
+
+    @Test
+    fun aDoseAwaitsAnAnswerFromItsTimeUntilItIsAnswered() {
+        val at = LocalDateTime.parse("2026-11-13T08:00")
+        val daily = Medication(id = 1, name = "Mesalazine", schedule = schedule("2026-11-01", 1, RepeatUnit.DAY))
+        val dose = DoseDue(daily, at, status = null)
+
+        assertFalse(dose.isAwaitingAnswer(LocalDateTime.parse("2026-11-13T07:59")))
+        assertTrue(dose.isAwaitingAnswer(at))
+        assertTrue(dose.isAwaitingAnswer(LocalDateTime.parse("2026-11-13T21:00")))
+        assertFalse(dose.copy(status = DoseStatus.TAKEN).isAwaitingAnswer(at))
+        assertFalse(dose.copy(status = DoseStatus.MISSED).isAwaitingAnswer(at))
     }
 }

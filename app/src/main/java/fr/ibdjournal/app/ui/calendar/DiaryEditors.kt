@@ -13,12 +13,15 @@ import fr.ibdjournal.app.ui.scanner.ScannerScreen
 @Composable
 fun DiaryEditors(viewModel: CalendarViewModel) {
     val mealEditor by viewModel.mealEditor.collectAsStateWithLifecycle()
+    val recentMeals by viewModel.recentMeals.collectAsStateWithLifecycle()
     val stoolEditor by viewModel.stoolEditor.collectAsStateWithLifecycle()
     val showScanner by viewModel.showScanner.collectAsStateWithLifecycle()
 
     mealEditor?.let { editor ->
         MealEditorSheet(
             state = editor,
+            recentMeals = recentMeals,
+            onRecentMeal = viewModel::saveRecentMeal,
             onDismiss = viewModel::closeMealEditor,
             onSave = viewModel::saveMeal,
             onDelete = viewModel::deleteMeal,
@@ -28,21 +31,17 @@ fun DiaryEditors(viewModel: CalendarViewModel) {
             onPhotoRemoved = viewModel::onEditorPhotoRemoved,
             onProductChanged = viewModel::onEditorProductChanged,
             onTypeChanged = viewModel::onEditorTypeChanged,
+            onRestart = viewModel::restartMeal,
         )
     }
 
     stoolEditor?.let { editor ->
         StoolSheet(
-            stool = editor.stool,
-            initialBristol = editor.initialBristol,
-            initialFalseUrge = editor.initialFalseUrge,
+            state = editor,
+            onFormChanged = viewModel::onStoolFormChanged,
+            onRestart = viewModel::restartStool,
             onDismiss = viewModel::closeStoolSheet,
-            onDelete = editor.stool?.let { stool ->
-                {
-                    viewModel.deleteStool(stool)
-                    viewModel.closeStoolSheet()
-                }
-            },
+            onDelete = viewModel::deleteStool,
             onSave = viewModel::saveStool,
         )
     }
