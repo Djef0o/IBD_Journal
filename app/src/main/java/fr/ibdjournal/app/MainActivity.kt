@@ -1,8 +1,12 @@
 package fr.ibdjournal.app
 
+import android.app.LocaleManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
+import android.os.LocaleList
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -87,6 +91,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         launchRequests.handle(intent)
+        refreshStaleLanguage()
 
         setContent {
             val viewModel: MainViewModel = hiltViewModel()
@@ -131,6 +136,30 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+}
+
+/** Checked once per process: the language can only go stale while the app is not running. */
+private var languageChecked = false
+
+/**
+ * When the app's language is changed from the system settings while the app is not running but
+ * still among the recent ones, Android reopens it in the previous language. Android only updates
+ * a running app when the language really changes, so this goes through the displayed language
+ * before setting the chosen one again; the activity is then recreated once.
+ */
+private fun AppCompatActivity.refreshStaleLanguage() {
+    if (languageChecked || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    languageChecked = true
+    val manager = getSystemService(LocaleManager::class.java)
+    val chosen = manager.applicationLocales
+    val configuration = Configuration(resources.configuration)
+    configuration.setLocales(if (chosen.isEmpty) manager.systemLocales else chosen)
+    // Read back from a context: Android puts the first language the app supports at the top.
+    val expected = createConfigurationContext(configuration).resources.configuration.locales[0]
+    val displayed = resources.configuration.locales[0]
+    if (displayed == expected) return
+    manager.applicationLocales = LocaleList(displayed)
+    manager.applicationLocales = chosen
 }
 
 private data class Tab(
