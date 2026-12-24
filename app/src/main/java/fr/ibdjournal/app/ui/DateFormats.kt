@@ -65,7 +65,10 @@ object DateFormats {
 
     fun monthYear(month: YearMonth): String = capitalize(month(month))
 
-    fun dayMonth(date: LocalDate): String = capitalize(date.format(formatters.dayMonth))
+    fun dayMonth(date: LocalDate): String = capitalize(dayMonthInline(date))
+
+    /** Same date within a sentence, without added capital. */
+    fun dayMonthInline(date: LocalDate): String = date.format(formatters.dayMonth)
 
     fun fullDate(date: LocalDate): String = capitalize(date.format(formatters.fullDate))
 

@@ -9,7 +9,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Whatshot
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +30,9 @@ import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Flare
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.DividedRows
+import fr.ibdjournal.app.ui.IconTile
+import fr.ibdjournal.app.ui.Section
 import kotlinx.datetime.daysUntil
 
 /** Ongoing flares first, then the most recent. */
@@ -43,16 +45,15 @@ internal fun FlaresSection(flares: List<Flare>, onSave: (Flare) -> Unit, onDelet
     var editing by remember { mutableStateOf<Editing<Flare>?>(null) }
     val sorted = remember(flares) { flares.sortedWith(flareOrder) }
 
-    SectionHeader(
+    Section(
         title = stringResource(R.string.flare_title),
         addLabel = stringResource(R.string.flare_add),
         onAdd = { editing = Editing(null) },
-    )
-    if (flares.isEmpty()) {
-        EmptyLine(stringResource(R.string.flare_empty))
-    }
-    sorted.forEach { flare ->
-        FlareRow(flare = flare, onClick = { editing = Editing(flare) })
+        emptyText = if (flares.isEmpty()) stringResource(R.string.flare_empty) else null,
+    ) {
+        DividedRows(sorted) { flare ->
+            FlareRow(flare = flare, onClick = { editing = Editing(flare) })
+        }
     }
 
     editing?.let { current ->
@@ -87,7 +88,7 @@ private fun FlareRow(flare: Flare, onClick: () -> Unit) {
     val muted = if (ongoing) colors.onErrorContainer else colors.onSurfaceVariant
 
     ListItem(
-        headlineContent = { Text(title, fontWeight = if (ongoing) FontWeight.SemiBold else null) },
+        headlineContent = { Text(title, fontWeight = FontWeight.SemiBold) },
         supportingContent = if (flare.treatment.isBlank() && flare.note.isBlank() && !flare.hospitalized) null else {
             {
                 Column {
@@ -112,14 +113,15 @@ private fun FlareRow(flare: Flare, onClick: () -> Unit) {
                 }
             }
         },
-        leadingContent = { Icon(Icons.Outlined.Whatshot, contentDescription = null) },
+        leadingContent = {
+            IconTile(Icons.Outlined.Whatshot, if (ongoing) colors.onErrorContainer else colors.primary)
+        },
         modifier = Modifier.clickable(onClick = onClick),
         colors = if (ongoing) {
             ListItemDefaults.colors(
                 containerColor = colors.errorContainer,
                 headlineColor = content,
                 supportingColor = muted,
-                leadingIconColor = content,
             )
         } else {
             ListItemDefaults.colors(containerColor = Color.Transparent)

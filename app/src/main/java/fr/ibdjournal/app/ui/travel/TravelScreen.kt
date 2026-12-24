@@ -17,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.Button
@@ -29,12 +28,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,6 +47,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.R
+import fr.ibdjournal.app.ui.BorderedCard
+import fr.ibdjournal.app.ui.DividedRows
+import fr.ibdjournal.app.ui.SCREEN_MARGIN
+import fr.ibdjournal.app.ui.ScreenHeader
+import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.domain.TravelLine
 import fr.ibdjournal.app.report.TravelLanguage
 import fr.ibdjournal.app.report.shareReport
@@ -84,94 +85,75 @@ fun TravelScreen(onBack: () -> Unit, viewModel: TravelViewModel = hiltViewModel(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.travel_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cancel))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-            )
-        },
-    ) { padding ->
+    Column(Modifier.fillMaxSize()) {
+        ScreenHeader(title = stringResource(R.string.travel_title), onBack = onBack)
         Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
+            modifier = Modifier
+                .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 24.dp),
+                .padding(start = SCREEN_MARGIN, end = SCREEN_MARGIN, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            DateRow(R.string.travel_departure, trip.departure) { pickDeparture = true }
-            DateRow(R.string.travel_return, trip.returnDate) { pickReturn = true }
+            BorderedCard(padding = 0.dp) {
+                DateRow(R.string.travel_departure, trip.departure) { pickDeparture = true }
+                DateRow(R.string.travel_return, trip.returnDate) { pickReturn = true }
 
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.travel_margin)) },
-                supportingContent = { Text(stringResource(R.string.travel_margin_hint)) },
-                trailingContent = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { viewModel.setMargin(trip.marginDays - 1) }, enabled = trip.marginDays > 0) {
-                            Icon(Icons.Outlined.Remove, contentDescription = null)
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.travel_margin)) },
+                    supportingContent = { Text(stringResource(R.string.travel_margin_hint)) },
+                    trailingContent = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(
+                                onClick = { viewModel.setMargin(trip.marginDays - 1) },
+                                enabled = trip.marginDays > 0,
+                            ) {
+                                Icon(Icons.Outlined.Remove, contentDescription = null)
+                            }
+                            Text(
+                                text = pluralStringResource(R.plurals.travel_margin_days, trip.marginDays, trip.marginDays),
+                                modifier = Modifier.width(64.dp),
+                            )
+                            IconButton(
+                                onClick = { viewModel.setMargin(trip.marginDays + 1) },
+                                enabled = trip.marginDays < MAX_TRAVEL_MARGIN_DAYS,
+                            ) {
+                                Icon(Icons.Outlined.Add, contentDescription = null)
+                            }
                         }
-                        Text(
-                            text = pluralStringResource(R.plurals.travel_margin_days, trip.marginDays, trip.marginDays),
-                            modifier = Modifier.width(64.dp),
+                    },
+                    colors = settingsRowColors(),
+                )
+
+                OutlinedTextField(
+                    value = trip.destination,
+                    onValueChange = viewModel::setDestination,
+                    label = { Text(stringResource(R.string.travel_destination)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                )
+            }
+
+            Section(title = stringResource(R.string.travel_language)) {
+                FlowRow(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    TravelLanguage.entries.forEach { language ->
+                        FilterChip(
+                            selected = trip.language == language,
+                            onClick = { viewModel.setLanguage(language) },
+                            label = { Text(languageName(language)) },
                         )
-                        IconButton(
-                            onClick = { viewModel.setMargin(trip.marginDays + 1) },
-                            enabled = trip.marginDays < MAX_TRAVEL_MARGIN_DAYS,
-                        ) {
-                            Icon(Icons.Outlined.Add, contentDescription = null)
-                        }
                     }
-                },
-                colors = settingsRowColors(),
-            )
-
-            OutlinedTextField(
-                value = trip.destination,
-                onValueChange = viewModel::setDestination,
-                label = { Text(stringResource(R.string.travel_destination)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-
-            Text(
-                text = stringResource(R.string.travel_language),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
-            )
-            FlowRow(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                TravelLanguage.entries.forEach { language ->
-                    FilterChip(
-                        selected = trip.language == language,
-                        onClick = { viewModel.setLanguage(language) },
-                        label = { Text(languageName(language)) },
-                    )
                 }
             }
 
-            Text(
-                text = stringResource(R.string.travel_list_title),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
-            )
-            if (plan.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.travel_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
+            Section(
+                title = stringResource(R.string.travel_list_title),
+                emptyText = if (plan.isEmpty()) stringResource(R.string.travel_empty) else null,
+            ) {
+                DividedRows(plan) { LineRow(it) }
             }
-            plan.forEach { LineRow(it) }
 
             NoteCard(R.string.travel_vaccines)
             NoteCard(R.string.travel_disclaimer)
@@ -179,7 +161,7 @@ fun TravelScreen(onBack: () -> Unit, viewModel: TravelViewModel = hiltViewModel(
             Button(
                 onClick = viewModel::create,
                 enabled = !creating,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 if (creating) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -251,7 +233,7 @@ private fun LineRow(line: TravelLine) {
 @Composable
 private fun NoteCard(textRes: Int) {
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),

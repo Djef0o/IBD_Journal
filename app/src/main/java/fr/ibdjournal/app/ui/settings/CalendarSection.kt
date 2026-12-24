@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.ibdjournal.app.R
+import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.calendar.PhoneCalendar
 import fr.ibdjournal.app.calendar.WritableCalendar
 import fr.ibdjournal.app.data.AppPrefs
@@ -124,20 +125,12 @@ fun CalendarSection(modifier: Modifier = Modifier) {
         ?: calendars.firstOrNull { it.primary }
         ?: calendars.firstOrNull()
 
-    Column(modifier) {
-        Spacer(Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.calendar_section_title),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
-
+    Section(title = stringResource(R.string.calendar_section_title), modifier = modifier) {
         if (settings.enabled && !permission) {
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
             ) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {

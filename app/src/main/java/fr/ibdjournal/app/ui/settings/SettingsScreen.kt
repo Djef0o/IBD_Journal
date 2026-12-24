@@ -28,7 +28,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MonitorWeight
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Download
@@ -50,13 +49,10 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -82,6 +78,10 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.R
+import fr.ibdjournal.app.ui.SCREEN_MARGIN
+import fr.ibdjournal.app.ui.ScreenHeader
+import fr.ibdjournal.app.ui.Section
+import androidx.compose.foundation.layout.Arrangement
 import fr.ibdjournal.app.data.Appearance
 import fr.ibdjournal.app.data.NotificationSettings
 import fr.ibdjournal.app.data.ThemeMode
@@ -180,31 +180,16 @@ fun SettingsContent(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings)) },
-                navigationIcon = {
-                    if (onBack != null) {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = stringResource(R.string.cancel),
-                            )
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
-            )
-        },
-    ) { padding ->
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 28.dp),
+    ) {
+        ScreenHeader(title = stringResource(R.string.settings), onBack = onBack)
         Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
+            modifier = Modifier.padding(horizontal = SCREEN_MARGIN),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ProfileSection()
             AppearanceSection(
@@ -216,86 +201,86 @@ fun SettingsContent(
             SecuritySection()
             EmergencySection()
 
-            SectionTitle(R.string.notifications)
-
-            if (settings.enabled && !isPermissionGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                WarningCard(
-                    icon = Icons.Outlined.NotificationsActive,
-                    messageRes = R.string.notification_permission_warning,
-                    actionRes = R.string.notification_permission_grant,
-                    onAction = { requestNotificationPermission() },
-                )
-            }
-
-            if (settings.enabled && !exactAlarmsAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                WarningCard(
-                    icon = Icons.Outlined.Alarm,
-                    messageRes = R.string.exact_alarm_warning,
-                    actionRes = R.string.exact_alarm_grant,
-                    onAction = { openExactAlarmSettings(context) },
-                )
-            }
-
-            if (settings.enabled && !batteryExempt) {
-                WarningCard(
-                    icon = Icons.Outlined.NotificationsActive,
-                    messageRes = R.string.battery_warning,
-                    actionRes = R.string.battery_grant,
-                    onAction = { requestBatteryExemption(context) },
-                )
-            }
-
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.daily_reminder)) },
-                supportingContent = { Text(stringResource(R.string.daily_reminder_desc)) },
-                trailingContent = {
-                    Switch(
-                        checked = settings.enabled,
-                        onCheckedChange = { enabled ->
-                            if (enabled && !isPermissionGranted) {
-                                requestNotificationPermission()
-                            }
-                            onReminderEnabled(enabled)
-                        },
+            Section(title = stringResource(R.string.notifications)) {
+                if (settings.enabled && !isPermissionGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    WarningCard(
+                        icon = Icons.Outlined.NotificationsActive,
+                        messageRes = R.string.notification_permission_warning,
+                        actionRes = R.string.notification_permission_grant,
+                        onAction = { requestNotificationPermission() },
                     )
-                },
-                colors = settingsRowColors(),
-            )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.reminder_time)) },
-                supportingContent = { Text(DateFormats.time(settings.hour, settings.minute)) },
-                trailingContent = {
-                    TextButton(onClick = { showTimePicker = true }) {
-                        Text(stringResource(R.string.modify))
-                    }
-                },
-                colors = settingsRowColors(),
-            )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.last_reminder)) },
-                supportingContent = {
-                    Text(
-                        text = settings.lastReminderAt?.let { formatReminderMoment(it) }
-                            ?: stringResource(R.string.last_reminder_never)
-                    )
-                },
-                colors = settingsRowColors(),
-            )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.test_notification)) },
-                supportingContent = { Text(stringResource(R.string.test_notification_desc)) },
-                leadingContent = { Icon(Icons.Outlined.Notifications, contentDescription = null) },
-                modifier = Modifier.clickable {
-                    if (!isPermissionGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        requestNotificationPermission()
-                    } else {
-                        onSendTestNotification()
-                    }
-                },
-                colors = settingsRowColors(),
-            )
+                }
 
-            WeighInSection()
+                if (settings.enabled && !exactAlarmsAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    WarningCard(
+                        icon = Icons.Outlined.Alarm,
+                        messageRes = R.string.exact_alarm_warning,
+                        actionRes = R.string.exact_alarm_grant,
+                        onAction = { openExactAlarmSettings(context) },
+                    )
+                }
+
+                if (settings.enabled && !batteryExempt) {
+                    WarningCard(
+                        icon = Icons.Outlined.NotificationsActive,
+                        messageRes = R.string.battery_warning,
+                        actionRes = R.string.battery_grant,
+                        onAction = { requestBatteryExemption(context) },
+                    )
+                }
+
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.daily_reminder)) },
+                    supportingContent = { Text(stringResource(R.string.daily_reminder_desc)) },
+                    trailingContent = {
+                        Switch(
+                            checked = settings.enabled,
+                            onCheckedChange = { enabled ->
+                                if (enabled && !isPermissionGranted) {
+                                    requestNotificationPermission()
+                                }
+                                onReminderEnabled(enabled)
+                            },
+                        )
+                    },
+                    colors = settingsRowColors(),
+                )
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.reminder_time)) },
+                    supportingContent = { Text(DateFormats.time(settings.hour, settings.minute)) },
+                    trailingContent = {
+                        TextButton(onClick = { showTimePicker = true }) {
+                            Text(stringResource(R.string.modify))
+                        }
+                    },
+                    colors = settingsRowColors(),
+                )
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.last_reminder)) },
+                    supportingContent = {
+                        Text(
+                            text = settings.lastReminderAt?.let { formatReminderMoment(it) }
+                                ?: stringResource(R.string.last_reminder_never)
+                        )
+                    },
+                    colors = settingsRowColors(),
+                )
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.test_notification)) },
+                    supportingContent = { Text(stringResource(R.string.test_notification_desc)) },
+                    leadingContent = { Icon(Icons.Outlined.Notifications, contentDescription = null) },
+                    modifier = Modifier.clickable {
+                        if (!isPermissionGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            requestNotificationPermission()
+                        } else {
+                            onSendTestNotification()
+                        }
+                    },
+                    colors = settingsRowColors(),
+                )
+
+                WeighInRows()
+            }
 
             CalendarSection()
 
@@ -406,52 +391,49 @@ private fun BackupSection(viewModel: SettingsViewModel = hiltViewModel()) {
         viewModel::exportCsvTo,
     )
 
-    Spacer(Modifier.height(16.dp))
-    Text(
-        text = stringResource(R.string.data_management),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = 16.dp)
-    )
     val backup by viewModel.backupSettings.collectAsStateWithLifecycle()
     val lastBackup = backup.lastBackup
     val overdue = isBackupOverdue(lastBackup, today())
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.backup_status_title)) },
-        supportingContent = {
-            Text(
-                text = if (lastBackup == null) {
-                    stringResource(R.string.backup_status_never)
-                } else {
-                    stringResource(R.string.backup_status_last, DateFormats.dayMonthYear(lastBackup))
-                },
-                color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        },
-        leadingContent = {
-            Icon(
-                Icons.Outlined.Backup,
-                contentDescription = null,
-                tint = if (overdue) MaterialTheme.colorScheme.error else LocalContentColor.current,
-            )
-        },
-        colors = settingsRowColors(),
-    )
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.backup_reminder_switch)) },
-        supportingContent = { Text(stringResource(R.string.backup_reminder_desc)) },
-        trailingContent = {
-            Switch(checked = backup.reminderEnabled, onCheckedChange = viewModel::setBackupReminderEnabled)
-        },
-        colors = settingsRowColors(),
-    )
-    SettingsActionRow(R.string.export_data, R.string.backup_export_desc, Icons.Outlined.Download) { viewModel.startExport() }
-    // Any file type: .ibdj files have no recognized MIME type.
-    SettingsActionRow(R.string.import_data, R.string.backup_import_desc, Icons.Outlined.Upload) {
-        importLauncher.launch(arrayOf("*/*"))
-    }
-    SettingsActionRow(R.string.csv_export_title, R.string.csv_export_desc, Icons.Outlined.TableChart) {
-        viewModel.startCsvExport()
+    Section(title = stringResource(R.string.data_management)) {
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.backup_status_title)) },
+            supportingContent = {
+                Text(
+                    text = if (lastBackup == null) {
+                        stringResource(R.string.backup_status_never)
+                    } else {
+                        stringResource(R.string.backup_status_last, DateFormats.dayMonthYear(lastBackup))
+                    },
+                    color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+            leadingContent = {
+                Icon(
+                    Icons.Outlined.Backup,
+                    contentDescription = null,
+                    tint = if (overdue) MaterialTheme.colorScheme.error else LocalContentColor.current,
+                )
+            },
+            colors = settingsRowColors(),
+        )
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.backup_reminder_switch)) },
+            supportingContent = { Text(stringResource(R.string.backup_reminder_desc)) },
+            trailingContent = {
+                Switch(checked = backup.reminderEnabled, onCheckedChange = viewModel::setBackupReminderEnabled)
+            },
+            colors = settingsRowColors(),
+        )
+        SettingsActionRow(R.string.export_data, R.string.backup_export_desc, Icons.Outlined.Download) {
+            viewModel.startExport()
+        }
+        // Any file type: .ibdj files have no recognized MIME type.
+        SettingsActionRow(R.string.import_data, R.string.backup_import_desc, Icons.Outlined.Upload) {
+            importLauncher.launch(arrayOf("*/*"))
+        }
+        SettingsActionRow(R.string.csv_export_title, R.string.csv_export_desc, Icons.Outlined.TableChart) {
+            viewModel.startCsvExport()
+        }
     }
 
     when (val current = state) {
@@ -602,7 +584,7 @@ private fun WarningCard(icon: ImageVector, messageRes: Int, actionRes: Int, onAc
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.errorContainer
         )
@@ -681,7 +663,7 @@ private fun SettingsPreview() {
 
 /** Weekly weigh-in reminder: a switch, and the weekday once on. */
 @Composable
-private fun WeighInSection(viewModel: SettingsViewModel = hiltViewModel()) {
+private fun WeighInRows(viewModel: SettingsViewModel = hiltViewModel()) {
     val weighIn by viewModel.weighIn.collectAsStateWithLifecycle()
     var menuOpen by remember { mutableStateOf(false) }
     ListItem(

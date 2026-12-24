@@ -9,6 +9,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,15 +26,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Biotech
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -42,9 +41,9 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +59,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -78,10 +78,15 @@ import fr.ibdjournal.app.data.model.LabTest
 import fr.ibdjournal.app.domain.LabStatus
 import fr.ibdjournal.app.domain.ReferenceRange
 import fr.ibdjournal.app.domain.latestWithReference
+import fr.ibdjournal.app.domain.rangePosition
 import fr.ibdjournal.app.domain.reference
 import fr.ibdjournal.app.domain.status
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.BorderedCard
+import fr.ibdjournal.app.ui.DividedRows
+import fr.ibdjournal.app.ui.RowDivider
+import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.ui.TimeChart
 import fr.ibdjournal.app.ui.smoothPath
 import fr.ibdjournal.app.ui.display
@@ -177,11 +182,7 @@ internal fun LabResultsViews(
     onEditResult: (LabResult) -> Unit,
 ) {
     var view by rememberSaveable { mutableStateOf(LabView.BY_TEST) }
-    SingleChoiceSegmentedButtonRow(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
-    ) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         LabView.entries.forEachIndexed { index, option ->
             SegmentedButton(
                 selected = view == option,
@@ -194,7 +195,10 @@ internal fun LabResultsViews(
     }
     when (view) {
         LabView.BY_TEST -> LabTestList(histories, onOpenTest)
-        LabView.BY_DATE -> LabPanelTable(histories, onEditResult)
+        LabView.BY_DATE -> {
+            Spacer(Modifier.height(16.dp))
+            BorderedCard(padding = 0.dp) { LabPanelTable(histories, onEditResult) }
+        }
     }
 }
 
@@ -215,23 +219,112 @@ private fun LabTestList(
         LabCategory.entries.map { category -> category.labelRes to others.filter { it.key.category == category } }
     groups.forEach { (title, group) ->
         if (group.isEmpty()) return@forEach
-        Text(
-            text = stringResource(title),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
-        )
-        group.forEach { (test, history) ->
-            LabTestRow(test = test, history = history, onClick = { onOpenTest(test) })
+        Spacer(Modifier.height(8.dp))
+        Section(title = stringResource(title)) {
+            DividedRows(group) { (test, history) ->
+                LabTestRow(test = test, history = history, onClick = { onOpenTest(test) })
+            }
         }
     }
 }
 
+/** Tests shown in the Care tab, more when more are outside the laboratory's values; the others are one tap away. */
+private const val CARE_LAB_TESTS = 4
+
 /**
- * Latest value of a test, its status, and the curve of its last [SPARKLINE_POINTS]
- * results: panels spaced several months apart keep a readable trend.
+ * Care section: the tests outside the laboratory's values, then those that have some, each placed
+ * on them. [histories] from most recent to oldest.
+ */
+@Composable
+internal fun LabRangesSection(
+    histories: Map<LabTest, List<LabResult>>,
+    onOpenTest: (LabTest) -> Unit,
+    onOpenAll: () -> Unit,
+    onAdd: () -> Unit,
+) {
+    val shown = remember(histories) {
+        // Stable sort: enum order is kept within each group.
+        histories.entries
+            .sortedBy { (_, history) ->
+                val latest = history.first()
+                if (latest.status() != null) 0 else if (latest.reference() != null) 1 else 2
+            }
+            .take(maxOf(CARE_LAB_TESTS, histories.values.count { it.first().status() != null }))
+    }
+    Section(
+        title = stringResource(R.string.lab_results_title),
+        addLabel = stringResource(R.string.lab_result_add),
+        onAdd = onAdd,
+        emptyText = if (histories.isEmpty()) stringResource(R.string.lab_results_empty) else null,
+    ) {
+        DividedRows(shown) { (test, history) ->
+            LabTestRow(test = test, history = history, onClick = { onOpenTest(test) })
+        }
+        RowDivider()
+        ListItem(
+            headlineContent = {
+                Text(
+                    text = pluralStringResource(R.plurals.lab_summary_tests, histories.size, histories.size),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            },
+            trailingContent = {
+                Icon(
+                    Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            modifier = Modifier.clickable(onClick = onOpenAll),
+            colors = settingsRowColors(),
+        )
+    }
+}
+
+/** Detail of the test [detail] and entry sheet, for the screens that list lab results. */
+@Composable
+internal fun LabSheets(
+    results: List<LabResult>,
+    histories: Map<LabTest, List<LabResult>>,
+    detail: LabTest?,
+    onDetail: (LabTest?) -> Unit,
+    editing: LabEditing?,
+    onEditing: (LabEditing?) -> Unit,
+    onSave: (LabResult) -> Unit,
+    onDelete: (LabResult) -> Unit,
+) {
+    // The last result of a test deleted: its detail has nothing left to show.
+    LaunchedEffect(histories, detail) {
+        if (detail != null && detail !in histories) onDetail(null)
+    }
+    // The detail hides during entry to avoid stacking two sheets, then comes back.
+    val history = detail?.let { histories[it] }
+    if (detail != null && history != null && editing == null) {
+        LabResultDetailSheet(
+            test = detail,
+            history = history,
+            onDismiss = { onDetail(null) },
+            onAdd = { onEditing(LabEditing(null, detail)) },
+            onEdit = { onEditing(LabEditing(it, it.test)) },
+        )
+    }
+    if (editing != null) {
+        LabResultEditorSheet(
+            editing = editing,
+            results = results,
+            onDismiss = { onEditing(null) },
+            onSave = onSave,
+            onDelete = onDelete,
+        )
+    }
+}
+
+/**
+ * Latest value of a test, its place on the laboratory's values, and the curve of its last
+ * [SPARKLINE_POINTS] results: panels spaced several months apart keep a readable trend.
  * [history] from most recent to oldest.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LabTestRow(
     test: LabTest,
@@ -243,23 +336,23 @@ private fun LabTestRow(
     val recent = remember(history) { history.take(SPARKLINE_POINTS).reversed() }
     ListItem(
         headlineContent = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(test.labelRes),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (status != null) {
-                    Spacer(Modifier.width(8.dp))
-                    LabStatusLabel(status)
-                }
+            // The badge goes under a name that needs the whole width.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(test.labelRes), fontWeight = FontWeight.SemiBold)
+                if (status != null) LabStatusLabel(status)
             }
         },
         supportingContent = {
-            Text("${latest.displayValue()} · ${DateFormats.dayMonthYear(latest.date)}")
+            Column {
+                Text("${latest.displayValue()} · ${DateFormats.dayMonthYear(latest.date)}")
+                latest.rangePosition()?.let {
+                    RangeBar(position = it, color = labStatusColor(status), modifier = Modifier.padding(top = 4.dp))
+                }
+            }
         },
-        leadingContent = { Icon(Icons.Outlined.Biotech, contentDescription = null) },
         trailingContent = {
             LabSparkline(points = recent, color = labStatusColor(status), modifier = Modifier.size(80.dp, 28.dp))
         },

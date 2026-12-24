@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.R
+import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.data.model.EmergencyInfo
 import fr.ibdjournal.app.ui.emergency.EmergencySheet
 import fr.ibdjournal.app.ui.emergency.EmergencyViewModel
@@ -61,8 +62,7 @@ fun EmergencySection(modifier: Modifier = Modifier) {
         info.allergies, info.doctorName, info.doctorPhone, info.contactName, info.contactPhone, info.notes,
     ).any { it.isNotBlank() }
 
-    Column(modifier) {
-        SectionTitle(R.string.emergency_title)
+    Section(title = stringResource(R.string.emergency_title), modifier = modifier) {
         ListItem(
             leadingContent = { Icon(Icons.Outlined.MedicalInformation, contentDescription = null) },
             headlineContent = { Text(stringResource(R.string.emergency_info_row)) },

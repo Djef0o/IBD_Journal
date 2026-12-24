@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import fr.ibdjournal.app.R
+import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.security.PinResult
 import fr.ibdjournal.app.ui.security.AppDialog
 import fr.ibdjournal.app.ui.security.PinPad
@@ -48,44 +49,45 @@ internal fun SecuritySection(viewModel: SecurityViewModel = hiltViewModel()) {
     val promptTitle = stringResource(R.string.biometric_enable_prompt)
     val cancel = stringResource(R.string.cancel)
 
-    SectionTitle(R.string.settings_security)
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.settings_change_pin)) },
-        supportingContent = if (pinChanged) {
-            { Text(stringResource(R.string.pin_changed)) }
-        } else {
-            null
-        },
-        modifier = Modifier.clickable { changingPin = true },
-        colors = settingsRowColors(),
-    )
-    if (biometricAvailable(context)) {
+    Section(title = stringResource(R.string.settings_security)) {
         ListItem(
-            headlineContent = { Text(stringResource(R.string.settings_biometric)) },
-            supportingContent = { Text(stringResource(R.string.settings_biometric_desc)) },
-            trailingContent = {
-                Switch(
-                    checked = biometric,
-                    onCheckedChange = { enable ->
-                        if (enable) {
-                            val activity = context.fragmentActivity() ?: return@Switch
-                            activity.authenticate(viewModel.biometricEnrollCipher(), promptTitle, cancel) { cipher ->
-                                scope.launch {
-                                    viewModel.enableBiometric(cipher)
-                                    biometric = true
-                                }
-                            }
-                        } else {
-                            scope.launch {
-                                viewModel.disableBiometric()
-                                biometric = false
-                            }
-                        }
-                    },
-                )
+            headlineContent = { Text(stringResource(R.string.settings_change_pin)) },
+            supportingContent = if (pinChanged) {
+                { Text(stringResource(R.string.pin_changed)) }
+            } else {
+                null
             },
+            modifier = Modifier.clickable { changingPin = true },
             colors = settingsRowColors(),
         )
+        if (biometricAvailable(context)) {
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_biometric)) },
+                supportingContent = { Text(stringResource(R.string.settings_biometric_desc)) },
+                trailingContent = {
+                    Switch(
+                        checked = biometric,
+                        onCheckedChange = { enable ->
+                            if (enable) {
+                                val activity = context.fragmentActivity() ?: return@Switch
+                                activity.authenticate(viewModel.biometricEnrollCipher(), promptTitle, cancel) { cipher ->
+                                    scope.launch {
+                                        viewModel.enableBiometric(cipher)
+                                        biometric = true
+                                    }
+                                }
+                            } else {
+                                scope.launch {
+                                    viewModel.disableBiometric()
+                                    biometric = false
+                                }
+                            }
+                        },
+                    )
+                },
+                colors = settingsRowColors(),
+            )
+        }
     }
 
     if (changingPin) {

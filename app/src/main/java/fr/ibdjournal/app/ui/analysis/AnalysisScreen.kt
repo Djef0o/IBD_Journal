@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.R
+import fr.ibdjournal.app.ui.SCREEN_MARGIN
+import fr.ibdjournal.app.ui.ScreenHeader
 import fr.ibdjournal.app.data.model.Flare
 import fr.ibdjournal.app.domain.AnalysisPeriod
 import fr.ibdjournal.app.domain.AnalysisSummary
@@ -125,18 +127,11 @@ fun AnalysisContent(
             .verticalScroll(rememberScrollState())
             .padding(bottom = 28.dp),
     ) {
-        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp)) {
-            Text(
-                text = stringResource(state.period.labelRes),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = stringResource(R.string.analysis_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-            )
-            Spacer(Modifier.height(12.dp))
+        ScreenHeader(
+            title = stringResource(R.string.analysis_title),
+            overline = stringResource(state.period.labelRes),
+        )
+        Column(Modifier.padding(start = SCREEN_MARGIN, end = SCREEN_MARGIN, bottom = 12.dp)) {
             // Drives everything below, and the report.
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 AnalysisPeriod.entries.forEachIndexed { index, period ->

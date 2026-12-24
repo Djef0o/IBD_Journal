@@ -24,6 +24,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.DoctorQuestion
+import fr.ibdjournal.app.ui.DividedRows
+import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.ui.settings.settingsRowColors
 
 /**
@@ -38,25 +40,24 @@ internal fun QuestionsSection(
 ) {
     var editing by remember { mutableStateOf<Editing<DoctorQuestion>?>(null) }
 
-    SectionHeader(
+    Section(
         title = stringResource(R.string.question_title),
         addLabel = stringResource(R.string.question_add),
         onAdd = { editing = Editing(null) },
-    )
-    if (questions.isEmpty()) {
-        EmptyLine(stringResource(R.string.question_empty))
-    }
-    questions.forEach { question ->
-        QuestionRow(
-            question = question,
-            onToggle = { onSave(question.copy(done = it)) },
-            onEdit = { editing = Editing(question) },
-        )
-    }
-    if (questions.any { it.done }) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = { questions.filter { it.done }.forEach(onDelete) }) {
-                Text(stringResource(R.string.question_clear_done))
+        emptyText = if (questions.isEmpty()) stringResource(R.string.question_empty) else null,
+    ) {
+        DividedRows(questions) { question ->
+            QuestionRow(
+                question = question,
+                onToggle = { onSave(question.copy(done = it)) },
+                onEdit = { editing = Editing(question) },
+            )
+        }
+        if (questions.any { it.done }) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = { questions.filter { it.done }.forEach(onDelete) }) {
+                    Text(stringResource(R.string.question_clear_done))
+                }
             }
         }
     }

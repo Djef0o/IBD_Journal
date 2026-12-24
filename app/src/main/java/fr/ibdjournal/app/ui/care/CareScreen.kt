@@ -6,56 +6,44 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Biotech
-import androidx.compose.material.icons.outlined.Bloodtype
 import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.MedicalServices
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
-import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -77,7 +65,6 @@ import fr.ibdjournal.app.data.model.RepeatUnit
 import fr.ibdjournal.app.data.model.Weight
 import fr.ibdjournal.app.ui.settings.settingsRowColors
 import fr.ibdjournal.app.ui.theme.IBDJournalTheme
-import fr.ibdjournal.app.domain.adherence
 import fr.ibdjournal.app.domain.ExamStep
 import fr.ibdjournal.app.domain.anesthesiaMissing
 import fr.ibdjournal.app.domain.steps
@@ -85,8 +72,13 @@ import fr.ibdjournal.app.domain.now
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.labelRes
 import fr.ibdjournal.app.ui.DateFormats
-import fr.ibdjournal.app.domain.status
-import kotlin.math.roundToInt
+import fr.ibdjournal.app.ui.DividedRows
+import fr.ibdjournal.app.ui.IconTile
+import fr.ibdjournal.app.ui.SCREEN_MARGIN
+import fr.ibdjournal.app.ui.ScreenHeader
+import fr.ibdjournal.app.ui.Section
+import fr.ibdjournal.app.domain.UpcomingCare
+import fr.ibdjournal.app.domain.upcomingCare
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
@@ -100,9 +92,6 @@ import fr.ibdjournal.app.data.model.SteroidCourse
 import fr.ibdjournal.app.data.model.SteroidStep
 import fr.ibdjournal.app.data.model.Vaccination
 import fr.ibdjournal.app.data.model.VaccineType
-
-/** Adherence window shown under each treatment, today included. */
-private const val ADHERENCE_DAYS = 30
 
 @Composable
 fun CareScreen(onOpenLabs: () -> Unit, onOpenTravel: () -> Unit, viewModel: CareViewModel = hiltViewModel()) {
@@ -204,11 +193,14 @@ fun CareContent(
     var editExam by remember { mutableStateOf<Editing<Exam>?>(null) }
     var editWeight by remember { mutableStateOf<Editing<Weight>?>(null) }
     var weightHistory by remember { mutableStateOf(false) }
+    var editAppointment by remember { mutableStateOf<Editing<Appointment>?>(null) }
+    var editVaccination by remember { mutableStateOf<Editing<Vaccination>?>(null) }
     var editLab by remember { mutableStateOf<LabEditing?>(null) }
-    val scrollState = rememberScrollState()
+    var labDetail by remember { mutableStateOf<LabTest?>(null) }
+    val labHistories = remember(labResults) { labHistories(labResults) }
     val scope = rememberCoroutineScope()
-    // Position of the weight section in the page, for its shortcut.
-    var weightTop by remember { mutableIntStateOf(0) }
+    // The weight section further down the page, for its shortcut.
+    val weightSection = remember { BringIntoViewRequester() }
 
     var notificationsGranted by remember { mutableStateOf(hasNotificationPermission(context)) }
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -228,22 +220,27 @@ fun CareContent(
         checkups.any { it.schedule.enabled } ||
         upcomingExams.any { it.remindersEnabled } ||
         appointments.any { it.remindersEnabled && it.at >= current }
+    val upcoming = upcomingCare(
+        now = current,
+        medications = medications,
+        refillAlerts = refillAlerts,
+        checkups = checkups,
+        exams = upcomingExams,
+        appointments = appointments,
+        vaccinations = vaccinations,
+    ).take(UPCOMING_SHOWN)
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.care_title)) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
-            )
-        },
-    ) { padding ->
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 28.dp),
+    ) {
+        ScreenHeader(title = stringResource(R.string.care_title))
+
         Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(scrollState)
+            modifier = Modifier.padding(horizontal = SCREEN_MARGIN),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (anyReminder && !notificationsGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 PermissionCard(onGrant = { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) })
@@ -254,113 +251,100 @@ fun CareContent(
                 onOpenWeight = {
                     // Nothing to look at yet: straight to the first weighing.
                     if (weights.isEmpty()) editWeight = Editing(null)
-                    else scope.launch { scrollState.animateScrollTo(weightTop) }
+                    else scope.launch { weightSection.bringIntoView() }
                 },
                 onAddWeight = { editWeight = Editing(null) },
                 onOpenLabs = onOpenLabs,
-                onAddLabResult = { editLab = newLabEditing(labHistories(labResults)) },
+                onAddLabResult = { editLab = newLabEditing(labHistories) },
             )
 
-            SectionHeader(
+            if (upcoming.isNotEmpty()) {
+                Section(title = stringResource(R.string.upcoming_title)) {
+                    UpcomingTimeline(items = upcoming, today = current.date) { item ->
+                        when (item) {
+                            is UpcomingCare.Dose -> editMedication = Editing(item.medication)
+                            is UpcomingCare.Order -> editMedication = Editing(item.medication)
+                            is UpcomingCare.Test -> editCheckup = Editing(item.checkup)
+                            is UpcomingCare.ExamStage -> editExam = Editing(item.exam)
+                            is UpcomingCare.Visit -> editAppointment = Editing(item.appointment)
+                            is UpcomingCare.Vaccine -> editVaccination = Editing(item.vaccination)
+                        }
+                    }
+                }
+            }
+
+            Section(
                 title = stringResource(R.string.treatments_title),
                 addLabel = stringResource(R.string.treatment_add),
                 onAdd = { editMedication = Editing(null) },
-            )
-            if (medications.isEmpty()) {
-                EmptyLine(stringResource(R.string.treatments_empty))
-            }
-            medications.forEach { medication ->
-                ScheduledRow(
-                    icon = Icons.Outlined.Medication,
-                    title = listOf(medication.name, medication.dosage).filter { it.isNotBlank() }.joinToString(" · "),
-                    schedule = medication.schedule,
-                    extra = listOfNotNull(
-                        stockStatus(medication),
-                        refillStatus(medication, refillAlerts[medication.id]),
-                        adherenceStatus(medication, doseLogs),
-                    ).joinToString("\n").ifEmpty { null },
-                    onClick = { editMedication = Editing(medication) },
-                )
+                emptyText = if (medications.isEmpty()) stringResource(R.string.treatments_empty) else null,
+            ) {
+                DividedRows(medications) { medication ->
+                    TreatmentRow(medication, doseLogs, onClick = { editMedication = Editing(medication) })
+                }
             }
 
-            SectionHeader(
+            LabRangesSection(
+                histories = labHistories,
+                onOpenTest = { labDetail = it },
+                onOpenAll = onOpenLabs,
+                onAdd = { editLab = newLabEditing(labHistories) },
+            )
+
+            Section(
+                title = stringResource(R.string.weight_title),
+                modifier = Modifier.bringIntoViewRequester(weightSection),
+                addLabel = stringResource(R.string.weight_add),
+                onAdd = { editWeight = Editing(null) },
+                emptyText = if (weights.isEmpty()) stringResource(R.string.weights_empty) else null,
+            ) {
+                WeightSummary(weights = weights, onOpenHistory = { weightHistory = true })
+            }
+
+            Section(
                 title = stringResource(R.string.checkups_title),
                 addLabel = stringResource(R.string.checkup_add),
                 onAdd = { editCheckup = Editing(null) },
-            )
-            if (checkups.isEmpty()) {
-                EmptyLine(stringResource(R.string.checkups_empty))
-            }
-            checkups.forEach { checkup ->
-                val type = stringResource(checkup.type.labelRes)
-                ScheduledRow(
-                    icon = when (checkup.type) {
-                        CheckupType.BLOOD_TEST -> Icons.Outlined.Bloodtype
-                        CheckupType.STOOL_TEST -> Icons.Outlined.Science
-                    },
-                    title = if (checkup.note.isBlank()) type else "$type · ${checkup.note}",
-                    schedule = checkup.schedule,
-                    onClick = { editCheckup = Editing(checkup) },
-                )
+                emptyText = if (checkups.isEmpty()) stringResource(R.string.checkups_empty) else null,
+            ) {
+                DividedRows(checkups) { checkup ->
+                    CheckupRow(checkup, onClick = { editCheckup = Editing(checkup) })
+                }
             }
 
-            SectionHeader(
+            Section(
                 title = stringResource(R.string.exams_title),
                 addLabel = stringResource(R.string.exam_add),
                 onAdd = { editExam = Editing(null) },
-            )
-            if (exams.isEmpty()) {
-                EmptyLine(stringResource(R.string.exams_empty))
-            }
-            upcomingExams.forEach { exam ->
-                ExamRow(exam = exam, upcoming = true, onClick = { editExam = Editing(exam) })
-            }
-            pastExams.forEach { exam ->
-                ExamRow(exam = exam, upcoming = false, onClick = { editExam = Editing(exam) })
+                emptyText = if (exams.isEmpty()) stringResource(R.string.exams_empty) else null,
+            ) {
+                DividedRows(upcomingExams + pastExams) { exam ->
+                    ExamRow(exam = exam, upcoming = exam.at >= current, onClick = { editExam = Editing(exam) })
+                }
             }
 
+            AppointmentsSection(appointments = appointments, onEdit = { editAppointment = it })
             QuestionsSection(
                 questions = doctorQuestions,
                 onSave = onSaveDoctorQuestion,
                 onDelete = onDeleteDoctorQuestion,
             )
-            AppointmentsSection(
-                appointments = appointments,
-                onSave = { onSaveAppointment(it); requestPermissionIfNeeded(it.remindersEnabled && it.at >= current) },
-                onDelete = onDeleteAppointment,
-            )
 
             FlaresSection(flares = flares, onSave = onSaveFlare, onDelete = onDeleteFlare)
-            VaccinationsSection(
-                vaccinations = vaccinations,
-                onSave = { onSaveVaccination(it); requestPermissionIfNeeded(it.reminderEnabled) },
-                onDelete = onDeleteVaccination,
-            )
             SteroidSection(courses = steroidCourses, onSave = onSaveSteroidCourse, onDelete = onDeleteSteroidCourse)
+            VaccinationsSection(vaccinations = vaccinations, onEdit = { editVaccination = it })
 
-            SectionHeader(
-                title = stringResource(R.string.weight_title),
-                addLabel = stringResource(R.string.weight_add),
-                onAdd = { editWeight = Editing(null) },
-                modifier = Modifier.onPlaced { weightTop = it.positionInParent().y.roundToInt() },
-            )
-            if (weights.isEmpty()) {
-                EmptyLine(stringResource(R.string.weights_empty))
-            } else {
-                WeightCard(weights = weights, onOpenHistory = { weightHistory = true })
+            Section(title = stringResource(R.string.travel_title)) {
+                ListItem(
+                    headlineContent = {
+                        Text(stringResource(R.string.travel_row_title), fontWeight = FontWeight.SemiBold)
+                    },
+                    supportingContent = { Text(stringResource(R.string.travel_row_desc)) },
+                    leadingContent = { IconTile(Icons.Outlined.Flight) },
+                    modifier = Modifier.clickable(onClick = onOpenTravel),
+                    colors = settingsRowColors(),
+                )
             }
-
-            SectionTitle(stringResource(R.string.lab_results_title))
-            LabSummaryCard(labResults = labResults, onOpen = onOpenLabs)
-            SectionTitle(stringResource(R.string.travel_title))
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.travel_row_title)) },
-                supportingContent = { Text(stringResource(R.string.travel_row_desc)) },
-                leadingContent = { Icon(Icons.Outlined.Flight, contentDescription = null) },
-                modifier = Modifier.clickable(onClick = onOpenTravel),
-                colors = settingsRowColors(),
-            )
-            Spacer(Modifier.height(24.dp))
         }
     }
 
@@ -407,84 +391,38 @@ fun CareContent(
             onDelete = onDeleteWeight,
         )
     }
-    editLab?.let { editing ->
-        LabResultEditorSheet(
-            editing = editing,
-            results = labResults,
-            onDismiss = { editLab = null },
-            onSave = onSaveLabResult,
-            onDelete = onDeleteLabResult,
+    editAppointment?.let { editing ->
+        AppointmentEditorSheet(
+            initial = editing.item,
+            onDismiss = { editAppointment = null },
+            onSave = { onSaveAppointment(it); requestPermissionIfNeeded(it.remindersEnabled && it.at >= current) },
+            onDelete = onDeleteAppointment,
         )
     }
-}
-
-/**
- * Lab results summary: latest panel and tests outside the lab's reference values;
- * the detail is in the [LabsScreen] sub-screen.
- */
-@Composable
-private fun LabSummaryCard(labResults: List<LabResult>, onOpen: () -> Unit) {
-    val histories = remember(labResults) { labHistories(labResults) }
-    val latest = labResults.maxOfOrNull { it.date }
-    val outside = histories.values.count { it.first().status() != null }
-    Card(
-        onClick = onOpen,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Biotech, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = if (latest == null) stringResource(R.string.lab_results_empty)
-                    else stringResource(R.string.lab_summary_latest, DateFormats.dayMonthYear(latest)),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                if (histories.isNotEmpty()) {
-                    Text(
-                        text = pluralStringResource(R.plurals.lab_summary_tests, histories.size, histories.size),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (outside > 0) {
-                    Text(
-                        text = pluralStringResource(R.plurals.lab_summary_outside, outside, outside),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            }
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null)
-        }
+    editVaccination?.let { editing ->
+        VaccinationEditorSheet(
+            initial = editing.item,
+            onDismiss = { editVaccination = null },
+            onSave = { onSaveVaccination(it); requestPermissionIfNeeded(it.reminderEnabled) },
+            onDelete = onDeleteVaccination,
+        )
     }
-}
-
-/** "Adherence 30 d: 26/28 doses (93 %)", or null while no dose has been confirmed. */
-@Composable
-private fun adherenceStatus(medication: Medication, logs: List<DoseLog>): String? {
-    val result = adherence(medication, logs, today().minus(ADHERENCE_DAYS - 1, DateTimeUnit.DAY), now())
-    // Without any answer, "0 %" would suggest missed doses.
-    if (result.expected == 0 || result.taken + result.missed == 0) return null
-    val percent = (result.taken * 100.0 / result.expected).roundToInt()
-    return pluralStringResource(
-        R.plurals.treatment_adherence,
-        result.expected,
-        result.taken,
-        result.expected,
-        percent,
+    LabSheets(
+        results = labResults,
+        histories = labHistories,
+        detail = labDetail,
+        onDetail = { labDetail = it },
+        editing = editLab,
+        onEditing = { editLab = it },
+        onSave = onSaveLabResult,
+        onDelete = onDeleteLabResult,
     )
 }
 
 @Composable
 private fun PermissionCard(onGrant: () -> Unit) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -505,67 +443,23 @@ private fun PermissionCard(onGrant: () -> Unit) {
     }
 }
 
+/** Whether an item has a reminder. */
 @Composable
-internal fun SectionTitle(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+internal fun ReminderBell(enabled: Boolean) {
+    Icon(
+        if (enabled) Icons.Outlined.NotificationsActive else Icons.Outlined.NotificationsOff,
+        contentDescription = stringResource(if (enabled) R.string.reminder_enabled else R.string.reminder_off),
+        tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
     )
 }
 
 @Composable
-internal fun SectionHeader(title: String, addLabel: String, onAdd: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.padding(start = 16.dp, end = 4.dp, top = 16.dp),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = onAdd) {
-            Icon(Icons.Outlined.Add, contentDescription = addLabel, tint = MaterialTheme.colorScheme.primary)
-        }
-    }
-}
-
-@Composable
-internal fun EmptyLine(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-    )
-}
-
-@Composable
-private fun ScheduledRow(
-    icon: ImageVector,
-    title: String,
-    schedule: ReminderSchedule,
-    onClick: () -> Unit,
-    extra: String? = null,
-) {
+private fun CheckupRow(checkup: Checkup, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = {
-            Text(listOfNotNull(scheduleStatus(schedule), extra).joinToString("\n"))
-        },
-        leadingContent = { Icon(icon, contentDescription = null) },
-        trailingContent = {
-            Icon(
-                if (schedule.enabled) Icons.Outlined.NotificationsActive else Icons.Outlined.NotificationsOff,
-                contentDescription = stringResource(
-                    if (schedule.enabled) R.string.reminder_enabled else R.string.reminder_off
-                ),
-                tint = if (schedule.enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-            )
-        },
+        headlineContent = { Text(checkup.title(), fontWeight = FontWeight.SemiBold) },
+        supportingContent = { Text(scheduleStatus(checkup.schedule)) },
+        leadingContent = { IconTile(checkup.type.icon) },
+        trailingContent = { ReminderBell(checkup.schedule.enabled) },
         modifier = Modifier.clickable(onClick = onClick),
         colors = settingsRowColors(),
     )
@@ -598,6 +492,7 @@ private fun ExamRow(exam: Exam, upcoming: Boolean, onClick: () -> Unit) {
         headlineContent = {
             Text(
                 text = "${stringResource(exam.type.labelRes)} · ${dateTimeLabel(exam.at)}",
+                fontWeight = FontWeight.SemiBold,
                 color = if (upcoming) Color.Unspecified else muted,
             )
         },
@@ -610,22 +505,10 @@ private fun ExamRow(exam: Exam, upcoming: Boolean, onClick: () -> Unit) {
             }
         },
         leadingContent = {
-            Icon(
-                Icons.Outlined.MedicalServices,
-                contentDescription = null,
-                tint = if (upcoming) LocalContentColor.current else muted,
-            )
+            IconTile(Icons.Outlined.MedicalServices, if (upcoming) MaterialTheme.colorScheme.primary else muted)
         },
         trailingContent = if (!upcoming) null else {
-            {
-                Icon(
-                    if (exam.remindersEnabled) Icons.Outlined.NotificationsActive else Icons.Outlined.NotificationsOff,
-                    contentDescription = stringResource(
-                        if (exam.remindersEnabled) R.string.reminder_enabled else R.string.reminder_off
-                    ),
-                    tint = if (exam.remindersEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                )
-            }
+            { ReminderBell(exam.remindersEnabled) }
         },
         modifier = Modifier.clickable(onClick = onClick),
         colors = settingsRowColors(),

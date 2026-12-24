@@ -29,6 +29,7 @@ Os seus dados de saúde ficam no seu celular.
 - **Relatório para o médico (PDF)**: resumo do período, sintomas, tratamentos com adesão e últimos exames de sangue com as faixas de referência do laboratório.
 
 ### Cuidados
+- **A seguir**: próximas doses, pedidos, exames, etapas de preparo, consultas e vacinas em uma única linha do tempo. Cada tratamento mostra o estoque e as doses dos últimos 30 dias, e cada resultado sua posição nos valores do laboratório.
 - **Tratamentos**: medicamentos usuais para DII, lembretes, "tomado / esquecido" pela notificação, adesão e alertas de reposição.
 - **Exames de sangue e de fezes** agendados com lembretes.
 - **Colonoscopia e retossigmoidoscopia**: data do exame, dieta sem resíduos e doses do preparo intestinal conforme prescritas pelo seu médico, consulta de anestesia. Um lembrete para cada etapa.

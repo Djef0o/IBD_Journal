@@ -13,12 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Medication
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -51,6 +47,9 @@ import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.domain.totalDays
 import fr.ibdjournal.app.domain.totalMg
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.DividedRows
+import fr.ibdjournal.app.ui.IconTile
+import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.ui.formatDecimal
 import fr.ibdjournal.app.ui.settings.settingsRowColors
 import kotlin.math.roundToLong
@@ -103,19 +102,19 @@ internal fun SteroidSection(
             .let { (now, rest) -> now.sortedByDescending { it.start } to rest.sortedByDescending { it.start } }
     }
 
-    SectionHeader(
+    Section(
         title = stringResource(R.string.steroid_title),
         addLabel = stringResource(R.string.steroid_add),
         onAdd = { editing = Editing(null) },
-    )
-    if (courses.isEmpty()) {
-        EmptyLine(stringResource(R.string.steroid_empty))
-    }
-    active.forEach { course ->
-        ActiveSteroidCard(course = course, onClick = { editing = Editing(course) })
-    }
-    others.forEach { course ->
-        SteroidRow(course = course, upcoming = course.start > today, onClick = { editing = Editing(course) })
+        emptyText = if (courses.isEmpty()) stringResource(R.string.steroid_empty) else null,
+    ) {
+        DividedRows(active + others) { course ->
+            if (course in active) {
+                ActiveSteroid(course = course, onClick = { editing = Editing(course) })
+            } else {
+                SteroidRow(course = course, upcoming = course.start > today, onClick = { editing = Editing(course) })
+            }
+        }
     }
 
     editing?.let { current ->
@@ -130,21 +129,15 @@ internal fun SteroidSection(
 
 /** Course under way: today's dose, cumulative dose, planned end and total. */
 @Composable
-private fun ActiveSteroidCard(course: SteroidCourse, onClick: () -> Unit) {
+private fun ActiveSteroid(course: SteroidCourse, onClick: () -> Unit) {
     val today = today()
-    Card(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Medication, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(12.dp))
-                Text(course.drug, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            }
+        IconTile(Icons.Outlined.Medication)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(course.drug, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
             Text(
                 text = stringResource(R.string.steroid_today_dose, formatMg(course.doseOn(today) ?: 0.0)),
                 style = MaterialTheme.typography.headlineSmall,
@@ -183,7 +176,7 @@ private fun ActiveSteroidCard(course: SteroidCourse, onClick: () -> Unit) {
 private fun SteroidRow(course: SteroidCourse, upcoming: Boolean, onClick: () -> Unit) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     ListItem(
-        headlineContent = { Text(course.drug) },
+        headlineContent = { Text(course.drug, fontWeight = FontWeight.SemiBold) },
         supportingContent = {
             Column {
                 Text(
@@ -199,7 +192,7 @@ private fun SteroidRow(course: SteroidCourse, upcoming: Boolean, onClick: () -> 
                 if (course.note.isNotBlank()) Text(course.note, color = muted)
             }
         },
-        leadingContent = { Icon(Icons.Outlined.Medication, contentDescription = null) },
+        leadingContent = { IconTile(Icons.Outlined.Medication) },
         modifier = Modifier.clickable(onClick = onClick),
         colors = settingsRowColors(),
     )

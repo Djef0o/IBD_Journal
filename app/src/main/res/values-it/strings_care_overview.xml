@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Care tab: what comes next, and treatment stock -->
+    <string name="upcoming_title">In arrivo</string>
+    <string name="upcoming_tomorrow">Domani</string>
+    <plurals name="upcoming_in_days">
+        <item quantity="one">Tra %1$d giorno</item>
+        <item quantity="many">Tra %1$d giorni</item>
+        <item quantity="other">Tra %1$d giorni</item>
+    </plurals>
+    <string name="stock_runs_out">Finisce il %1$s</string>
+</resources>

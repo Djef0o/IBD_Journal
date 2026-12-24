@@ -73,14 +73,23 @@ data class Adherence(val expected: Int, val taken: Int, val missed: Int) {
 }
 
 fun adherence(medication: Medication, logs: List<DoseLog>, from: LocalDate, until: LocalDateTime): Adherence {
-    val due = medication.schedule.occurrencesBetween(from, until.date)
-        .filter { it <= until }
-        .map { it.toEpochMillis() }
-        .toSet()
-    val answered = logs.filter { it.medicationId == medication.id && it.scheduledAt in due }
+    val answers = doseAnswers(medication, logs, from, until)
     return Adherence(
-        expected = due.size,
-        taken = answered.count { it.status == DoseStatus.TAKEN },
-        missed = answered.count { it.status == DoseStatus.MISSED },
+        expected = answers.size,
+        taken = answers.count { it == DoseStatus.TAKEN },
+        missed = answers.count { it == DoseStatus.MISSED },
     )
+}
+
+/** Answer given to each dose scheduled from [from] through [until] inclusive, in order; null without one. */
+fun doseAnswers(
+    medication: Medication,
+    logs: List<DoseLog>,
+    from: LocalDate,
+    until: LocalDateTime,
+): List<DoseStatus?> {
+    val statuses = logs.filter { it.medicationId == medication.id }.associateBy({ it.scheduledAt }, { it.status })
+    return medication.schedule.occurrencesBetween(from, until.date)
+        .filter { it <= until }
+        .map { statuses[it.toEpochMillis()] }
 }

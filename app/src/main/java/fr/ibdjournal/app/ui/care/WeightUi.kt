@@ -4,20 +4,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -71,49 +62,42 @@ private val newestWeightFirst: Comparator<Weight> =
     compareByDescending<Weight> { it.date }.thenByDescending { it.id }
 
 /**
- * Care section card: latest weight, change since the previous weighing and the curve over
+ * Care section: latest weight, change since the previous weighing and the curve over
  * the chosen window. [weights] chronological, non-empty.
  */
 @Composable
-internal fun WeightCard(weights: List<Weight>, onOpenHistory: () -> Unit) {
+internal fun WeightSummary(weights: List<Weight>, onOpenHistory: () -> Unit) {
     val latest = weights.last()
     val previous = weights.getOrNull(weights.lastIndex - 1)
     val dates = remember(weights) { weights.map { it.date } }
     val values = remember(weights) { weights.map { it.kg } }
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(latest.display(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(latest.display(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(
+            text = stringResource(R.string.weight_latest, DateFormats.dayMonthYear(latest.date)),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (previous != null) {
+            val since = DateFormats.dayMonthYear(previous.date)
+            val amount = formatDelta(latest.kg - previous.kg)
             Text(
-                text = stringResource(R.string.weight_latest, DateFormats.dayMonthYear(latest.date)),
+                text = if (amount == null) stringResource(R.string.weight_unchanged, since)
+                else stringResource(R.string.weight_change, amount, since),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (previous != null) {
-                val since = DateFormats.dayMonthYear(previous.date)
-                val amount = formatDelta(latest.kg - previous.kg)
-                Text(
-                    text = if (amount == null) stringResource(R.string.weight_unchanged, since)
-                    else stringResource(R.string.weight_change, amount, since),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            PeriodTimeSeries(
-                dates = dates,
-                values = values,
-                formatValue = ::formatDecimal,
-                unit = "kg",
-                description = stringResource(R.string.weight_chart_description),
-            )
-            TextButton(onClick = onOpenHistory, modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(R.string.weight_history))
-            }
+        }
+        PeriodTimeSeries(
+            dates = dates,
+            values = values,
+            formatValue = ::formatDecimal,
+            unit = "kg",
+            description = stringResource(R.string.weight_chart_description),
+        )
+        TextButton(onClick = onOpenHistory, modifier = Modifier.align(Alignment.End)) {
+            Text(stringResource(R.string.weight_history))
         }
     }
 }

@@ -1,5 +1,6 @@
 package fr.ibdjournal.app.ui.care
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.Card
@@ -87,7 +89,7 @@ internal fun CareShortcuts(
         )
     }
 
-    BoxWithConstraints(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+    BoxWithConstraints {
         val titleWidth = (maxWidth - CARD_GAP) / 2 - CARD_PADDING - ADD_BUTTON_WIDTH
         if (longestTitle <= titleWidth) {
             Row(
@@ -120,7 +122,9 @@ private fun ShortcutCard(
     Card(
         onClick = onOpen,
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             modifier = Modifier.padding(start = CARD_PADDING),
@@ -129,7 +133,7 @@ private fun ShortcutCard(
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = onAdd) {

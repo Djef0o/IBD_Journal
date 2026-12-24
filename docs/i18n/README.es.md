@@ -29,6 +29,7 @@ Tus datos de salud permanecen en tu teléfono.
 - **Informe para el médico (PDF)**: resumen del periodo, síntomas, tratamientos con adherencia, últimos análisis de sangre con los rangos de referencia del laboratorio.
 
 ### Cuidados
+- **Próximamente**: próximas tomas, pedidos, análisis, pasos de las pruebas, citas y vacunas en una sola línea de tiempo. Cada tratamiento muestra sus existencias y las tomas de los últimos 30 días, y cada resultado su lugar en los valores de tu laboratorio.
 - **Tratamientos**: medicamentos habituales para la EII, recordatorios, «tomado / olvidado» desde la notificación, adherencia, alertas de reposición.
 - **Análisis de sangre y de heces** programados con recordatorios.
 - **Colonoscopia y rectosigmoidoscopia**: fecha del examen, dieta sin residuos y dosis de preparación intestinal según indique tu médico, consulta de anestesia. Un recordatorio para cada paso.
