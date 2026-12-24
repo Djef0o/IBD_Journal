@@ -167,6 +167,15 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) {
         }
     }
 
+    private fun refillFiredKey(id: Long) = intPreferencesKey("refill_fired_stock_$id")
+
+    /** Stock level the last "reorder" nudge fired at: one nudge per box, re-armed by a refill. */
+    suspend fun refillFiredStock(id: Long): Int? = dataStore.data.map { it[refillFiredKey(id)] }.first()
+
+    suspend fun setRefillFiredStock(id: Long, doses: Int) {
+        dataStore.edit { it[refillFiredKey(id)] = doses }
+    }
+
     /** Records that a reminder was just shown (used for diagnostics in settings). */
     suspend fun markReminderShown() {
         dataStore.edit { prefs -> prefs[KEY_LAST_REMINDER] = System.currentTimeMillis() }

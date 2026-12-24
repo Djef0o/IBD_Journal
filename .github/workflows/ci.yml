@@ -1,0 +1,93 @@
+name: CI
+
+# Regression gate for every push, pull request and version tag:
+#   unit: the shared-module unit tests (domain rules, backup, refill maths) plus any app tests.
+#   ui:   the instrumented Compose journey (app/src/androidTest) on a real emulator:
+#         onboarding, PIN, logging a stool, auto-lock, unlock, tabs.
+# A version tag therefore cannot be cut without both suites passing, and a failing
+# pull request is visible before it reaches main.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Unit tests (all modules)
+        run: ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-test-reports
+          path: |
+            */build/reports/tests/*
+            */build/test-results/*
+          retention-days: 14
+          if-no-files-found: ignore
+
+  ui:
+    # Hosted runners cannot run the emulator: the Linux fleet has no /dev/kvm (and emulator
+    # 37 refuses software CPU emulation), macOS runners die silently. The journey therefore
+    # runs on the maintainer's workstation, which has KVM and the AVD; when it is offline the
+    # job simply waits. Unit tests still gate every push from GitHub's own runners.
+    runs-on: [self-hosted, linux, kvm]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instrumented regression journey
+        env:
+          ANDROID_HOME: /home/djefoo/Android/Sdk
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          started=
+          if ! adb devices | grep -q '^emulator-'; then
+            started=1
+            nohup "$ANDROID_HOME/emulator/emulator" -avd Medium_Phone_API_37.0 \
+              -no-window -no-audio -no-boot-anim -no-snapshot > /tmp/emu_ci.log 2>&1 &
+          fi
+          adb wait-for-device
+          for i in $(seq 1 90); do
+            [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+            sleep 2
+          done
+          status=0
+          ./gradlew --no-daemon :app:connectedDebugAndroidTest || status=$?
+          if [ -n "$started" ]; then adb -s emulator-5554 emu kill 2>/dev/null || true; fi
+          exit "$status"
+
+      - name: Test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-test-reports
+          path: |
+            app/build/reports/androidTests/*
+            app/build/outputs/androidTest-results/*
+          retention-days: 14
+          if-no-files-found: ignore

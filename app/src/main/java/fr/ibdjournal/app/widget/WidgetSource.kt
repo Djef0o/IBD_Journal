@@ -30,9 +30,9 @@ import kotlinx.serialization.json.Json
 class WidgetSource @Inject constructor(
     @ApplicationContext private val context: Context,
     private val vault: Vault,
+    private val json: Json,
 ) {
     private val file = File(context.noBackupFilesDir, FILE_NAME)
-    private val json = Json { ignoreUnknownKeys = true }
     private val serializer = ListSerializer(DayStats.serializer())
     private val lock = Any()
 
@@ -74,6 +74,7 @@ class WidgetSource @Inject constructor(
 
     private companion object {
         const val FILE_NAME = "week_widget.bin"
-        const val KEPT_DAYS = 13
+        // 14 days: the current week plus the previous one, for the trend in the widget.
+        const val KEPT_DAYS = 14
     }
 }

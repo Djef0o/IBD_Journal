@@ -41,13 +41,7 @@ class WeekSummaryTest {
         assertEquals(today, week.days.last().date)
         // Nov 13 is outside the window.
         assertEquals(2, week.stools)
-        assertEquals(6.0, week.averageBristol)
         assertEquals(1, week.bloodDays)
-    }
-
-    @Test
-    fun noStoolMeansNoAverage() {
-        assertNull(weekView(emptyList(), today).averageBristol)
     }
 
     @Test

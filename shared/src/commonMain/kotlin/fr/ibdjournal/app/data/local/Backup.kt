@@ -39,64 +39,34 @@ suspend fun AppDatabase.snapshot(): BackupData = useReaderConnection { connectio
 suspend fun AppDatabase.restore(backup: BackupData) {
     useWriterConnection { connection ->
         connection.immediateTransaction {
-            mealDao().deleteAll()
-            stoolDao().deleteAll()
-            mealDao().insertAll(backup.meals.map { it.toMealEntity() })
-            stoolDao().insertAll(backup.stools.map { it.toStoolEntity() })
+            backup.meals.restoreInto(mealDao()::deleteAll, mealDao()::insertAll) { it.toMealEntity() }
+            backup.stools.restoreInto(stoolDao()::deleteAll, stoolDao()::insertAll) { it.toStoolEntity() }
             backup.profile?.let { profileDao().upsert(it.toProfileEntity()) }
-            backup.medications?.let { list ->
-                medicationDao().deleteAll()
-                medicationDao().insertAll(list.map { it.toMedicationEntity() })
-            }
-            backup.checkups?.let { list ->
-                checkupDao().deleteAll()
-                checkupDao().insertAll(list.map { it.toCheckupEntity() })
-            }
-            backup.labResults?.let { list ->
-                labResultDao().deleteAll()
-                labResultDao().insertAll(list.map { it.toLabResultEntity() })
-            }
-            backup.doseLogs?.let { list ->
-                doseLogDao().deleteAll()
-                doseLogDao().insertAll(list.map { it.toDoseLogEntity() })
-            }
-            backup.exams?.let { list ->
-                examDao().deleteAll()
-                examDao().insertAll(list.map { it.toExamEntity() })
-            }
-            backup.weights?.let { list ->
-                weightDao().deleteAll()
-                weightDao().insertAll(list.map { it.toWeightEntity() })
-            }
-            backup.flares?.let { list ->
-                flareDao().deleteAll()
-                flareDao().insertAll(list.map { it.toFlareEntity() })
-            }
-            backup.vaccinations?.let { list ->
-                vaccinationDao().deleteAll()
-                vaccinationDao().insertAll(list.map { it.toVaccinationEntity() })
-            }
-            backup.steroidCourses?.let { list ->
-                steroidCourseDao().deleteAll()
-                steroidCourseDao().insertAll(list.map { it.toSteroidCourseEntity() })
-            }
+            backup.medications.restoreInto(medicationDao()::deleteAll, medicationDao()::insertAll) { it.toMedicationEntity() }
+            backup.checkups.restoreInto(checkupDao()::deleteAll, checkupDao()::insertAll) { it.toCheckupEntity() }
+            backup.labResults.restoreInto(labResultDao()::deleteAll, labResultDao()::insertAll) { it.toLabResultEntity() }
+            backup.doseLogs.restoreInto(doseLogDao()::deleteAll, doseLogDao()::insertAll) { it.toDoseLogEntity() }
+            backup.exams.restoreInto(examDao()::deleteAll, examDao()::insertAll) { it.toExamEntity() }
+            backup.weights.restoreInto(weightDao()::deleteAll, weightDao()::insertAll) { it.toWeightEntity() }
+            backup.flares.restoreInto(flareDao()::deleteAll, flareDao()::insertAll) { it.toFlareEntity() }
+            backup.vaccinations.restoreInto(vaccinationDao()::deleteAll, vaccinationDao()::insertAll) { it.toVaccinationEntity() }
+            backup.steroidCourses.restoreInto(steroidCourseDao()::deleteAll, steroidCourseDao()::insertAll) { it.toSteroidCourseEntity() }
             backup.emergencyInfo?.let { emergencyDao().upsert(it.toEmergencyEntity()) }
-            backup.extraSymptoms?.let { list ->
-                extraSymptomDao().deleteAll()
-                extraSymptomDao().insertAll(list.map { it.toExtraSymptomEntity() })
-            }
-            backup.doctorQuestions?.let { list ->
-                doctorQuestionDao().deleteAll()
-                doctorQuestionDao().insertAll(list.map { it.toDoctorQuestionEntity() })
-            }
-            backup.appointments?.let { list ->
-                appointmentDao().deleteAll()
-                appointmentDao().insertAll(list.map { it.toAppointmentEntity() })
-            }
-            backup.wellbeing?.let { list ->
-                wellbeingDao().deleteAll()
-                wellbeingDao().insertAll(list.map { it.toWellbeingEntity() })
-            }
+            backup.extraSymptoms.restoreInto(extraSymptomDao()::deleteAll, extraSymptomDao()::insertAll) { it.toExtraSymptomEntity() }
+            backup.doctorQuestions.restoreInto(doctorQuestionDao()::deleteAll, doctorQuestionDao()::insertAll) { it.toDoctorQuestionEntity() }
+            backup.appointments.restoreInto(appointmentDao()::deleteAll, appointmentDao()::insertAll) { it.toAppointmentEntity() }
+            backup.wellbeing.restoreInto(wellbeingDao()::deleteAll, wellbeingDao()::insertAll) { it.toWellbeingEntity() }
         }
     }
+}
+
+/** Replaces a table with a backup section; a section absent from the backup leaves the table as is. */
+private suspend fun <M, E> List<M>?.restoreInto(
+    deleteAll: suspend () -> Unit,
+    insertAll: suspend (List<E>) -> Unit,
+    toEntity: (M) -> E,
+) {
+    val list = this ?: return
+    deleteAll()
+    insertAll(list.map(toEntity))
 }

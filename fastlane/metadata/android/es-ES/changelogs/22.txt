@@ -1,0 +1,1 @@
+Limpieza interna y nuevas pruebas de regresión automatizadas. Sin cambios visibles.

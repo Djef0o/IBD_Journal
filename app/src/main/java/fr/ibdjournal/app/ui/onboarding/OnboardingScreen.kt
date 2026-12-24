@@ -76,8 +76,8 @@ import fr.ibdjournal.app.ui.calendar.BristolIcon
 import fr.ibdjournal.app.ui.care.DatePickerDialogFor
 import fr.ibdjournal.app.ui.care.MedicationEditorSheet
 import fr.ibdjournal.app.ui.care.scheduleStatus
-import fr.ibdjournal.app.ui.emergency.DiagnosisSelector
-import fr.ibdjournal.app.ui.settings.SexSelector
+import fr.ibdjournal.app.ui.IconHeader
+import fr.ibdjournal.app.ui.ProfileFields
 import fr.ibdjournal.app.ui.settings.settingsRowColors
 import fr.ibdjournal.app.ui.security.SecuritySetupContent
 import fr.ibdjournal.app.ui.security.SecurityViewModel
@@ -233,18 +233,7 @@ fun OnboardingScreen(
 
 @Composable
 private fun StepHeader(icon: ImageVector, title: String, text: String) {
-    Icon(
-        imageVector = icon,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(56.dp),
-    )
-    Text(text = title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    IconHeader(icon = icon, title = title, text = text)
 }
 
 @Composable
@@ -287,35 +276,19 @@ private fun ProfileStep(
         title = stringResource(R.string.onboarding_profile_title),
         text = stringResource(R.string.onboarding_profile_text),
     )
-    OutlinedTextField(
-        value = firstName,
-        onValueChange = onFirstName,
-        label = { Text(stringResource(R.string.profile_first_name)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-        modifier = Modifier.fillMaxWidth(),
+    ProfileFields(
+        firstName = firstName,
+        lastName = lastName,
+        birthDate = birthDate,
+        notSetText = stringResource(R.string.profile_not_set),
+        onFirstName = onFirstName,
+        onLastName = onLastName,
+        onPickDate = { pickDate = true },
+        sex = sex,
+        onSex = onSex,
+        diagnosis = diagnosis,
+        onDiagnosis = onDiagnosis,
     )
-    OutlinedTextField(
-        value = lastName,
-        onValueChange = onLastName,
-        label = { Text(stringResource(R.string.profile_last_name)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-        modifier = Modifier.fillMaxWidth(),
-    )
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.profile_birth_date), style = MaterialTheme.typography.bodyLarge)
-            Text(
-                text = birthDate?.let(DateFormats::dayMonthYear) ?: stringResource(R.string.profile_not_set),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        TextButton(onClick = { pickDate = true }) { Text(stringResource(R.string.modify)) }
-    }
-    SexSelector(sex = sex, onChange = onSex)
-    DiagnosisSelector(diagnosis = diagnosis, onChange = onDiagnosis)
 
     if (pickDate) {
         DatePickerDialogFor(

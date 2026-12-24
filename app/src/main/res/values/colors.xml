@@ -8,4 +8,10 @@
     <color name="widget_accent">#2F6B57</color>
     <color name="widget_on_accent">#FFFFFF</color>
     <color name="widget_blood">#B3261E</color>
+    <color name="widget_track">#DDE3D6</color>
+    <!-- Same Bristol palette as the in-app stool chart (theme/BristolColors.kt). -->
+    <color name="widget_bristol_red">#D32F2F</color>
+    <color name="widget_bristol_brown">#8D6E63</color>
+    <color name="widget_bristol_green">#43A047</color>
+    <color name="widget_bristol_orange">#EF6C00</color>
 </resources>

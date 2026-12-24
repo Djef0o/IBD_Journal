@@ -37,9 +37,9 @@ class PendingActions @Inject constructor(
     private val profileRepository: ProfileRepository,
     private val diaryRepository: DiaryRepository,
     private val appPrefs: AppPrefs,
+    private val json: Json,
 ) {
     private val file = File(context.noBackupFilesDir, FILE_NAME)
-    private val json = Json { ignoreUnknownKeys = true }
     private val mutex = Mutex()
 
     @Serializable

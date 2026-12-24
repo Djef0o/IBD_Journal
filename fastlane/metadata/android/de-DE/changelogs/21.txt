@@ -1,0 +1,1 @@
+Widgets: Die Tagesquadrate sind ausgerichtet und die detaillierten Balken dicker. Behoben: Nachbestell-Hinweise richten sich jetzt nach dem gezählten Vorrat und der Dosierung – ein Hinweis pro Packung.

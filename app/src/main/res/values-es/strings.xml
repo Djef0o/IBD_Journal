@@ -6,7 +6,6 @@
     <string name="today">Hoy</string>
     <string name="previous">Anterior</string>
     <string name="next">Siguiente</string>
-    <string name="swipe_hint">Desliza horizontalmente para cambiar la vista</string>
 
     <!-- Comidas -->
     <string name="meal_breakfast">Desayuno</string>
@@ -23,32 +22,21 @@
     <string name="add_photo">Añadir una foto</string>
     <string name="remove_photo">Quitar la foto</string>
     <string name="scan_barcode">Escanear un código de barras</string>
-    <string name="no_photo">No hay ninguna comida registrada para este momento.</string>
     <string name="edit">Editar</string>
-    <string name="add_meal_hint">Toca para añadir esta comida</string>
-    <string name="open_day">Abrir</string>
-    <string name="stool_count">%1$d deposición(es)</string>
     <string name="empty_day">No hay entradas para este día.</string>
 
     <!-- Deposiciones -->
-    <string name="stools">Deposición</string>
-    <string name="add_stool">Añadir una deposición</string>
-    <string name="add_stool_hint">Toca para añadir una deposición</string>
     <string name="new_stool">Nueva deposición</string>
     <string name="edit_stool">Editar la deposición</string>
     <string name="hour">Hora</string>
-    <string name="tap_to_modify">Toca para editar &gt;</string>
-    <string name="bristol_scale">Escala de Bristol</string>
     <string name="stool_type_question">¿Qué tipo de deposición es?</string>
     <string name="blood_presence">Presencia de sangre</string>
     <string name="mucus_presence">Presencia de moco</string>
     <string name="pain">Dolor</string>
     <string name="fatigue">Cansancio</string>
-    <string name="level_hint">0 = nada • 5 = abundante</string>
     <string name="level_hint_pain">0 = ninguno • 5 = muy intenso</string>
     <string name="level_hint_fatigue">0 = en forma • 5 = agotado</string>
     <string name="stool_comment_hint">Comentario libre…</string>
-    <string name="no_stools">No hay deposiciones registradas.</string>
     <string name="stool_recorded_format">¡Deposición de tipo %1$d registrada!</string>
     <string name="stool_recorded_type_0">¡Registrado: sin deposición (tipo 0)!</string>
     <string name="stool_type_0">Tipo 0</string>
@@ -72,7 +60,6 @@
     <string name="nutriscore">Nutri-Score %1$s</string>
     <string name="use_barcode_anyway">Continuar con este código de barras</string>
     <string name="scan_again">Escanear de nuevo</string>
-    <string name="scan_error">Error al escanear. Inténtalo de nuevo.</string>
     <string name="camera_permission_needed">Se necesita permiso de cámara para escanear un código de barras.</string>
     <string name="grant_permission">Permitir la cámara</string>
 
@@ -110,24 +97,18 @@
     <!-- Panel -->
     <string name="home_greeting">Hola</string>
     <string name="home_today">Hoy</string>
-    <string name="home_stat_stools">deposiciones</string>
-    <string name="home_stat_meals">comida anotada</string>
     <string name="home_stat_bristol">Bristol med.</string>
     <string name="home_action_meal">Comida</string>
     <string name="home_action_meal_sub">Foto o código de barras</string>
     <string name="home_action_stool">Deposición</string>
     <string name="home_action_stool_sub">En 2 toques</string>
     <string name="home_feed">Resumen del día</string>
-    <string name="home_see_all">Ver todo</string>
     <string name="home_empty">Aún no hay nada anotado. Toca una acción de arriba.</string>
     <string name="home_week">Esta semana</string>
-    <string name="home_week_stools">deposiciones</string>
     <string name="home_week_meals">comidas</string>
     <string name="home_reminder">Próximo recordatorio · %1$s</string>
     <string name="home_reminder_sub">Todos los días</string>
-    <string name="home_details">Detalles</string>
     <string name="home_calm">Tranquilo por ahora</string>
-    <string name="home_no_data">Aún no hay datos</string>
 
     <!-- Registro rápido -->
     <string name="quick_stool_title">Nueva deposición</string>
@@ -140,14 +121,11 @@
     <string name="history_avg">Bristol med. %1$s</string>
     <string name="history_recent">Últimos días</string>
     <string name="history_no_entry">Sin entradas</string>
-    <string name="history_open_calendar">Vista detallada</string>
     <string name="history_legend">Bristol</string>
     <string name="history_chart_caption">Deposiciones por día · últimos 7 días</string>
     <string name="history_legend_note">Verde = deposiciones normales · naranja = blandas o líquidas</string>
     <string name="history_count_legend">Número = deposiciones del día</string>
     <string name="history_day_last_type">la última de tipo %1$d</string>
-    <string name="history_day_detail">Detalle del día</string>
-    <string name="history_no_data">No hay datos este mes</string>
 
     <!-- Tendencias -->
     <string name="analysis_title">Tendencias</string>
@@ -223,10 +201,8 @@
     <string name="bristol_desc_7">Líquido</string>
     <string name="last_reminder">Último recordatorio</string>
     <string name="last_reminder_never">Aún no se ha mostrado ningún recordatorio</string>
-    <string name="battery_title">Recordatorios en segundo plano</string>
     <string name="battery_warning">El sistema puede retrasar el recordatorio cuando la app está congelada en segundo plano.</string>
     <string name="battery_grant">Permitir</string>
-    <string name="battery_exempt">Permitido</string>
     <string name="today_at">Hoy a las %1$s</string>
     <string name="yesterday_at">Ayer a las %1$s</string>
     <string name="day_journal">Diario</string>

@@ -9,8 +9,15 @@ import androidx.room.Transaction
 import fr.ibdjournal.app.data.model.DoseStatus
 import kotlinx.coroutines.flow.Flow
 
+/** [insertAll] shared by every DAO: backup restore only. */
 @Dao
-interface MealDao {
+interface BulkDao<E> {
+    @Insert
+    suspend fun insertAll(items: List<E>)
+}
+
+@Dao
+interface MealDao : BulkDao<MealEntity> {
 
     @Transaction
     @Query(
@@ -28,15 +35,12 @@ interface MealDao {
     @Query("SELECT * FROM meals")
     suspend fun getAll(): List<MealEntity>
 
-    @Insert
-    suspend fun insertAll(meals: List<MealEntity>)
-
     @Query("DELETE FROM meals")
     suspend fun deleteAll()
 }
 
 @Dao
-interface StoolDao {
+interface StoolDao : BulkDao<StoolEntity> {
 
     /** Chronological order: the UI displays stools in this order, without re-sorting. */
     @Query("SELECT * FROM stools WHERE dateEpochDay BETWEEN :fromEpochDay AND :toEpochDay ORDER BY dateEpochDay, createdAt")
@@ -56,9 +60,6 @@ interface StoolDao {
 
     @Query("SELECT * FROM stools")
     suspend fun getAll(): List<StoolEntity>
-
-    @Insert
-    suspend fun insertAll(stools: List<StoolEntity>)
 
     @Query("DELETE FROM stools")
     suspend fun deleteAll()
@@ -88,7 +89,7 @@ interface ProfileDao {
 }
 
 @Dao
-interface MedicationDao {
+interface MedicationDao : BulkDao<MedicationEntity> {
 
     @Query("SELECT * FROM medications ORDER BY name COLLATE NOCASE, createdAt")
     fun observeAll(): Flow<List<MedicationEntity>>
@@ -109,15 +110,12 @@ interface MedicationDao {
     @Query("DELETE FROM medications WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Insert
-    suspend fun insertAll(medications: List<MedicationEntity>)
-
     @Query("DELETE FROM medications")
     suspend fun deleteAll()
 }
 
 @Dao
-interface CheckupDao {
+interface CheckupDao : BulkDao<CheckupEntity> {
 
     @Query("SELECT * FROM checkups ORDER BY startDateEpochDay, hour, minute")
     fun observeAll(): Flow<List<CheckupEntity>>
@@ -125,24 +123,18 @@ interface CheckupDao {
     @Query("SELECT * FROM checkups")
     suspend fun getAll(): List<CheckupEntity>
 
-    @Query("SELECT * FROM checkups WHERE id = :id")
-    suspend fun get(id: Long): CheckupEntity?
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(checkup: CheckupEntity): Long
 
     @Query("DELETE FROM checkups WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Insert
-    suspend fun insertAll(checkups: List<CheckupEntity>)
-
     @Query("DELETE FROM checkups")
     suspend fun deleteAll()
 }
 
 @Dao
-interface LabResultDao {
+interface LabResultDao : BulkDao<LabResultEntity> {
 
     @Query("SELECT * FROM lab_results ORDER BY dateEpochDay, id")
     fun observeAll(): Flow<List<LabResultEntity>>
@@ -156,15 +148,12 @@ interface LabResultDao {
     @Query("DELETE FROM lab_results WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Insert
-    suspend fun insertAll(results: List<LabResultEntity>)
-
     @Query("DELETE FROM lab_results")
     suspend fun deleteAll()
 }
 
 @Dao
-interface DoseLogDao {
+interface DoseLogDao : BulkDao<DoseLogEntity> {
 
     @Query("SELECT * FROM dose_logs ORDER BY scheduledAt")
     fun observeAll(): Flow<List<DoseLogEntity>>
@@ -185,15 +174,12 @@ interface DoseLogDao {
     @Query("DELETE FROM dose_logs WHERE medicationId = :medicationId")
     suspend fun deleteForMedication(medicationId: Long)
 
-    @Insert
-    suspend fun insertAll(logs: List<DoseLogEntity>)
-
     @Query("DELETE FROM dose_logs")
     suspend fun deleteAll()
 }
 
 @Dao
-interface WeightDao {
+interface WeightDao : BulkDao<WeightEntity> {
 
     @Query("SELECT * FROM weights ORDER BY dateEpochDay, id")
     fun observeAll(): Flow<List<WeightEntity>>
@@ -206,9 +192,6 @@ interface WeightDao {
 
     @Query("DELETE FROM weights WHERE id = :id")
     suspend fun deleteById(id: Long)
-
-    @Insert
-    suspend fun insertAll(weights: List<WeightEntity>)
 
     @Query("DELETE FROM weights")
     suspend fun deleteAll()

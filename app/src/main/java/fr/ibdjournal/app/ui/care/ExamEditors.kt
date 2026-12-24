@@ -166,15 +166,11 @@ private fun PreparationEditor(exam: Exam, onChange: (Exam) -> Unit) {
                     Hint(stringResource(R.string.exam_diet_start, DateFormats.weekdayDayMonth(start)))
                 }
             }
-            IconButton(
-                onClick = { onChange(exam.copy(dietDays = exam.dietDays - 1)) },
-                enabled = exam.dietDays > 0,
-            ) { Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.decrease)) }
-            Text(exam.dietDays.toString(), style = MaterialTheme.typography.titleMedium)
-            IconButton(
-                onClick = { onChange(exam.copy(dietDays = exam.dietDays + 1)) },
-                enabled = exam.dietDays < MAX_DIET_DAYS,
-            ) { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.increase)) }
+                CounterRow(
+                    value = exam.dietDays,
+                    range = 0..MAX_DIET_DAYS,
+                    onChange = { onChange(exam.copy(dietDays = it)) },
+                )
         }
         OptionalDateTimeField(
             label = stringResource(R.string.exam_step_prep_first),
@@ -275,11 +271,3 @@ private fun DateTimePicker(initial: LocalDateTime, onDismiss: () -> Unit, onPick
     }
 }
 
-@Composable
-private fun Hint(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}

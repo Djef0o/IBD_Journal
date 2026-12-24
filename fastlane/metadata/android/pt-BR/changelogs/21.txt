@@ -1,0 +1,1 @@
+Widgets: quadrados dos dias alinhados e barras mais grossas na vista detalhada. Corrigido: os avisos de encomenda agora seguem o stock contado e a posologia — um aviso por caixa.

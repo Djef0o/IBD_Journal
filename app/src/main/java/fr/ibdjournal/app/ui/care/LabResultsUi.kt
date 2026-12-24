@@ -444,7 +444,7 @@ private fun LabTableCell(result: LabResult?, onClick: (LabResult) -> Unit) {
 
 // --- Entry ---
 
-private val LabQualifier.symbol: String
+internal val LabQualifier.symbol: String
     get() = when (this) {
         LabQualifier.EXACT -> "="
         LabQualifier.BELOW -> "<"
@@ -534,7 +534,6 @@ internal fun LabResultEditorSheet(
     // Lab reference values printed on the report, optional.
     var lowText by remember { mutableStateOf(boundText((initial ?: source)?.referenceLow)) }
     var highText by remember { mutableStateOf(boundText((initial ?: source)?.referenceHigh)) }
-    var pickDate by remember { mutableStateOf(false) }
     val value = parseLabValue(valueText)
     val invalid = valueText.isNotBlank() && value == null
     val low = parseLabBound(lowText)
@@ -592,18 +591,12 @@ internal fun LabResultEditorSheet(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.lab_result_date), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    DateFormats.dayMonthYear(date),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            TextButton(onClick = { pickDate = true }) { Text(stringResource(R.string.modify)) }
-        }
+        EditorDateRow(
+            label = stringResource(R.string.lab_result_date),
+            date = date,
+            maxDate = today(),
+            onPick = { date = it },
+        )
         Text(stringResource(R.string.lab_result_reference_title), style = MaterialTheme.typography.bodyLarge)
         Text(
             // The laboratory may have changed: say where the values come from.
@@ -644,42 +637,30 @@ internal fun LabResultEditorSheet(
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (initial != null) {
-                TextButton(onClick = { onDelete(initial); onDismiss() }) {
-                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
-                }
-            }
-            Spacer(Modifier.weight(1f))
-            Button(
-                onClick = {
-                    if (value != null && canSave) {
-                        val base = initial ?: LabResult(test = test, value = value, date = date)
-                        onSave(
-                            base.copy(
-                                test = test,
-                                value = value,
-                                date = date,
-                                note = note.trim(),
-                                qualifier = qualifier,
-                                referenceLow = low,
-                                referenceHigh = high,
-                            )
+        EditorFooter(
+            canDelete = initial != null,
+            canSave = canSave,
+            onDelete = {
+                if (initial != null) onDelete(initial)
+                onDismiss()
+            },
+            onSave = {
+                if (value != null && canSave) {
+                    val base = initial ?: LabResult(test = test, value = value, date = date)
+                    onSave(
+                        base.copy(
+                            test = test,
+                            value = value,
+                            date = date,
+                            note = note.trim(),
+                            qualifier = qualifier,
+                            referenceLow = low,
+                            referenceHigh = high,
                         )
-                    }
-                    onDismiss()
-                },
-                enabled = canSave,
-            ) { Text(stringResource(R.string.save)) }
-        }
-    }
-
-    if (pickDate) {
-        DatePickerDialogFor(
-            initial = date,
-            maxDate = today(),
-            onDismiss = { pickDate = false },
-            onPick = { date = it },
+                    )
+                }
+                onDismiss()
+            },
         )
     }
 }
@@ -788,11 +769,7 @@ internal fun LabResultDetailSheet(
                 )
             }
         }
-        FilledTonalButton(onClick = onAdd, modifier = Modifier.align(Alignment.End)) {
-            Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.add))
-        }
+        AddButton(onClick = onAdd, modifier = Modifier.align(Alignment.End))
     }
 }
 

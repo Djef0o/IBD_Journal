@@ -6,7 +6,6 @@
     <string name="today">Heute</string>
     <string name="previous">Zurück</string>
     <string name="next">Weiter</string>
-    <string name="swipe_hint">Horizontal wischen, um die Ansicht zu wechseln</string>
 
     <!-- Mahlzeiten -->
     <string name="meal_breakfast">Frühstück</string>
@@ -23,32 +22,21 @@
     <string name="add_photo">Foto hinzufügen</string>
     <string name="remove_photo">Foto entfernen</string>
     <string name="scan_barcode">Barcode scannen</string>
-    <string name="no_photo">Für diesen Zeitpunkt ist keine Mahlzeit eingetragen.</string>
     <string name="edit">Bearbeiten</string>
-    <string name="add_meal_hint">Tippen, um diese Mahlzeit hinzuzufügen</string>
-    <string name="open_day">Öffnen</string>
-    <string name="stool_count">%1$d Stuhlgang/-gänge</string>
     <string name="empty_day">Keine Einträge für diesen Tag.</string>
 
     <!-- Stuhlgang -->
-    <string name="stools">Stuhlgang</string>
-    <string name="add_stool">Stuhlgang hinzufügen</string>
-    <string name="add_stool_hint">Tippen, um einen Stuhlgang hinzuzufügen</string>
     <string name="new_stool">Neuer Stuhlgang</string>
     <string name="edit_stool">Stuhlgang bearbeiten</string>
     <string name="hour">Uhrzeit</string>
-    <string name="tap_to_modify">Zum Bearbeiten tippen &gt;</string>
-    <string name="bristol_scale">Bristol-Stuhlformen-Skala</string>
     <string name="stool_type_question">Welche Stuhlform?</string>
     <string name="blood_presence">Blut im Stuhl</string>
     <string name="mucus_presence">Schleim im Stuhl</string>
     <string name="pain">Schmerzen</string>
     <string name="fatigue">Erschöpfung</string>
-    <string name="level_hint">0 = keins • 5 = sehr viel</string>
     <string name="level_hint_pain">0 = keine • 5 = sehr stark</string>
     <string name="level_hint_fatigue">0 = fit • 5 = erschöpft</string>
     <string name="stool_comment_hint">Freier Kommentar…</string>
-    <string name="no_stools">Kein Stuhlgang eingetragen.</string>
     <string name="stool_recorded_format">Stuhlgang Typ %1$d gespeichert!</string>
     <string name="stool_recorded_type_0">Kein Stuhlgang (Typ 0) gespeichert!</string>
     <string name="stool_type_0">Typ 0</string>
@@ -72,7 +60,6 @@
     <string name="nutriscore">Nutri-Score %1$s</string>
     <string name="use_barcode_anyway">Mit diesem Barcode fortfahren</string>
     <string name="scan_again">Erneut scannen</string>
-    <string name="scan_error">Fehler beim Scannen. Versuche es erneut.</string>
     <string name="camera_permission_needed">Zum Scannen eines Barcodes wird die Kameraberechtigung benötigt.</string>
     <string name="grant_permission">Kamera erlauben</string>
 
@@ -110,24 +97,18 @@
     <!-- Übersicht -->
     <string name="home_greeting">Hallo</string>
     <string name="home_today">Heute</string>
-    <string name="home_stat_stools">Stuhlgänge</string>
-    <string name="home_stat_meals">Mahlzeit notiert</string>
     <string name="home_stat_bristol">Ø Bristol</string>
     <string name="home_action_meal">Mahlzeit</string>
     <string name="home_action_meal_sub">Foto oder Barcode</string>
     <string name="home_action_stool">Stuhlgang</string>
     <string name="home_action_stool_sub">In 2 Schritten</string>
     <string name="home_feed">Heutige Einträge</string>
-    <string name="home_see_all">Alle anzeigen</string>
     <string name="home_empty">Noch nichts eingetragen. Tippe oben auf eine Aktion.</string>
     <string name="home_week">Diese Woche</string>
-    <string name="home_week_stools">Stuhlgänge</string>
     <string name="home_week_meals">Mahlzeiten</string>
     <string name="home_reminder">Nächste Erinnerung · %1$s</string>
     <string name="home_reminder_sub">Täglich</string>
-    <string name="home_details">Details</string>
     <string name="home_calm">Bisher ruhig</string>
-    <string name="home_no_data">Noch keine Daten</string>
 
     <!-- Schnelleingabe -->
     <string name="quick_stool_title">Neuer Stuhlgang</string>
@@ -140,14 +121,11 @@
     <string name="history_avg">Ø Bristol %1$s</string>
     <string name="history_recent">Letzte Tage</string>
     <string name="history_no_entry">Kein Eintrag</string>
-    <string name="history_open_calendar">Detailansicht</string>
     <string name="history_legend">Bristol</string>
     <string name="history_chart_caption">Stuhlgänge pro Tag · letzte 7 Tage</string>
     <string name="history_legend_note">Grün = normaler Stuhl · Orange = weich oder flüssig</string>
     <string name="history_count_legend">Zahl = Stuhlgänge des Tages</string>
     <string name="history_day_last_type">letzter vom Typ %1$d</string>
-    <string name="history_day_detail">Tagesdetails</string>
-    <string name="history_no_data">Keine Daten in diesem Monat</string>
 
     <!-- Trends -->
     <string name="analysis_title">Trends</string>
@@ -218,10 +196,8 @@
     <string name="bristol_desc_7">Flüssig</string>
     <string name="last_reminder">Letzte Erinnerung</string>
     <string name="last_reminder_never">Bisher keine Erinnerung angezeigt</string>
-    <string name="battery_title">Erinnerungen im Hintergrund</string>
     <string name="battery_warning">Das System kann die Erinnerung verzögern, wenn die App im Hintergrund pausiert wird.</string>
     <string name="battery_grant">Erlauben</string>
-    <string name="battery_exempt">Erlaubt</string>
     <string name="today_at">Heute um %1$s</string>
     <string name="yesterday_at">Gestern um %1$s</string>
     <string name="day_journal">Tagebuch</string>

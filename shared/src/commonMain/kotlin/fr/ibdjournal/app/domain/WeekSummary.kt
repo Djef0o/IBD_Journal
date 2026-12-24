@@ -21,7 +21,7 @@ fun List<Stool>.dailyStats(): List<DayStats> = groupBy { it.date }.map { (date, 
 }.sortedBy { it.date }
 
 /** The 7 days ending on [today] (oldest first, empty days included), with their totals. */
-data class WeekView(val days: List<DayStats>, val stools: Int, val averageBristol: Double?, val bloodDays: Int)
+data class WeekView(val days: List<DayStats>, val stools: Int, val bloodDays: Int)
 
 fun weekView(stats: List<DayStats>, today: LocalDate): WeekView {
     val byDate = stats.associateBy { it.date }
@@ -33,7 +33,6 @@ fun weekView(stats: List<DayStats>, today: LocalDate): WeekView {
     return WeekView(
         days = days,
         stools = stools,
-        averageBristol = if (stools == 0) null else days.sumOf { it.bristolSum }.toDouble() / stools,
         bloodDays = days.count { it.blood },
     )
 }

@@ -6,7 +6,6 @@
     <string name="today">Hoje</string>
     <string name="previous">Anterior</string>
     <string name="next">Próximo</string>
-    <string name="swipe_hint">Deslize na horizontal para mudar a visualização</string>
 
     <!-- Refeições -->
     <string name="meal_breakfast">Café da manhã</string>
@@ -23,32 +22,21 @@
     <string name="add_photo">Adicionar foto</string>
     <string name="remove_photo">Remover foto</string>
     <string name="scan_barcode">Escanear código de barras</string>
-    <string name="no_photo">Nenhuma refeição registrada para este momento.</string>
     <string name="edit">Editar</string>
-    <string name="add_meal_hint">Toque para adicionar esta refeição</string>
-    <string name="open_day">Abrir</string>
-    <string name="stool_count">%1$d evacuação(ões)</string>
     <string name="empty_day">Nenhum registro para este dia.</string>
 
     <!-- Evacuações -->
-    <string name="stools">Evacuação</string>
-    <string name="add_stool">Adicionar evacuação</string>
-    <string name="add_stool_hint">Toque para adicionar uma evacuação</string>
     <string name="new_stool">Nova evacuação</string>
     <string name="edit_stool">Editar evacuação</string>
     <string name="hour">Hora</string>
-    <string name="tap_to_modify">Toque para editar &gt;</string>
-    <string name="bristol_scale">Escala de Bristol</string>
     <string name="stool_type_question">Qual é o tipo de fezes?</string>
     <string name="blood_presence">Presença de sangue</string>
     <string name="mucus_presence">Presença de muco</string>
     <string name="pain">Dor</string>
     <string name="fatigue">Cansaço</string>
-    <string name="level_hint">0 = nenhum • 5 = abundante</string>
     <string name="level_hint_pain">0 = nenhuma • 5 = muito forte</string>
     <string name="level_hint_fatigue">0 = disposto • 5 = exausto</string>
     <string name="stool_comment_hint">Comentário livre…</string>
-    <string name="no_stools">Nenhuma evacuação registrada.</string>
     <string name="stool_recorded_format">Evacuação tipo %1$d registrada!</string>
     <string name="stool_recorded_type_0">Sem evacuação (Tipo 0) registrado!</string>
     <string name="stool_type_0">Tipo 0</string>
@@ -72,7 +60,6 @@
     <string name="nutriscore">Nutri-Score %1$s</string>
     <string name="use_barcode_anyway">Continuar com este código de barras</string>
     <string name="scan_again">Escanear novamente</string>
-    <string name="scan_error">Erro ao escanear. Tente novamente.</string>
     <string name="camera_permission_needed">A permissão da câmera é necessária para escanear um código de barras.</string>
     <string name="grant_permission">Permitir câmera</string>
 
@@ -110,24 +97,18 @@
     <!-- Painel -->
     <string name="home_greeting">Olá</string>
     <string name="home_today">Hoje</string>
-    <string name="home_stat_stools">evacuações</string>
-    <string name="home_stat_meals">refeição registrada</string>
     <string name="home_stat_bristol">Bristol méd.</string>
     <string name="home_action_meal">Refeição</string>
     <string name="home_action_meal_sub">Foto ou código de barras</string>
     <string name="home_action_stool">Evacuação</string>
     <string name="home_action_stool_sub">Em 2 toques</string>
     <string name="home_feed">Registros do dia</string>
-    <string name="home_see_all">Ver tudo</string>
     <string name="home_empty">Nada registrado ainda. Toque em uma ação acima.</string>
     <string name="home_week">Esta semana</string>
-    <string name="home_week_stools">evacuações</string>
     <string name="home_week_meals">refeições</string>
     <string name="home_reminder">Próximo lembrete · %1$s</string>
     <string name="home_reminder_sub">Todos os dias</string>
-    <string name="home_details">Detalhes</string>
     <string name="home_calm">Tranquilo por enquanto</string>
-    <string name="home_no_data">Ainda sem dados</string>
 
     <!-- Registro rápido -->
     <string name="quick_stool_title">Nova evacuação</string>
@@ -140,14 +121,11 @@
     <string name="history_avg">Bristol méd. %1$s</string>
     <string name="history_recent">Últimos dias</string>
     <string name="history_no_entry">Nenhum registro</string>
-    <string name="history_open_calendar">Visão detalhada</string>
     <string name="history_legend">Bristol</string>
     <string name="history_chart_caption">Evacuações por dia · últimos 7 dias</string>
     <string name="history_legend_note">Verde = fezes normais · laranja = moles ou líquidas</string>
     <string name="history_count_legend">Número = evacuações do dia</string>
     <string name="history_day_last_type">a última de tipo %1$d</string>
-    <string name="history_day_detail">Detalhes do dia</string>
-    <string name="history_no_data">Nenhum dado neste mês</string>
 
     <!-- Tendências -->
     <string name="analysis_title">Tendências</string>
@@ -223,10 +201,8 @@
     <string name="bristol_desc_7">Líquidas</string>
     <string name="last_reminder">Último lembrete</string>
     <string name="last_reminder_never">Nenhum lembrete exibido ainda</string>
-    <string name="battery_title">Lembretes em segundo plano</string>
     <string name="battery_warning">O sistema pode atrasar o lembrete quando o app fica congelado em segundo plano.</string>
     <string name="battery_grant">Permitir</string>
-    <string name="battery_exempt">Permitido</string>
     <string name="today_at">Hoje às %1$s</string>
     <string name="yesterday_at">Ontem às %1$s</string>
     <string name="day_journal">Diário</string>

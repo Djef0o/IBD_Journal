@@ -33,9 +33,6 @@ data class WellbeingLink(val factor: WellbeingFactor, val days: Int, val badRate
 /** Minimum flagged days (with stools logged) before a link can appear. */
 const val MIN_WELLBEING_DAYS = 5
 
-/** Minimum gap above the baseline (share of days) to be reported. */
-private const val MIN_EXCESS = 0.2
-
 /**
  * Factors that came with bad days (liquid stool, blood, pain of 3 and above) clearly more often
  * than usual, most striking first. Only days with at least one stool logged are compared.

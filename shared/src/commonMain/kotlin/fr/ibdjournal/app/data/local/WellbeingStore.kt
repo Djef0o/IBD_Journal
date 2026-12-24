@@ -25,7 +25,7 @@ fun WellbeingEntity.toWellbeingDay() = WellbeingDay(LocalDate.fromEpochDays(date
 fun WellbeingDay.toWellbeingEntity() = WellbeingEntity(date.toEpochDays(), sleep, stress, mood, period)
 
 @Dao
-interface WellbeingDao {
+interface WellbeingDao : BulkDao<WellbeingEntity> {
     @Query("SELECT * FROM wellbeing ORDER BY dateEpochDay")
     fun observeAll(): Flow<List<WellbeingEntity>>
 
@@ -40,9 +40,6 @@ interface WellbeingDao {
 
     @Query("DELETE FROM wellbeing WHERE dateEpochDay = :dateEpochDay")
     suspend fun delete(dateEpochDay: Long)
-
-    @Insert
-    suspend fun insertAll(entries: List<WellbeingEntity>)
 
     @Query("DELETE FROM wellbeing")
     suspend fun deleteAll()

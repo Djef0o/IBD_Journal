@@ -62,12 +62,7 @@ fun EmergencySection(modifier: Modifier = Modifier) {
     ).any { it.isNotBlank() }
 
     Column(modifier) {
-        Text(
-            text = stringResource(R.string.emergency_title),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
-        )
+        SectionTitle(R.string.emergency_title)
         ListItem(
             leadingContent = { Icon(Icons.Outlined.MedicalInformation, contentDescription = null) },
             headlineContent = { Text(stringResource(R.string.emergency_info_row)) },

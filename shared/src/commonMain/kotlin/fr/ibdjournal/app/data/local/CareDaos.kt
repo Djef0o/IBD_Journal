@@ -7,7 +7,7 @@ import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface FlareDao {
+interface FlareDao : BulkDao<FlareEntity> {
     @Query("SELECT * FROM flares ORDER BY startEpochDay, id")
     fun observeAll(): Flow<List<FlareEntity>>
 
@@ -20,15 +20,12 @@ interface FlareDao {
     @Query("DELETE FROM flares WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Insert
-    suspend fun insertAll(flares: List<FlareEntity>)
-
     @Query("DELETE FROM flares")
     suspend fun deleteAll()
 }
 
 @Dao
-interface VaccinationDao {
+interface VaccinationDao : BulkDao<VaccinationEntity> {
     @Query("SELECT * FROM vaccinations ORDER BY dateEpochDay, id")
     fun observeAll(): Flow<List<VaccinationEntity>>
 
@@ -41,15 +38,12 @@ interface VaccinationDao {
     @Query("DELETE FROM vaccinations WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Insert
-    suspend fun insertAll(vaccinations: List<VaccinationEntity>)
-
     @Query("DELETE FROM vaccinations")
     suspend fun deleteAll()
 }
 
 @Dao
-interface SteroidCourseDao {
+interface SteroidCourseDao : BulkDao<SteroidCourseEntity> {
     @Query("SELECT * FROM steroid_courses ORDER BY startEpochDay, id")
     fun observeAll(): Flow<List<SteroidCourseEntity>>
 
@@ -61,9 +55,6 @@ interface SteroidCourseDao {
 
     @Query("DELETE FROM steroid_courses WHERE id = :id")
     suspend fun deleteById(id: Long)
-
-    @Insert
-    suspend fun insertAll(courses: List<SteroidCourseEntity>)
 
     @Query("DELETE FROM steroid_courses")
     suspend fun deleteAll()
@@ -79,7 +70,4 @@ interface EmergencyDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(info: EmergencyEntity)
-
-    @Query("DELETE FROM emergency_info")
-    suspend fun deleteAll()
 }

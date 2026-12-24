@@ -22,15 +22,13 @@ data class TextLine(
 
 /**
  * Detected value, converted to the app's unit ([LabTest.unit]). [qualifier]: result
- * given as a threshold ("<1,0"). [unitFound]: unit read on the report, null if absent
- * (the app's unit is then assumed). [referenceLow]/[referenceHigh]: laboratory reference
+ * given as a threshold ("<1,0"). [referenceLow]/[referenceHigh]: laboratory reference
  * values, converted like the value; null if absent.
  */
 data class DetectedLabValue(
     val test: LabTest,
     val value: Double,
     val qualifier: LabQualifier,
-    val unitFound: String?,
     val sourceText: String,
     val referenceLow: Double? = null,
     val referenceHigh: Double? = null,
@@ -235,7 +233,6 @@ private fun detectValue(test: LabTest, row: List<TextLine>, labelLength: Int): D
             ">", "≥" -> LabQualifier.ABOVE
             else -> LabQualifier.EXACT
         },
-        unitFound = chosen.unit,
         sourceText = row.joinToString("  ") { it.text },
         referenceLow = reference?.first,
         referenceHigh = reference?.second,

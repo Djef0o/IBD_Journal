@@ -9,6 +9,9 @@
     <string name="widget_week_summary_none">No stool in the last 7 days</string>
     <string name="widget_week_empty">Open IBD Journal once to fill this widget.</string>
     <string name="widget_week_description">Stools per day over the last 7 days (● = blood). Visible on your home screen without the PIN.</string>
+    <string name="widget_week_today">Today %1$d</string>
+    <string name="widget_week_blood_word">blood</string>
+    <string name="widget_week_today_label">today</string>
     <string name="weigh_in_channel">Weigh-in reminder</string>
     <string name="weigh_in_title">Weigh-in</string>
     <string name="weigh_in_text">Time to weigh yourself. Type your weight in kg right here.</string>

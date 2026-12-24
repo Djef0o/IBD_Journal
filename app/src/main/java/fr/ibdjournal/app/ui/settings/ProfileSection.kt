@@ -44,6 +44,7 @@ import fr.ibdjournal.app.ui.emergency.DiagnosisSelector
 import fr.ibdjournal.app.ui.emergency.labelRes
 import fr.ibdjournal.app.ui.labelRes
 import fr.ibdjournal.app.ui.care.DatePickerDialogFor
+import fr.ibdjournal.app.ui.ProfileFields
 import fr.ibdjournal.app.ui.care.FieldRow
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
@@ -77,12 +78,7 @@ fun ProfileSection(modifier: Modifier = Modifier) {
     val fullName = listOf(profile.firstName, profile.lastName).filter { it.isNotBlank() }.joinToString(" ")
 
     Column(modifier) {
-        Text(
-            text = stringResource(R.string.profile_title),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
-        )
+        SectionTitle(R.string.profile_title)
         ListItem(
             leadingContent = { Icon(Icons.Outlined.Person, contentDescription = null) },
             headlineContent = { Text(fullName.ifEmpty { stringResource(R.string.profile_empty_name) }) },
@@ -135,30 +131,19 @@ private fun ProfileEditDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                OutlinedTextField(
-                    value = firstName,
-                    onValueChange = { firstName = it },
-                    label = { Text(stringResource(R.string.profile_first_name)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                    modifier = Modifier.fillMaxWidth(),
+                ProfileFields(
+                    firstName = firstName,
+                    lastName = lastName,
+                    birthDate = birthDate,
+                    notSetText = stringResource(R.string.profile_not_set),
+                    onFirstName = { firstName = it },
+                    onLastName = { lastName = it },
+                    onPickDate = { pickDate = true },
+                    sex = sex,
+                    onSex = { sex = it },
+                    diagnosis = diagnosis,
+                    onDiagnosis = { diagnosis = it },
                 )
-                OutlinedTextField(
-                    value = lastName,
-                    onValueChange = { lastName = it },
-                    label = { Text(stringResource(R.string.profile_last_name)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                FieldRow(
-                    label = stringResource(R.string.profile_birth_date),
-                    value = birthDate?.let(DateFormats::dayMonthYear) ?: stringResource(R.string.profile_not_set),
-                ) {
-                    TextButton(onClick = { pickDate = true }) { Text(stringResource(R.string.modify)) }
-                }
-                SexSelector(sex = sex, onChange = { sex = it })
-                DiagnosisSelector(diagnosis = diagnosis, onChange = { diagnosis = it })
             }
         },
         confirmButton = {

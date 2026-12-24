@@ -53,24 +53,18 @@ fun Exam.toExamEntity() = ExamEntity(
 )
 
 @Dao
-interface ExamDao {
+interface ExamDao : BulkDao<ExamEntity> {
     @Query("SELECT * FROM exams ORDER BY at")
     fun observeAll(): Flow<List<ExamEntity>>
 
     @Query("SELECT * FROM exams")
     suspend fun getAll(): List<ExamEntity>
 
-    @Query("SELECT * FROM exams WHERE id = :id")
-    suspend fun get(id: Long): ExamEntity?
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(exam: ExamEntity): Long
 
     @Query("DELETE FROM exams WHERE id = :id")
     suspend fun deleteById(id: Long)
-
-    @Insert
-    suspend fun insertAll(exams: List<ExamEntity>)
 
     @Query("DELETE FROM exams")
     suspend fun deleteAll()

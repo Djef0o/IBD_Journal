@@ -131,6 +131,10 @@ class ProfileRepository @Inject constructor(
             )
         }
         // Only a dose confirmed taken uses up stock; undoing or changing it gives the dose back.
-        stockDelta(previous, status).takeIf { it != 0 }?.let { medicationDao.adjustStock(medicationId, it) }
+        stockDelta(previous, status).takeIf { it != 0 }?.let {
+            medicationDao.adjustStock(medicationId, it)
+            // The reorder alert follows the stock: recompute it after every counted dose.
+            medicationDao.get(medicationId)?.let { entity -> reminders.schedule(entity.toMedication()) }
+        }
     }
 }

@@ -67,6 +67,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -215,110 +216,33 @@ fun SettingsContent(
             SecuritySection()
             EmergencySection()
 
-            Text(
-                text = stringResource(R.string.notifications),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
-            )
+            SectionTitle(R.string.notifications)
 
             if (settings.enabled && !isPermissionGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Outlined.NotificationsActive,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onErrorContainer
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.notification_permission_warning),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onErrorContainer
-                            )
-                        }
-                        TextButton(onClick = { requestNotificationPermission() }) {
-                            Text(stringResource(R.string.notification_permission_grant))
-                        }
-                    }
-                }
+                WarningCard(
+                    icon = Icons.Outlined.NotificationsActive,
+                    messageRes = R.string.notification_permission_warning,
+                    actionRes = R.string.notification_permission_grant,
+                    onAction = { requestNotificationPermission() },
+                )
             }
 
             if (settings.enabled && !exactAlarmsAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Outlined.Alarm,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onErrorContainer
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.exact_alarm_warning),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onErrorContainer
-                            )
-                        }
-                        TextButton(onClick = { openExactAlarmSettings(context) }) {
-                            Text(stringResource(R.string.exact_alarm_grant))
-                        }
-                    }
-                }
+                WarningCard(
+                    icon = Icons.Outlined.Alarm,
+                    messageRes = R.string.exact_alarm_warning,
+                    actionRes = R.string.exact_alarm_grant,
+                    onAction = { openExactAlarmSettings(context) },
+                )
             }
 
             if (settings.enabled && !batteryExempt) {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Outlined.NotificationsActive,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onErrorContainer
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.battery_warning),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onErrorContainer
-                            )
-                        }
-                        TextButton(onClick = { requestBatteryExemption(context) }) {
-                            Text(stringResource(R.string.battery_grant))
-                        }
-                    }
-                }
+                WarningCard(
+                    icon = Icons.Outlined.NotificationsActive,
+                    messageRes = R.string.battery_warning,
+                    actionRes = R.string.battery_grant,
+                    onAction = { requestBatteryExemption(context) },
+                )
             }
 
             ListItem(
@@ -521,28 +445,14 @@ private fun BackupSection(viewModel: SettingsViewModel = hiltViewModel()) {
         },
         colors = settingsRowColors(),
     )
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.export_data)) },
-        supportingContent = { Text(stringResource(R.string.backup_export_desc)) },
-        leadingContent = { Icon(Icons.Outlined.Download, contentDescription = null) },
-        modifier = Modifier.clickable { viewModel.startExport() },
-        colors = settingsRowColors(),
-    )
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.import_data)) },
-        supportingContent = { Text(stringResource(R.string.backup_import_desc)) },
-        leadingContent = { Icon(Icons.Outlined.Upload, contentDescription = null) },
-        // Any file type: .ibdj files have no recognized MIME type.
-        modifier = Modifier.clickable { importLauncher.launch(arrayOf("*/*")) },
-        colors = settingsRowColors(),
-    )
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.csv_export_title)) },
-        supportingContent = { Text(stringResource(R.string.csv_export_desc)) },
-        leadingContent = { Icon(Icons.Outlined.TableChart, contentDescription = null) },
-        modifier = Modifier.clickable { viewModel.startCsvExport() },
-        colors = settingsRowColors(),
-    )
+    SettingsActionRow(R.string.export_data, R.string.backup_export_desc, Icons.Outlined.Download) { viewModel.startExport() }
+    // Any file type: .ibdj files have no recognized MIME type.
+    SettingsActionRow(R.string.import_data, R.string.backup_import_desc, Icons.Outlined.Upload) {
+        importLauncher.launch(arrayOf("*/*"))
+    }
+    SettingsActionRow(R.string.csv_export_title, R.string.csv_export_desc, Icons.Outlined.TableChart) {
+        viewModel.startCsvExport()
+    }
 
     when (val current = state) {
         BackupState.Idle -> Unit
@@ -557,8 +467,11 @@ private fun BackupSection(viewModel: SettingsViewModel = hiltViewModel()) {
                 TextButton(onClick = viewModel::dismissBackup) { Text(stringResource(R.string.cancel)) }
             },
         )
-        is BackupState.ExportPassword -> ExportPasswordDialog(
-            csv = current.csv,
+        is BackupState.ExportPassword -> PasswordDialog(
+            titleRes = if (current.csv) R.string.csv_password_title else R.string.backup_export_title,
+            messageRes = if (current.csv) R.string.csv_password_message else R.string.backup_export_message,
+            warningRes = if (current.csv) R.string.csv_password_warning else R.string.backup_password_warning,
+            confirmRes = R.string.backup_export_choose_file,
             onConfirm = { password ->
                 viewModel.setExportPassword(password)
                 if (current.csv) {
@@ -584,7 +497,11 @@ private fun BackupSection(viewModel: SettingsViewModel = hiltViewModel()) {
                 }
             },
         )
-        is BackupState.ImportPassword -> ImportPasswordDialog(
+        is BackupState.ImportPassword -> PasswordDialog(
+            titleRes = R.string.backup_import_title,
+            messageRes = R.string.backup_import_message,
+            warningRes = null,
+            confirmRes = R.string.backup_import_button,
             wrongPassword = current.wrongPassword,
             onConfirm = viewModel::importWithPassword,
             onDismiss = viewModel::dismissBackup,
@@ -599,44 +516,66 @@ private fun BackupSection(viewModel: SettingsViewModel = hiltViewModel()) {
     }
 }
 
+/**
+ * Password dialog: two fields with confirmation and a warning for exports, a single field
+ * for imports ([warningRes] null).
+ */
 @Composable
-private fun ExportPasswordDialog(csv: Boolean, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
+private fun PasswordDialog(
+    titleRes: Int,
+    messageRes: Int,
+    warningRes: Int?,
+    confirmRes: Int,
+    wrongPassword: Boolean = false,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
     var password by remember { mutableStateOf("") }
     var confirmation by remember { mutableStateOf("") }
+    val twoFields = warningRes != null
     val tooShort = password.length < MIN_PASSWORD_LENGTH
     val mismatch = confirmation.isNotEmpty() && confirmation != password
     AppAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (csv) R.string.csv_password_title else R.string.backup_export_title)) },
+        title = { Text(stringResource(titleRes)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(stringResource(if (csv) R.string.csv_password_message else R.string.backup_export_message))
+                Text(stringResource(messageRes))
                 Spacer(Modifier.height(12.dp))
                 PasswordField(
                     value = password,
                     onValueChange = { password = it },
                     label = stringResource(R.string.backup_password),
-                    isError = password.isNotEmpty() && tooShort,
-                    supportingText = stringResource(R.string.backup_password_min_length, MIN_PASSWORD_LENGTH),
+                    isError = if (twoFields) password.isNotEmpty() && tooShort else wrongPassword,
+                    supportingText = when {
+                        wrongPassword -> stringResource(R.string.backup_import_wrong_password)
+                        twoFields -> stringResource(R.string.backup_password_min_length, MIN_PASSWORD_LENGTH)
+                        else -> null
+                    },
                 )
-                PasswordField(
-                    value = confirmation,
-                    onValueChange = { confirmation = it },
-                    label = stringResource(R.string.backup_password_confirm),
-                    isError = mismatch,
-                    supportingText = if (mismatch) stringResource(R.string.backup_password_mismatch) else null,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(if (csv) R.string.csv_password_warning else R.string.backup_password_warning),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
+                if (twoFields) {
+                    PasswordField(
+                        value = confirmation,
+                        onValueChange = { confirmation = it },
+                        label = stringResource(R.string.backup_password_confirm),
+                        isError = mismatch,
+                        supportingText = if (mismatch) stringResource(R.string.backup_password_mismatch) else null,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(warningRes),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(password) }, enabled = !tooShort && confirmation == password) {
-                Text(stringResource(R.string.backup_export_choose_file))
+            TextButton(
+                onClick = { onConfirm(password) },
+                enabled = if (twoFields) !tooShort && confirmation == password else password.isNotEmpty(),
+            ) {
+                Text(stringResource(confirmRes))
             }
         },
         dismissButton = {
@@ -645,34 +584,45 @@ private fun ExportPasswordDialog(csv: Boolean, onConfirm: (String) -> Unit, onDi
     )
 }
 
+/** Tappable row with an icon, for the export, import and CSV actions. */
 @Composable
-private fun ImportPasswordDialog(wrongPassword: Boolean, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
-    var password by remember { mutableStateOf("") }
-    AppAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.backup_import_title)) },
-        text = {
-            Column {
-                Text(stringResource(R.string.backup_import_message))
-                Spacer(Modifier.height(12.dp))
-                PasswordField(
-                    value = password,
-                    onValueChange = { password = it },
-                    label = stringResource(R.string.backup_password),
-                    isError = wrongPassword,
-                    supportingText = if (wrongPassword) stringResource(R.string.backup_import_wrong_password) else null,
+private fun SettingsActionRow(titleRes: Int, descRes: Int, icon: ImageVector, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(stringResource(titleRes)) },
+        supportingContent = { Text(stringResource(descRes)) },
+        leadingContent = { Icon(icon, contentDescription = null) },
+        modifier = Modifier.clickable(onClick = onClick),
+        colors = settingsRowColors(),
+    )
+}
+
+/** Error card with an icon, a message and a grant button. */
+@Composable
+private fun WarningCard(icon: ImageVector, messageRes: Int, actionRes: Int, onAction: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(messageRes),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onErrorContainer
                 )
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(password) }, enabled = password.isNotEmpty()) {
-                Text(stringResource(R.string.backup_import_button))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        },
-    )
+            TextButton(onClick = onAction) { Text(stringResource(actionRes)) }
+        }
+    }
 }
 
 /** Masked password field, with a show/hide button. */

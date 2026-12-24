@@ -6,7 +6,6 @@
     <string name="today">Aujourd\'hui</string>
     <string name="previous">Précédent</string>
     <string name="next">Suivant</string>
-    <string name="swipe_hint">Glissez horizontalement pour changer la vue</string>
 
     <!-- Meals -->
     <string name="meal_breakfast">Petit-déjeuner</string>
@@ -23,32 +22,21 @@
     <string name="add_photo">Ajouter une photo</string>
     <string name="remove_photo">Retirer la photo</string>
     <string name="scan_barcode">Scanner un code-barres</string>
-    <string name="no_photo">Aucun repas enregistré pour ce moment.</string>
     <string name="edit">Modifier</string>
-    <string name="add_meal_hint">Appuyez pour ajouter ce repas</string>
-    <string name="open_day">Ouvrir</string>
-    <string name="stool_count">%1$d selle(s)</string>
     <string name="empty_day">Aucune entrée pour ce jour.</string>
 
     <!-- Stools -->
-    <string name="stools">Selle</string>
-    <string name="add_stool">Ajouter une selle</string>
-    <string name="add_stool_hint">Appuyez pour ajouter une selle</string>
     <string name="new_stool">Nouvelle selle</string>
     <string name="edit_stool">Modifier la selle</string>
     <string name="hour">Heure</string>
-    <string name="tap_to_modify">Appuyer pour modifier &gt;</string>
-    <string name="bristol_scale">Échelle de Bristol</string>
     <string name="stool_type_question">Quel est le type de selle ?</string>
     <string name="blood_presence">Présence de sang</string>
     <string name="mucus_presence">Présence de glaires</string>
     <string name="pain">Douleur</string>
     <string name="fatigue">Fatigue</string>
-    <string name="level_hint">0 = aucun • 5 = abondant</string>
     <string name="level_hint_pain">0 = aucune • 5 = très vive</string>
     <string name="level_hint_fatigue">0 = forme • 5 = épuisé</string>
     <string name="stool_comment_hint">Commentaire libre…</string>
-    <string name="no_stools">Aucune selle enregistrée.</string>
     <string name="stool_recorded_format">Selle de type %1$d enregistrée !</string>
     <string name="stool_recorded_type_0">Pas de selle (Type 0) enregistrée !</string>
     <string name="stool_type_0">Type 0</string>
@@ -72,7 +60,6 @@
     <string name="nutriscore">Nutri-Score %1$s</string>
     <string name="use_barcode_anyway">Continuer avec ce code-barres</string>
     <string name="scan_again">Scanner à nouveau</string>
-    <string name="scan_error">Erreur lors du scan. Réessayez.</string>
     <string name="camera_permission_needed">L\'autorisation caméra est nécessaire pour scanner un code-barres.</string>
     <string name="grant_permission">Autoriser la caméra</string>
 
@@ -110,24 +97,18 @@
     <!-- Tableau de bord -->
     <string name="home_greeting">Bonjour</string>
     <string name="home_today">Aujourd’hui</string>
-    <string name="home_stat_stools">selles</string>
-    <string name="home_stat_meals">repas noté</string>
     <string name="home_stat_bristol">Bristol moy.</string>
     <string name="home_action_meal">Repas</string>
     <string name="home_action_meal_sub">Photo ou code-barres</string>
     <string name="home_action_stool">Selle</string>
     <string name="home_action_stool_sub">En 2 gestes</string>
     <string name="home_feed">Le fil du jour</string>
-    <string name="home_see_all">Tout voir</string>
     <string name="home_empty">Rien de noté pour l’instant. Touchez une action ci-dessus.</string>
     <string name="home_week">Cette semaine</string>
-    <string name="home_week_stools">selles</string>
     <string name="home_week_meals">repas</string>
     <string name="home_reminder">Prochain rappel · %1$s</string>
     <string name="home_reminder_sub">Tous les jours</string>
-    <string name="home_details">Détails</string>
     <string name="home_calm">Calme pour l’instant</string>
-    <string name="home_no_data">Pas encore de donnée</string>
 
     <!-- Saisie rapide -->
     <string name="quick_stool_title">Nouvelle selle</string>
@@ -140,14 +121,11 @@
     <string name="history_avg">Bristol moy. %1$s</string>
     <string name="history_recent">Derniers jours</string>
     <string name="history_no_entry">Aucune entrée</string>
-    <string name="history_open_calendar">Vue détaillée</string>
     <string name="history_legend">Bristol</string>
     <string name="history_chart_caption">Nombre de selles par jour · 7 derniers jours</string>
     <string name="history_legend_note">Vert = selles normales · orange = molles ou liquides</string>
     <string name="history_count_legend">Chiffre = selles du jour</string>
     <string name="history_day_last_type">dernière de type %1$d</string>
-    <string name="history_day_detail">Détail du jour</string>
-    <string name="history_no_data">Aucune donnée ce mois-ci</string>
 
     <!-- Tendances -->
     <string name="analysis_title">Tendances</string>
@@ -218,10 +196,8 @@
     <string name="bristol_desc_7">Liquide</string>
     <string name="last_reminder">Dernier rappel</string>
     <string name="last_reminder_never">Aucun rappel affiché pour l’instant</string>
-    <string name="battery_title">Rappels en arrière-plan</string>
     <string name="battery_warning">Le système peut retarder le rappel quand l’app est gelée en arrière-plan.</string>
     <string name="battery_grant">Autoriser</string>
-    <string name="battery_exempt">Autorisé</string>
     <string name="today_at">Aujourd’hui à %1$s</string>
     <string name="yesterday_at">Hier à %1$s</string>
     <string name="day_journal">Journal</string>

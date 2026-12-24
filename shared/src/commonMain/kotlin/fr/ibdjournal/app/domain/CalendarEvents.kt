@@ -31,9 +31,6 @@ data class CalendarEventSpec(
     val repeatEvery: Int,
     val repeatUnit: RepeatUnit,
 ) {
-    /** Stable identifier of the item ("dose:12"), to find the created event again. */
-    val key: String get() = keyOf(kind, itemId)
-
     companion object {
         fun keyOf(kind: CalendarEventKind, itemId: Long) = "${kind.name.lowercase()}:$itemId"
     }
@@ -58,6 +55,21 @@ fun Medication.doseEvent(): CalendarEventSpec? =
  */
 fun Medication.refillEvent(): CalendarEventSpec? {
     if (!refillAlert) return null
+    // Counted stock: a single event before the stock runs out at the current posology, same rule
+    // as the alarm; nothing once that moment is past (the app notification covers the window).
+    if (stockDoses != null && daysPerDose != null) {
+        val at = stockOutDate(today())!!.minus(DatePeriod(days = REFILL_LEAD_DAYS))
+            .atTime(schedule.hour, schedule.minute)
+        return at.takeIf { it > now() }?.let {
+            CalendarEventSpec(
+                kind = CalendarEventKind.REFILL,
+                itemId = id,
+                start = it,
+                repeatEvery = 1,
+                repeatUnit = RepeatUnit.ONCE,
+            )
+        }
+    }
     return when (refillBasis) {
         RefillBasis.BEFORE_DOSE -> schedule.event(CalendarEventKind.REFILL, id, shiftDays = REFILL_LEAD_DAYS)
         RefillBasis.STOCK_END -> stockEndDate?.let { end ->

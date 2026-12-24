@@ -93,11 +93,6 @@ private fun duplicateOf(
     }
 }
 
-private fun qualifierSign(qualifier: LabQualifier): String? = when (qualifier) {
-    LabQualifier.EXACT -> null
-    LabQualifier.BELOW -> "<"
-    LabQualifier.ABOVE -> ">"
-}
 
 /**
  * Mandatory review of the values read from the reports: nothing is saved without
@@ -263,23 +258,17 @@ private fun DocumentHeader(review: DocumentReview, number: Int, divider: Boolean
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            else -> Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.lab_result_date), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        text = DateFormats.dayMonthYear(review.date),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (document.scan.sampleDate == null) {
-                        Text(
-                            text = stringResource(R.string.lab_import_no_date),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
+            else -> Column {
+                FieldRow(label = stringResource(R.string.lab_result_date), value = DateFormats.dayMonthYear(review.date)) {
+                    TextButton(onClick = onPickDate) { Text(stringResource(R.string.modify)) }
                 }
-                TextButton(onClick = onPickDate) { Text(stringResource(R.string.modify)) }
+                if (document.scan.sampleDate == null) {
+                    Text(
+                        text = stringResource(R.string.lab_import_no_date),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
         }
     }
@@ -305,7 +294,7 @@ private fun DraftRow(draft: ImportDraft, duplicate: Duplicate?, onChange: (Impor
                     onValueChange = { onChange(draft.copy(valueText = it)) },
                     singleLine = true,
                     isError = draft.selected && parseLabValue(draft.valueText) == null,
-                    prefix = qualifierSign(draft.detected.qualifier)?.let { sign ->
+                    prefix = draft.detected.qualifier.takeIf { it != LabQualifier.EXACT }?.symbol?.let { sign ->
                         @Composable { Text("$sign ") }
                     },
                     suffix = { Text(draft.test.unit) },

@@ -1,0 +1,1 @@
+Widgets: cuadrados de días alineados y barras más gruesas en la vista detallada. Corregido: los avisos de pedido siguen ahora el stock contado y la posología: un aviso por caja.
