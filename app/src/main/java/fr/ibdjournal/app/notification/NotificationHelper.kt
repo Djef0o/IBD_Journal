@@ -252,7 +252,13 @@ class NotificationHelper @Inject constructor(
             views.setInt(itemId, "setBackgroundResource", if (checkIn.bristolType == type) R.drawable.notification_choice_selected else 0)
         }
 
+        // Enlarged, a question no longer fits on one line beside its hint
+        val hintBelow = context.resources.configuration.fontScale > 1f
         CheckInScale.entries.forEach { scale ->
+            if (!onlyFirstPending) {
+                views.setViewVisibility(scale.hintId, visibility(!hintBelow))
+                views.setViewVisibility(scale.hintBelowId, visibility(hintBelow))
+            }
             val shown = !onlyFirstPending || (!showStool && scale == firstPendingScale)
             views.setViewVisibility(scale.headerId, visibility(shown))
             views.setViewVisibility(scale.rowId, visibility(shown))

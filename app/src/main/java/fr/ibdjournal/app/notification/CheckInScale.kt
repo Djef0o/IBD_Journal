@@ -10,18 +10,25 @@ import fr.ibdjournal.app.data.DailyCheckIn
  */
 enum class CheckInScale(
     val headerId: Int,
+    /** Hint beside the question, and the one below it for large fonts (expanded view only). */
+    val hintId: Int,
+    val hintBelowId: Int,
     val rowId: Int,
     val itemIds: IntArray,
     @StringRes val recordedFormat: Int,
 ) {
     PAIN(
         R.id.pain_header,
+        R.id.pain_hint,
+        R.id.pain_hint_below,
         R.id.row_pain,
         intArrayOf(R.id.pain_0, R.id.pain_1, R.id.pain_2, R.id.pain_3, R.id.pain_4, R.id.pain_5),
         R.string.pain_recorded_format,
     ),
     FATIGUE(
         R.id.fatigue_header,
+        R.id.fatigue_hint,
+        R.id.fatigue_hint_below,
         R.id.row_fatigue,
         intArrayOf(R.id.fatigue_0, R.id.fatigue_1, R.id.fatigue_2, R.id.fatigue_3, R.id.fatigue_4, R.id.fatigue_5),
         R.string.fatigue_recorded_format,

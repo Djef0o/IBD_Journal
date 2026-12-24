@@ -45,6 +45,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_0"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
                 android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
@@ -71,6 +72,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_1"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
                 android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
@@ -97,6 +99,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_2"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
                 android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
@@ -123,6 +126,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_3"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
                 android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
@@ -149,6 +153,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_4"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
                 android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
@@ -175,6 +180,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_5"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
                 android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
@@ -201,6 +207,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_6"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
                 android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
@@ -227,6 +234,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stool_type_7"
+                android:gravity="center_horizontal"
                 android:textSize="10sp"
                 android:textAppearance="@style/TextAppearance.Compat.Notification" />
         </LinearLayout>
@@ -262,6 +270,17 @@
             android:textAppearance="@style/TextAppearance.Compat.Notification" />
     </LinearLayout>
 
+    <!-- Replaces pain_hint in large font, where the question needs the whole width -->
+    <TextView
+        android:id="@+id/pain_hint_below"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="4dp"
+        android:text="@string/level_hint_pain"
+        android:textAppearance="@style/TextAppearance.Compat.Notification"
+        android:textSize="10sp"
+        android:visibility="gone" />
+
     <include layout="@layout/notification_scale_pain" />
 
     <!-- Fatigue today, from 0 (energetic) to 5 (exhausted) -->
@@ -292,6 +311,17 @@
             android:textSize="10sp"
             android:textAppearance="@style/TextAppearance.Compat.Notification" />
     </LinearLayout>
+
+    <!-- Replaces fatigue_hint in large font -->
+    <TextView
+        android:id="@+id/fatigue_hint_below"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="4dp"
+        android:text="@string/level_hint_fatigue"
+        android:textAppearance="@style/TextAppearance.Compat.Notification"
+        android:textSize="10sp"
+        android:visibility="gone" />
 
     <include layout="@layout/notification_scale_fatigue" />
 
