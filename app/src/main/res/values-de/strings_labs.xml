@@ -20,6 +20,7 @@
     <string name="lab_result_note">Notiz (optional)</string>
     <string name="lab_result_reference_title">Referenzwerte des Labors (optional)</string>
     <string name="lab_result_reference_desc">Wie auf dem Laborbefund angegeben, in derselben Einheit.</string>
+    <string name="lab_result_reference_reused">Aus deinem Ergebnis vom %1$s übernommen. Vergleiche sie mit dem Laborbefund.</string>
     <string name="lab_result_reference_low">Min.</string>
     <string name="lab_result_reference_high">Max.</string>
     <string name="lab_result_number_invalid">Gib eine Zahl ein</string>

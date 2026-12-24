@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -728,16 +729,19 @@ private fun DosesCard(doses: List<DoseDue>, onDose: (DoseDue, DoseStatus) -> Uni
             )
             doses.forEach { dose ->
                 Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
+                // The buttons move below when the treatment does not fit beside them.
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.padding(end = 8.dp)) {
                         Text(
                             text = listOf(dose.medication.name, dose.medication.dosage)
                                 .filter { it.isNotBlank() }
                                 .joinToString(" · "),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = DateFormats.time(dose.at.hour, dose.at.minute),
@@ -745,22 +749,22 @@ private fun DosesCard(doses: List<DoseDue>, onDose: (DoseDue, DoseStatus) -> Uni
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Spacer(Modifier.width(8.dp))
-                    FilterChip(
-                        selected = dose.status == DoseStatus.TAKEN,
-                        onClick = { onDose(dose, DoseStatus.TAKEN) },
-                        label = { Text(stringResource(R.string.dose_taken)) },
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    FilterChip(
-                        selected = dose.status == DoseStatus.MISSED,
-                        onClick = { onDose(dose, DoseStatus.MISSED) },
-                        label = { Text(stringResource(R.string.dose_missed)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer,
-                        ),
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(
+                            selected = dose.status == DoseStatus.TAKEN,
+                            onClick = { onDose(dose, DoseStatus.TAKEN) },
+                            label = { Text(stringResource(R.string.dose_taken)) },
+                        )
+                        FilterChip(
+                            selected = dose.status == DoseStatus.MISSED,
+                            onClick = { onDose(dose, DoseStatus.MISSED) },
+                            label = { Text(stringResource(R.string.dose_missed)) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer,
+                            ),
+                        )
+                    }
                 }
             }
         }

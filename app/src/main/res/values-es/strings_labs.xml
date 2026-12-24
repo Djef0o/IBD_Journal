@@ -20,6 +20,7 @@
     <string name="lab_result_note">Nota (opcional)</string>
     <string name="lab_result_reference_title">Valores del laboratorio (opcional)</string>
     <string name="lab_result_reference_desc">Tal como aparecen en el informe del laboratorio, en la misma unidad.</string>
+    <string name="lab_result_reference_reused">Copiados de tu resultado del %1$s. Compruébalos con el informe del laboratorio.</string>
     <string name="lab_result_reference_low">Mín.</string>
     <string name="lab_result_reference_high">Máx.</string>
     <string name="lab_result_number_invalid">Introduce un número</string>

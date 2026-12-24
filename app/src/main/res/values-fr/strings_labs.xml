@@ -20,6 +20,7 @@
     <string name="lab_result_note">Note (facultatif)</string>
     <string name="lab_result_reference_title">Valeurs du laboratoire (facultatif)</string>
     <string name="lab_result_reference_desc">Telles qu\'imprimées sur le compte rendu, dans la même unité.</string>
+    <string name="lab_result_reference_reused">Reprises du résultat du %1$s. Vérifiez-les sur le compte rendu.</string>
     <string name="lab_result_reference_low">Min</string>
     <string name="lab_result_reference_high">Max</string>
     <string name="lab_result_number_invalid">Saisissez un nombre</string>

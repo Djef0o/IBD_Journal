@@ -24,6 +24,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,11 +32,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Weight
@@ -233,19 +238,29 @@ internal fun WeightHistorySheet(
     }
 }
 
-/** Weight entry: [initial] null = new weighing, dated today by default. */
+/**
+ * Weight entry: [initial] null = new weighing, dated today by default. It starts from the
+ * latest of [weights], selected with the keyboard open: typing replaces it, or it is
+ * corrected by a few digits.
+ */
 @Composable
 internal fun WeightEditorSheet(
     initial: Weight?,
+    weights: List<Weight>,
     onDismiss: () -> Unit,
     onSave: (Weight) -> Unit,
     onDelete: (Weight) -> Unit,
 ) {
-    var kgText by remember { mutableStateOf(initial?.let { formatDecimal(it.kg) }.orEmpty()) }
+    val latest = remember { if (initial == null) weights.minWithOrNull(newestWeightFirst) else null }
+    var kgField by remember {
+        val text = (initial ?: latest)?.let { formatDecimal(it.kg) }.orEmpty()
+        mutableStateOf(TextFieldValue(text, TextRange(if (initial == null) 0 else text.length, text.length)))
+    }
+    val kgFocus = remember { FocusRequester() }
     var date by remember { mutableStateOf(initial?.date ?: today()) }
     var pickDate by remember { mutableStateOf(false) }
-    val kg = parseWeight(kgText)
-    val invalid = kgText.isNotBlank() && kg == null
+    val kg = parseWeight(kgField.text)
+    val invalid = kgField.text.isNotBlank() && kg == null
 
     LabSheet(onDismiss = onDismiss) {
         Text(
@@ -254,20 +269,25 @@ internal fun WeightEditorSheet(
             fontWeight = FontWeight.Bold,
         )
         OutlinedTextField(
-            value = kgText,
-            onValueChange = { kgText = it },
+            value = kgField,
+            onValueChange = { kgField = it },
             label = { Text(stringResource(R.string.weight_title)) },
             suffix = { Text("kg") },
             isError = invalid,
-            supportingText = if (invalid) {
-                { Text(stringResource(R.string.weight_value_invalid)) }
-            } else {
-                null
+            supportingText = when {
+                invalid -> {
+                    { Text(stringResource(R.string.weight_value_invalid)) }
+                }
+                latest != null -> {
+                    { Text(stringResource(R.string.weight_latest, DateFormats.dayMonthYear(latest.date))) }
+                }
+                else -> null
             },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().focusRequester(kgFocus),
         )
+        if (initial == null) LaunchedEffect(Unit) { kgFocus.requestFocus() }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.weight_date), style = MaterialTheme.typography.bodyLarge)

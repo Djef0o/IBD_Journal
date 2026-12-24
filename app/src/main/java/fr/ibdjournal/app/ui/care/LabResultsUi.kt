@@ -77,6 +77,7 @@ import fr.ibdjournal.app.data.model.LabResult
 import fr.ibdjournal.app.data.model.LabTest
 import fr.ibdjournal.app.domain.LabStatus
 import fr.ibdjournal.app.domain.ReferenceRange
+import fr.ibdjournal.app.domain.latestWithReference
 import fr.ibdjournal.app.domain.reference
 import fr.ibdjournal.app.domain.status
 import fr.ibdjournal.app.domain.today
@@ -508,10 +509,12 @@ private fun LabTestPicker(test: LabTest, onSelect: (LabTest) -> Unit) {
     }
 }
 
+/** A new result starts from the reference values of the latest one of the same test in [results]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LabResultEditorSheet(
     editing: LabEditing,
+    results: List<LabResult>,
     onDismiss: () -> Unit,
     onSave: (LabResult) -> Unit,
     onDelete: (LabResult) -> Unit,
@@ -522,9 +525,11 @@ internal fun LabResultEditorSheet(
     var valueText by remember { mutableStateOf(initial?.let { formatLabValue(it.value, grouping = false) }.orEmpty()) }
     var date by remember { mutableStateOf(initial?.date ?: today()) }
     var note by remember { mutableStateOf(initial?.note.orEmpty()) }
+    // Latest result of the test, whose reference values a new result reuses.
+    val source = remember(results, test) { if (initial == null) results.latestWithReference(test) else null }
     // Lab reference values printed on the report, optional.
-    var lowText by remember { mutableStateOf(initial?.referenceLow?.let { formatLabValue(it, grouping = false) }.orEmpty()) }
-    var highText by remember { mutableStateOf(initial?.referenceHigh?.let { formatLabValue(it, grouping = false) }.orEmpty()) }
+    var lowText by remember { mutableStateOf(boundText((initial ?: source)?.referenceLow)) }
+    var highText by remember { mutableStateOf(boundText((initial ?: source)?.referenceHigh)) }
     var pickDate by remember { mutableStateOf(false) }
     val value = parseLabValue(valueText)
     val invalid = valueText.isNotBlank() && value == null
@@ -534,6 +539,7 @@ internal fun LabResultEditorSheet(
     val highInvalid = highText.isNotBlank() && high == null
     val reversed = low != null && high != null && low > high
     val canSave = value != null && !lowInvalid && !highInvalid && !reversed
+    val reused = source?.takeIf { lowText == boundText(it.referenceLow) && highText == boundText(it.referenceHigh) }
 
     LabSheet(onDismiss = onDismiss) {
         Text(
@@ -541,12 +547,13 @@ internal fun LabResultEditorSheet(
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
         )
-        // The lab's reference values apply to the original test only.
+        // Reference values apply to one test only: those of the new one, if known, replace them.
         LabTestPicker(test = test, onSelect = {
             if (it != test) {
                 test = it
-                lowText = ""
-                highText = ""
+                val known = if (initial == null) results.latestWithReference(it) else null
+                lowText = boundText(known?.referenceLow)
+                highText = boundText(known?.referenceHigh)
             }
         })
         // Exact result, or only bounded by the lab's measurement threshold.
@@ -595,7 +602,12 @@ internal fun LabResultEditorSheet(
         }
         Text(stringResource(R.string.lab_result_reference_title), style = MaterialTheme.typography.bodyLarge)
         Text(
-            stringResource(R.string.lab_result_reference_desc),
+            // The laboratory may have changed: say where the values come from.
+            if (reused != null) {
+                stringResource(R.string.lab_result_reference_reused, DateFormats.dayMonthYear(reused.date))
+            } else {
+                stringResource(R.string.lab_result_reference_desc)
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -671,6 +683,8 @@ internal fun LabResultEditorSheet(
 /** Lab bound: zero allowed ("0 – 5"); null if not a positive or zero number. */
 private fun parseLabBound(text: String): Double? =
     text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 }
+
+private fun boundText(bound: Double?): String = bound?.let { formatLabValue(it, grouping = false) }.orEmpty()
 
 /** Lab bound field, in the test's unit. */
 @Composable

@@ -2,14 +2,19 @@ package fr.ibdjournal.app.ui.home
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -17,15 +22,19 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.calendar.BristolIcon
+import fr.ibdjournal.app.ui.calendar.bristolDescription
 import fr.ibdjournal.app.ui.security.AppModalBottomSheet
 
 /**
@@ -51,6 +60,7 @@ fun QuickStoolSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
         ) {
@@ -72,22 +82,7 @@ fun QuickStoolSheet(
             )
             Spacer(Modifier.height(10.dp))
 
-            for (row in 0 until 2) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    for (column in 0 until 4) {
-                        val type = row * 4 + column
-                        QuickTypeTile(
-                            type = type,
-                            modifier = Modifier.weight(1f),
-                            onClick = { onSave(type, false) },
-                        )
-                    }
-                }
-                if (row == 0) Spacer(Modifier.height(8.dp))
-            }
+            QuickTypeGrid(onSelect = { onSave(it, false) })
 
             // False urge: no stool, but a toilet visit to note (flares).
             Spacer(Modifier.height(8.dp))
@@ -106,6 +101,44 @@ fun QuickStoolSheet(
         }
     }
 }
+
+/** The 8 types, four per row; two when the longest word of a description would be cut. */
+@Composable
+private fun QuickTypeGrid(onSelect: (Int) -> Unit) {
+    val descriptions = (0..7).map { stringResource(bristolDescription(it)) }
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelSmall
+    val density = LocalDensity.current
+    val longestWord = remember(descriptions, measurer, style, density) {
+        val pixels = descriptions.flatMap { it.split(' ') }.maxOf { measurer.measure(it, style).size.width }
+        with(density) { pixels.toDp() }
+    }
+    BoxWithConstraints {
+        val tileWidth = (maxWidth - TILE_GAP * 3) / 4
+        val columns = if (longestWord + TILE_PADDING * 2 <= tileWidth) 4 else 2
+        Column(verticalArrangement = Arrangement.spacedBy(TILE_GAP)) {
+            (0..7).chunked(columns).forEach { types ->
+                // Same height for the whole row, whether the descriptions wrap or not.
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(TILE_GAP),
+                ) {
+                    types.forEach { type ->
+                        QuickTypeTile(
+                            type = type,
+                            description = descriptions[type],
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                            onClick = { onSelect(type) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val TILE_GAP = 8.dp
+private val TILE_PADDING = 4.dp
 
 @Composable
 private fun QuickFalseUrgeTile(onClick: () -> Unit) {
@@ -132,6 +165,7 @@ private fun QuickFalseUrgeTile(onClick: () -> Unit) {
 @Composable
 private fun QuickTypeTile(
     type: Int,
+    description: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -143,16 +177,21 @@ private fun QuickTypeTile(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = TILE_PADDING, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             BristolIcon(type = type, modifier = Modifier.size(32.dp))
             Text(
                 text = stringResource(R.string.analysis_type, type),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = description,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
             )
         }
     }

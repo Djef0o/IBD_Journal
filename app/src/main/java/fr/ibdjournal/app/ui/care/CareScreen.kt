@@ -377,6 +377,7 @@ fun CareContent(
     editWeight?.let { editing ->
         WeightEditorSheet(
             initial = editing.item,
+            weights = weights,
             onDismiss = { editWeight = null },
             onSave = onSaveWeight,
             onDelete = onDeleteWeight,

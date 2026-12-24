@@ -22,13 +22,17 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -59,6 +63,7 @@ import fr.ibdjournal.app.ui.security.LockScreen
 import fr.ibdjournal.app.ui.security.SecurityUpgradeScreen
 import fr.ibdjournal.app.ui.security.SecurityViewModel
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.runtime.LaunchedEffect
 import javax.inject.Inject
@@ -142,6 +147,32 @@ private val tabs = listOf(
     Tab("settings", R.string.nav_settings, Icons.Outlined.Settings),
 )
 
+/**
+ * One text size for all the tabs, on a single line: with a large system font, it stops at what
+ * the longest label allows instead of leaving labels of different sizes side by side.
+ */
+@Composable
+private fun tabLabelStyle(barWidth: Dp): TextStyle {
+    val style = MaterialTheme.typography.labelMedium
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labels = tabs.map { stringResource(it.labelRes) }
+    return remember(barWidth, style, measurer, density, labels) {
+        with(density) {
+            // Material separates the tabs by 8 dp; 3 dp more on each side keep the first and last
+            // labels off the edges of the screen.
+            val available = ((barWidth - 8.dp * (tabs.size - 1)) / tabs.size - 6.dp).toPx()
+            val longest = labels.maxOf { measurer.measure(it, style, softWrap = false).size.width }
+            val ratio = (available / longest).coerceAtMost(1f)
+            // Through pixels: Android enlarges small text more than large text.
+            style.copy(
+                fontSize = (style.fontSize.toPx() * ratio).toSp(),
+                letterSpacing = (style.letterSpacing.toPx() * ratio).toSp(),
+            )
+        }
+    }
+}
+
 @Composable
 private fun MainScaffold(launchRequests: LaunchRequests, locked: Boolean) {
     val navController = rememberNavController()
@@ -163,35 +194,33 @@ private fun MainScaffold(launchRequests: LaunchRequests, locked: Boolean) {
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
-                    tabs.forEach { tab ->
-                        NavigationBarItem(
-                            selected = currentRoute == tab.route,
-                            onClick = {
-                                navController.navigate(tab.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
+                BoxWithConstraints {
+                    val labelStyle = tabLabelStyle(maxWidth)
+                    NavigationBar {
+                        tabs.forEach { tab ->
+                            NavigationBarItem(
+                                selected = currentRoute == tab.route,
+                                onClick = {
+                                    navController.navigate(tab.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
                                     }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(tab.icon, contentDescription = null) },
-                            // A single line, shrunk if needed: with a large system font,
-                            // "Today" wrapped onto two lines and shifted its tab.
-                            label = {
-                                Text(
-                                    stringResource(tab.labelRes),
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    autoSize = TextAutoSize.StepBased(
-                                        minFontSize = 8.sp,
-                                        maxFontSize = MaterialTheme.typography.labelMedium.fontSize,
-                                    ),
-                                )
-                            },
-                            colors = NavigationBarItemDefaults.colors(),
-                        )
+                                },
+                                icon = { Icon(tab.icon, contentDescription = null) },
+                                label = {
+                                    Text(
+                                        stringResource(tab.labelRes),
+                                        style = labelStyle,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(),
+                            )
+                        }
                     }
                 }
             }

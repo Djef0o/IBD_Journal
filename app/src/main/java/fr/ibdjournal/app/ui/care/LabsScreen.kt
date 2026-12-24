@@ -130,6 +130,7 @@ fun LabsScreen(onBack: () -> Unit, viewModel: CareViewModel = hiltViewModel()) {
     editLab?.let { editing ->
         LabResultEditorSheet(
             editing = editing,
+            results = labResults,
             onDismiss = { editLab = null },
             onSave = viewModel::saveLabResult,
             onDelete = viewModel::deleteLabResult,
