@@ -47,24 +47,22 @@ data class ReminderSchedule(
      * First occurrence strictly after [after], or null if the series is over.
      * Months are counted from [startDate] (not from occurrence to occurrence): a reminder
      * on the 31st falls on April 30 then returns to May 31, without drifting.
+     * [skipping]: number of occurrences to pass over first.
      */
-    fun nextOccurrence(after: LocalDateTime): LocalDateTime? {
+    fun nextOccurrence(after: LocalDateTime, skipping: Int = 0): LocalDateTime? {
         val first = startDate.atTime(hour, minute)
-        if (first > after) return first
         val unit: DateTimeUnit.DateBased = when (repeatUnit) {
-            RepeatUnit.ONCE -> return null
+            RepeatUnit.ONCE -> return first.takeIf { it > after && skipping == 0 }
             RepeatUnit.DAY -> DateTimeUnit.DAY
             RepeatUnit.WEEK -> DateTimeUnit.WEEK
             RepeatUnit.MONTH -> DateTimeUnit.MONTH
         }
         val step = repeatEvery.coerceAtLeast(1).toLong()
+        fun occurrence(index: Long) = startDate.plus(index * step, unit).atTime(hour, minute)
         // Starting point just before `after`, then advance by one step at most twice.
-        var index = startDate.until(after.date, unit) / step
-        while (true) {
-            val candidate = startDate.plus(index * step, unit).atTime(hour, minute)
-            if (candidate > after) return candidate
-            index++
-        }
+        var index = if (first > after) 0L else startDate.until(after.date, unit) / step
+        while (occurrence(index) <= after) index++
+        return occurrence(index + skipping)
     }
 }
 
@@ -112,9 +110,12 @@ data class Medication(
             RepeatUnit.MONTH -> schedule.repeatEvery * 28
         }
 
-    /** Date the counted stock runs out from [from], at one intake every [daysPerDose] days. */
-    fun stockOutDate(from: LocalDate): LocalDate? =
-        stockDoses?.let { left -> daysPerDose?.let { step -> from.plus(left.toLong() * step, DateTimeUnit.DAY) } }
+    /** True when the end of the stock can be worked out: intakes left are counted, and they recur. */
+    val hasCountedStock: Boolean get() = stockDoses != null && schedule.repeatUnit != RepeatUnit.ONCE
+
+    /** First intake after [from] that the counted stock does not cover; null when not counted. */
+    fun stockOutAt(from: LocalDateTime): LocalDateTime? =
+        stockDoses?.takeIf { hasCountedStock }?.let { schedule.nextOccurrence(from, skipping = it) }
 
     /** Before a dose when intakes are farther apart than the lead time, else on the counted stock end. */
     val refillBasis: RefillBasis
@@ -124,14 +125,14 @@ data class Medication(
 
     /**
      * Next reorder alert strictly after [after], at the dose time, or null.
-     * Counted stock wins: the alert lands [REFILL_LEAD_DAYS] days before the stock runs out at
-     * the current posology, once per box. Without a counted stock: before a dose (the dose must
-     * fall more than [REFILL_LEAD_DAYS] days after [after]), or before the entered stock end date.
+     * Counted stock wins: the alert lands [REFILL_LEAD_DAYS] days before the first intake it does
+     * not cover. Without a counted stock: before a dose (the dose must fall more than
+     * [REFILL_LEAD_DAYS] days after [after]), or before the entered stock end date.
      */
     fun nextRefillAlert(after: LocalDateTime): LocalDateTime? {
         if (!refillAlert) return null
         val lead = DatePeriod(days = REFILL_LEAD_DAYS)
-        val alert = stockOutDate(after.date)?.minus(lead)?.atTime(schedule.hour, schedule.minute)
+        val alert = stockOutAt(after)?.let { it.date.minus(lead).atTime(it.time) }
             ?: when (refillBasis) {
                 RefillBasis.BEFORE_DOSE -> {
                     val dose = schedule.nextOccurrence(after.date.plus(lead).atTime(after.time)) ?: return null

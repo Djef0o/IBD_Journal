@@ -69,7 +69,9 @@ import fr.ibdjournal.app.ui.security.AppAlertDialog
 import fr.ibdjournal.app.ui.security.AppDatePickerDialog
 import fr.ibdjournal.app.ui.security.AppModalBottomSheet
 import fr.ibdjournal.app.ui.settings.settingsRowColors
+import fr.ibdjournal.app.domain.RefillAlert
 import fr.ibdjournal.app.domain.now
+import fr.ibdjournal.app.domain.refillAlertAt
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.displayName
 import fr.ibdjournal.app.ui.labelRes
@@ -94,6 +96,7 @@ fun MedicationEditorSheet(
     onDismiss: () -> Unit,
     onSave: (Medication) -> Unit,
     onDelete: (Medication) -> Unit,
+    lastRefillAlert: RefillAlert? = null,
 ) {
     var name by remember { mutableStateOf(initial?.name.orEmpty()) }
     var dosage by remember { mutableStateOf(initial?.dosage.orEmpty()) }
@@ -161,6 +164,7 @@ fun MedicationEditorSheet(
         )
         RefillEditor(
             medication = draft,
+            lastAlert = lastRefillAlert,
             onRefillAlert = { refillAlert = it },
             onStockEnd = { stockEndDate = it },
         )
@@ -188,6 +192,7 @@ fun MedicationEditorSheet(
 @Composable
 private fun RefillEditor(
     medication: Medication,
+    lastAlert: RefillAlert?,
     onRefillAlert: (Boolean) -> Unit,
     onStockEnd: (LocalDate) -> Unit,
 ) {
@@ -220,7 +225,7 @@ private fun RefillEditor(
                     Hint(stringResource(R.string.refill_hint_stock, REFILL_LEAD_DAYS))
                 }
             }
-            refillStatus(medication)?.let { Hint(it) }
+            refillStatus(medication, lastAlert)?.let { Hint(it) }
         }
     }
 
@@ -234,10 +239,10 @@ private fun RefillEditor(
     }
 }
 
-/** "Order: alert on Monday, November 23 at 08:00", or null without an upcoming alert. */
+/** "Order: alert on Monday, November 23 at 08:00", or null without an upcoming alert after [last]. */
 @Composable
-fun refillStatus(medication: Medication): String? {
-    val next = medication.nextRefillAlert(now()) ?: return null
+fun refillStatus(medication: Medication, last: RefillAlert?): String? {
+    val next = medication.refillAlertAt(last, now()) ?: return null
     return stringResource(
         R.string.refill_next,
         stringResource(

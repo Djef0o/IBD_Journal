@@ -106,29 +106,30 @@ class ReminderScheduleTest {
 
     @Test
     fun countedStockAlertsOnceBeforeTheStockRunsOut() {
-        // Daily, 20 intakes left on Nov 15: out on Dec 5, alert 7 days before, at the dose hour.
+        // Daily, 20 intakes left on Nov 15 after the dose: the first one missing is on Dec 6, the
+        // alert 7 days before, at the dose hour.
         val daily = Medication(
             name = "Mesalazine",
             schedule = schedule("2026-11-01", 1, RepeatUnit.DAY),
             refillAlert = true,
             stockDoses = 20,
         )
-        assertEquals("2026-11-28T08:00", daily.nextRefillAlert(LocalDateTime.parse("2026-11-15T10:00")).toString())
-        // On the alert date the 13 days of doses have been taken: 7 left, out on Dec 5,
-        // so the computed alert equals now and there is nothing more to schedule.
-        assertNull(daily.copy(stockDoses = 7).nextRefillAlert(LocalDateTime.parse("2026-11-28T08:00")))
+        assertEquals("2026-11-29T08:00", daily.nextRefillAlert(LocalDateTime.parse("2026-11-15T10:00")).toString())
+        // On the alert date, once the dose is taken: 6 left, the alert is past.
+        assertNull(daily.copy(stockDoses = 6).nextRefillAlert(LocalDateTime.parse("2026-11-29T08:05")))
     }
 
     @Test
     fun countedInjectionStockAlertsOncePerBoxNotPerDose() {
-        // Injection every 2 weeks, 4 doses left on Nov 15: out on Jan 10, one alert for the box.
+        // Injection every 2 weeks, 4 doses left on Nov 15, for Nov 16 to Dec 28: the first one
+        // missing is on Jan 11, one alert for the box.
         val injection = Medication(
             name = "Adalimumab",
             schedule = schedule("2026-11-02", 2, RepeatUnit.WEEK),
             refillAlert = true,
             stockDoses = 4,
         )
-        assertEquals("2027-01-03T08:00", injection.nextRefillAlert(LocalDateTime.parse("2026-11-15T10:00")).toString())
+        assertEquals("2027-01-04T08:00", injection.nextRefillAlert(LocalDateTime.parse("2026-11-15T10:00")).toString())
     }
 
     @Test

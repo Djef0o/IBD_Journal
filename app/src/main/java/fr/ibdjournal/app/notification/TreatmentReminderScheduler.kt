@@ -19,6 +19,7 @@ import fr.ibdjournal.app.data.model.RefillBasis
 import fr.ibdjournal.app.data.model.Exam
 import fr.ibdjournal.app.data.model.Appointment
 import fr.ibdjournal.app.data.model.Vaccination
+import fr.ibdjournal.app.domain.RefillAlert
 import fr.ibdjournal.app.domain.isBackupOverdue
 import fr.ibdjournal.app.domain.nextBackupReminder
 import fr.ibdjournal.app.domain.nextReminder
@@ -26,6 +27,8 @@ import fr.ibdjournal.app.domain.nextWeighIn
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.domain.ExamStep
 import fr.ibdjournal.app.domain.ExamStepTime
+import fr.ibdjournal.app.domain.refillAlertAt
+import fr.ibdjournal.app.domain.refillAlertGiven
 import fr.ibdjournal.app.domain.reminderAt
 import fr.ibdjournal.app.domain.steps
 import fr.ibdjournal.app.domain.localDateTimeAt
@@ -38,11 +41,9 @@ import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.care.nameRes
 import fr.ibdjournal.app.ui.labelRes
 import kotlinx.coroutines.flow.first
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
-import kotlinx.datetime.plus
 import javax.inject.Inject
 import javax.inject.Singleton
 import fr.ibdjournal.app.calendar.CalendarSync
@@ -88,28 +89,30 @@ class TreatmentReminderScheduler @Inject constructor(
 
     /** Intake reminder and reorder alert: two distinct reminders per treatment. */
     suspend fun schedule(medication: Medication, after: LocalDateTime = now()) {
-        if (calendarSync.isActive()) {
+        val last = prefs.refillAlerts.first()[medication.id]
+        val given = medication.refillAlertGiven(last, after)
+        val refillAt = medication.refillAlertAt(last, after)
+        val inCalendar = calendarSync.isActive()
+        if (inCalendar) {
             cancelAlarms(Kind.MEDICATION, medication.id)
             cancelAlarms(Kind.REFILL, medication.id)
-            calendarSync.sync(medication)
+            calendarSync.syncDose(medication)
+            // Once its time has come, the event stays: deleting it would dismiss the phone's alert.
+            if (!given || !medication.refillAlert) calendarSync.syncRefill(medication, refillAt)
         } else {
             schedule(Kind.MEDICATION, medication.id, medication.schedule.nextIfEnabled(after))
-            schedule(Kind.REFILL, medication.id, refillAlertAt(medication, after))
+            schedule(Kind.REFILL, medication.id, refillAt)
         }
-    }
-
-    /**
-     * Next reorder alarm: the planned alert, or — counted stock already inside the lead window —
-     * a single nudge at the next dose hour. The nudge fires once per stock level and re-arms when
-     * a refill raises the stock, so a box never produces a stream of "order" alerts.
-     */
-    private suspend fun refillAlertAt(medication: Medication, after: LocalDateTime): LocalDateTime? {
-        medication.nextRefillAlert(after)?.let { return it }
-        val left = medication.stockDoses ?: return null
-        val fired = prefs.refillFiredStock(medication.id)
-        if (fired != null && left <= fired) return null
-        return after.date.atTime(medication.schedule.hour, medication.schedule.minute).takeIf { it > after }
-            ?: after.date.plus(1, DateTimeUnit.DAY).atTime(medication.schedule.hour, medication.schedule.minute)
+        // The calendar alerts by itself: the alert counts as given once its time has passed. A
+        // notification only counts when it is shown (see onAlarm).
+        val left = medication.stockDoses?.takeIf { medication.hasCountedStock }
+        val alert = when {
+            left == null -> null
+            given -> last?.copy(stock = left)
+            inCalendar && refillAt != null -> RefillAlert(left, refillAt)
+            else -> null
+        }
+        if (alert != last) prefs.setRefillAlert(medication.id, alert)
     }
 
     suspend fun schedule(checkup: Checkup, after: LocalDateTime = now()) {
@@ -125,6 +128,7 @@ class TreatmentReminderScheduler @Inject constructor(
         cancelAlarms(Kind.MEDICATION, id)
         cancelAlarms(Kind.REFILL, id)
         calendarSync.removeMedication(id)
+        prefs.setRefillAlert(id, null)
     }
 
     suspend fun cancelCheckup(id: Long) {
@@ -286,11 +290,11 @@ class TreatmentReminderScheduler @Inject constructor(
             }
             Kind.REFILL -> {
                 val medication = data.medications.firstOrNull { it.id == id } ?: return
-                if (!medication.refillAlert) return
-                // Record the level first: the reschedule below must see this fire as consumed.
-                val left = medication.stockDoses
-                if (left != null) prefs.setRefillFiredStock(id, left)
-                schedule(kind, id, refillAlertAt(medication, firedAt))
+                // Also set again by the rescheduling at process start, which this alarm triggers.
+                if (!medication.refillAlert || medication.refillAlertGiven(prefs.refillAlerts.first()[id], firedAt)) return
+                val given = medication.stockDoses?.takeIf { medication.hasCountedStock }?.let { RefillAlert(it, firedAt) }
+                if (given != null) prefs.setRefillAlert(id, given)
+                schedule(kind, id, medication.refillAlertAt(given, firedAt))
                 showRefill(medication, firedAt)
             }
             Kind.CHECKUP -> {
@@ -549,8 +553,9 @@ class TreatmentReminderScheduler @Inject constructor(
     /** "Remember to reorder": before the stock runs out at the posology, before the next intake or before the entered end date. */
     private fun showRefill(medication: Medication, after: LocalDateTime) {
         val texts = context.inAppLanguage()
-        val text = medication.stockOutDate(after.date)?.let { end ->
-            texts.getString(R.string.refill_reminder_text_stock, medication.name, DateFormats.weekdayDayMonth(end, texts.textLocale))
+        // From the start of the day: at the dose hour, today's dose is still to be taken.
+        val text = medication.stockOutAt(after.date.atTime(0, 0))?.let { end ->
+            texts.getString(R.string.refill_reminder_text_stock, medication.name, DateFormats.weekdayDayMonth(end.date, texts.textLocale))
         } ?: when (medication.refillBasis) {
             RefillBasis.BEFORE_DOSE -> medication.schedule.nextOccurrence(after)?.let { dose ->
                 texts.getString(

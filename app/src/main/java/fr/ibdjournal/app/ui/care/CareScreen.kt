@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.ibdjournal.app.domain.RefillAlert
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Checkup
 import fr.ibdjournal.app.data.model.DoseLog
@@ -106,6 +107,7 @@ private const val ADHERENCE_DAYS = 30
 @Composable
 fun CareScreen(onOpenLabs: () -> Unit, onOpenTravel: () -> Unit, viewModel: CareViewModel = hiltViewModel()) {
     val medications by viewModel.medications.collectAsStateWithLifecycle()
+    val refillAlerts by viewModel.refillAlerts.collectAsStateWithLifecycle()
     val checkups by viewModel.checkups.collectAsStateWithLifecycle()
     val labResults by viewModel.labResults.collectAsStateWithLifecycle()
     val exams by viewModel.exams.collectAsStateWithLifecycle()
@@ -119,6 +121,7 @@ fun CareScreen(onOpenLabs: () -> Unit, onOpenTravel: () -> Unit, viewModel: Care
 
     CareContent(
         medications = medications,
+        refillAlerts = refillAlerts,
         checkups = checkups,
         labResults = labResults,
         doseLogs = doseLogs,
@@ -168,6 +171,7 @@ fun CareContent(
     onDeleteMedication: (Medication) -> Unit,
     onSaveCheckup: (Checkup) -> Unit,
     onDeleteCheckup: (Checkup) -> Unit,
+    refillAlerts: Map<Long, RefillAlert> = emptyMap(),
     onSaveLabResult: (LabResult) -> Unit = {},
     onDeleteLabResult: (LabResult) -> Unit = {},
     onOpenLabs: () -> Unit = {},
@@ -270,9 +274,11 @@ fun CareContent(
                     icon = Icons.Outlined.Medication,
                     title = listOf(medication.name, medication.dosage).filter { it.isNotBlank() }.joinToString(" · "),
                     schedule = medication.schedule,
-                    extra = listOfNotNull(stockStatus(medication), refillStatus(medication), adherenceStatus(medication, doseLogs))
-                        .joinToString("\n")
-                        .ifEmpty { null },
+                    extra = listOfNotNull(
+                        stockStatus(medication),
+                        refillStatus(medication, refillAlerts[medication.id]),
+                        adherenceStatus(medication, doseLogs),
+                    ).joinToString("\n").ifEmpty { null },
                     onClick = { editMedication = Editing(medication) },
                 )
             }
@@ -364,6 +370,7 @@ fun CareContent(
             onDismiss = { editMedication = null },
             onSave = { onSaveMedication(it); requestPermissionIfNeeded(it.schedule.enabled || it.refillAlert) },
             onDelete = onDeleteMedication,
+            lastRefillAlert = editing.item?.let { refillAlerts[it.id] },
         )
     }
     editCheckup?.let { editing ->
