@@ -45,7 +45,7 @@ class NotificationReceiver : BroadcastReceiver() {
                 when (intent.action) {
                     ACTION_RECORD_STOOL -> recordStool(context, intent)
                     ACTION_RECORD_LEVEL -> recordLevel(context, intent)
-                    TreatmentReminderScheduler.ACTION_RECORD_WEIGHT -> recordWeight(context, intent)
+                    TreatmentReminderScheduler.ACTION_RECORD_WEIGHT -> recordWeight(intent)
                     NotificationHelper.ACTION_ALARM_REMINDER -> onReminderAlarm(context, intent)
                     TreatmentReminderScheduler.ACTION_TREATMENT_REMINDER -> treatmentReminders.onAlarm(intent)
                     TreatmentReminderScheduler.ACTION_DOSE_TAKEN -> logDose(intent, DoseStatus.TAKEN)
@@ -97,21 +97,19 @@ class NotificationReceiver : BroadcastReceiver() {
     }
 
     /**
-     * Weight typed in the weigh-in notification. Implausible or unreadable: the notification is
-     * shown again (otherwise it would stay on its "sending" spinner) with a message.
+     * Weight typed in the weigh-in notification. The outcome is written in the notification
+     * itself, in front of the user: a toast would be hidden behind the open shade.
      */
-    private suspend fun recordWeight(context: Context, intent: Intent) {
+    private suspend fun recordWeight(intent: Intent) {
         val typed = RemoteInput.getResultsFromIntent(intent)
             ?.getCharSequence(TreatmentReminderScheduler.KEY_WEIGHT_INPUT)?.toString().orEmpty()
         val kg = parseWeightKg(typed)
         if (kg == null) {
-            treatmentReminders.showWeighIn()
-            toast(context) { getString(R.string.weigh_in_invalid) }
+            treatmentReminders.showWeighIn(retry = true)
             return
         }
         pendingActions.logWeight(today(), kg)
-        treatmentReminders.cancelWeighInNotification()
-        toast(context) { getString(R.string.weigh_in_recorded, kg) }
+        treatmentReminders.showWeightRecorded(kg)
     }
 
     private suspend fun toast(context: Context, message: Context.() -> String) {

@@ -476,9 +476,10 @@ class TreatmentReminderScheduler @Inject constructor(
 
     /**
      * Weigh-in reminder: the weight is typed in the notification itself (RemoteInput) and
-     * written to the journal, or kept until the next unlock.
+     * written to the journal, or kept until the next unlock. After an answer that is not a
+     * weight ([retry]), it says so and asks again.
      */
-    fun showWeighIn() {
+    fun showWeighIn(retry: Boolean = false) {
         val texts = context.inAppLanguage()
         val input = RemoteInput.Builder(KEY_WEIGHT_INPUT)
             .setLabel(texts.getString(R.string.weigh_in_input_hint))
@@ -500,14 +501,29 @@ class TreatmentReminderScheduler @Inject constructor(
             channelId = CHANNEL_WEIGH_IN,
             channelName = texts.getString(R.string.weigh_in_channel),
             title = texts.getString(R.string.weigh_in_title),
-            text = texts.getString(R.string.weigh_in_text),
+            text = texts.getString(if (retry) R.string.weigh_in_invalid else R.string.weigh_in_text),
             actions = listOf(action),
-        )
+        ) { setOnlyAlertOnce(retry) }
     }
 
-    /** Removes the weigh-in notification once the weight is given. */
-    fun cancelWeighInNotification() {
-        NotificationManagerCompat.from(context).cancel(Kind.WEIGH_IN.path, 0)
+    /**
+     * Confirms the weight in place of the weigh-in reminder, then goes away by itself. Simply
+     * cancelling would not do: Android keeps a notification answered by typing in the shade,
+     * with its input field, until the app replaces it.
+     */
+    fun showWeightRecorded(kg: Double) {
+        val texts = context.inAppLanguage()
+        notify(
+            kind = Kind.WEIGH_IN,
+            id = 0,
+            channelId = CHANNEL_WEIGH_IN,
+            channelName = texts.getString(R.string.weigh_in_channel),
+            title = texts.getString(R.string.weigh_in_title),
+            text = texts.getString(R.string.weigh_in_recorded, kg),
+        ) {
+            setOnlyAlertOnce(true)
+            setTimeoutAfter(WEIGHT_RECORDED_MILLIS)
+        }
     }
 
     /** "Remember to reorder": before the next intake or before the stock runs out. */
@@ -561,6 +577,7 @@ class TreatmentReminderScheduler @Inject constructor(
         title: String,
         text: String,
         actions: List<NotificationCompat.Action> = emptyList(),
+        configure: NotificationCompat.Builder.() -> Unit = {},
     ) {
         val manager = NotificationManagerCompat.from(context)
         manager.createNotificationChannel(
@@ -584,6 +601,7 @@ class TreatmentReminderScheduler @Inject constructor(
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .apply { actions.forEach { addAction(it) } }
+            .apply(configure)
             .build()
         try {
             manager.notify(kind.path, id.toInt(), notification)
@@ -609,5 +627,6 @@ class TreatmentReminderScheduler @Inject constructor(
         private const val CHANNEL_STOCK = "stock_reminder"
         const val ACTION_RECORD_WEIGHT = "fr.ibdjournal.app.ACTION_RECORD_WEIGHT"
         const val KEY_WEIGHT_INPUT = "weight_input"
+        private const val WEIGHT_RECORDED_MILLIS = 10_000L
     }
 }
