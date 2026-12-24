@@ -73,6 +73,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) {
     private val KEY_NOTIF_HOUR = intPreferencesKey("notif_hour")
     private val KEY_NOTIF_MINUTE = intPreferencesKey("notif_minute")
     private val REFILL_STOCK_PREFIX = "refill_fired_stock_"
+    private val REFILL_AT_PREFIX = "refill_alert_at_"
     private val KEY_LAST_REMINDER = longPreferencesKey("last_reminder_at")
     private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
     private val KEY_THEME_PALETTE = stringPreferencesKey("theme_palette")
@@ -172,22 +173,32 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) {
     }
 
     private fun refillStockKey(id: Long) = intPreferencesKey("$REFILL_STOCK_PREFIX$id")
-    private fun refillAtKey(id: Long) = longPreferencesKey("refill_alert_at_$id")
+    private fun refillAtKey(id: Long) = longPreferencesKey("$REFILL_AT_PREFIX$id")
 
-    /** Last reorder alert by treatment, to give one per box. No time in versions 1.19 and 1.20. */
+    /**
+     * Last reorder alert by treatment, to give one per box. Versions 1.19 and 1.20 kept the stock
+     * without a time, possibly from an earlier box: ignored, one alert too many beats a missing one.
+     */
     val refillAlerts: Flow<Map<Long, RefillAlert>> = dataStore.data.map { prefs ->
-        prefs.asMap().keys
-            .mapNotNull { key -> key.name.removePrefix(REFILL_STOCK_PREFIX).takeIf { it != key.name }?.toLongOrNull() }
-            .associateWith { id ->
-                RefillAlert(prefs[refillStockKey(id)] ?: 0, prefs[refillAtKey(id)]?.let(::localDateTimeAt))
+        buildMap {
+            prefs.asMap().keys.forEach { key ->
+                val id = key.name.substringAfter(REFILL_AT_PREFIX, "").toLongOrNull() ?: return@forEach
+                val stock = prefs[refillStockKey(id)] ?: return@forEach
+                val at = prefs[refillAtKey(id)] ?: return@forEach
+                put(id, RefillAlert(stock, localDateTimeAt(at)))
             }
+        }
     }
 
     suspend fun setRefillAlert(id: Long, alert: RefillAlert?) {
         dataStore.edit { prefs ->
-            if (alert == null) prefs.remove(refillStockKey(id)) else prefs[refillStockKey(id)] = alert.stock
-            val at = alert?.at?.toEpochMillis()
-            if (at == null) prefs.remove(refillAtKey(id)) else prefs[refillAtKey(id)] = at
+            if (alert == null) {
+                prefs.remove(refillStockKey(id))
+                prefs.remove(refillAtKey(id))
+            } else {
+                prefs[refillStockKey(id)] = alert.stock
+                prefs[refillAtKey(id)] = alert.at.toEpochMillis()
+            }
         }
     }
 

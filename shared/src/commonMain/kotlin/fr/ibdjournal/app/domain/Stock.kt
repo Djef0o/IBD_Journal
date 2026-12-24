@@ -16,15 +16,15 @@ fun stockDelta(previous: DoseStatus?, new: DoseStatus?): Int =
     (if (previous == DoseStatus.TAKEN) 1 else 0) - (if (new == DoseStatus.TAKEN) 1 else 0)
 
 /**
- * Last reorder alert of a treatment whose stock is counted: its time ([at] null: given at an
- * unknown time) and the lowest number of intakes left seen since it was set.
+ * Last reorder alert of a treatment whose stock is counted: its time and the lowest number of
+ * intakes left seen since it was set.
  */
-data class RefillAlert(val stock: Int, val at: LocalDateTime?)
+data class RefillAlert(val stock: Int, val at: LocalDateTime)
 
 /** True once [last] has been given for the current box: only a stock that rises makes room for another. */
 fun Medication.refillAlertGiven(last: RefillAlert?, now: LocalDateTime): Boolean {
     val left = stockDoses?.takeIf { hasCountedStock } ?: return false
-    return last != null && left <= last.stock && (last.at == null || last.at <= now)
+    return last != null && left <= last.stock && last.at <= now
 }
 
 /**
