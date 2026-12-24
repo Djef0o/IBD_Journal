@@ -4,6 +4,7 @@ import android.content.Context
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Exam
 import fr.ibdjournal.app.domain.ExamStep
+import fr.ibdjournal.app.textLocale
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.labelRes
 import kotlinx.datetime.LocalDateTime
@@ -24,7 +25,13 @@ fun examStepTitle(context: Context, exam: Exam, step: ExamStep): String {
 
 /** Text of a step's notification: its time and what needs to be done. */
 fun examStepText(context: Context, exam: Exam, step: ExamStep, at: LocalDateTime): String {
-    val examWhen = context.getString(R.string.exam_reminder_when, DateFormats.weekdayDayMonthInline(exam.at.date), exam.at.time())
+    val locale = context.textLocale
+    fun LocalDateTime.time() = DateFormats.time(hour, minute, locale)
+    val examWhen = context.getString(
+        R.string.exam_reminder_when,
+        DateFormats.weekdayDayMonthInline(exam.at.date, locale),
+        exam.at.time(),
+    )
     return when (step) {
         ExamStep.ANESTHESIA -> context.getString(R.string.exam_reminder_anesthesia, at.time(), examWhen)
         ExamStep.DIET -> context.getString(R.string.exam_reminder_diet, examWhen)
@@ -32,5 +39,3 @@ fun examStepText(context: Context, exam: Exam, step: ExamStep, at: LocalDateTime
         ExamStep.EXAM -> context.getString(R.string.exam_reminder_exam, at.time())
     }
 }
-
-private fun LocalDateTime.time(): String = DateFormats.time(hour, minute)

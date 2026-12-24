@@ -13,6 +13,7 @@ import fr.ibdjournal.app.R
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.domain.weekView
 import fr.ibdjournal.app.inAppLanguage
+import fr.ibdjournal.app.textLocale
 import java.time.format.TextStyle
 import javax.inject.Inject
 import kotlinx.datetime.toJavaLocalDate
@@ -47,7 +48,7 @@ class WeekWidgetProvider : AppWidgetProvider() {
         if (stats == null) return views
 
         val week = weekView(stats, today())
-        val locale = texts.resources.configuration.locales[0]
+        val locale = texts.textLocale
         week.days.forEachIndexed { i, day ->
             views.setTextViewText(LABELS[i], day.date.toJavaLocalDate().dayOfWeek.getDisplayName(TextStyle.NARROW, locale))
             views.setTextViewText(COUNTS[i], if (day.stools == 0) "\u2013" else day.stools.toString())

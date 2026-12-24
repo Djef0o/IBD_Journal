@@ -65,7 +65,6 @@ import fr.ibdjournal.app.ui.security.LocalLocked
 import fr.ibdjournal.app.ui.security.LockScreen
 import fr.ibdjournal.app.ui.security.SecurityUpgradeScreen
 import fr.ibdjournal.app.ui.security.SecurityViewModel
-import fr.ibdjournal.app.widget.refreshAllWidgets
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -93,7 +92,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         launchRequests.handle(intent)
         refreshStaleLanguage()
-        refreshWidgetLanguage()
+        announceLanguageChange()
 
         setContent {
             val viewModel: MainViewModel = hiltViewModel()
@@ -162,19 +161,22 @@ private fun AppCompatActivity.refreshStaleLanguage() {
     manager.applicationLocales = chosen
 }
 
-/** Language the widgets were last redrawn in by this process. */
-private var widgetLanguage: Locale? = null
+/** Language last announced to [LanguageChangeReceiver] by this process. */
+private var announcedLanguage: Locale? = null
 
 /**
- * Before Android 13, choosing the app's language recreates the activity but tells the widgets
- * nothing. Later versions send [fr.ibdjournal.app.widget.WidgetLanguageReceiver] a broadcast.
+ * Before Android 13, choosing the app's language only recreates the activity. Later versions
+ * send [LanguageChangeReceiver] a broadcast themselves.
  */
-private fun AppCompatActivity.refreshWidgetLanguage() {
+private fun AppCompatActivity.announceLanguageChange() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
     val language = resources.configuration.locales[0]
-    if (language == widgetLanguage) return
-    widgetLanguage = language
-    refreshAllWidgets(applicationContext)
+    if (language == announcedLanguage) return
+    announcedLanguage = language
+    sendBroadcast(
+        Intent(this, LanguageChangeReceiver::class.java)
+            .setAction(LanguageChangeReceiver.ACTION_APP_LANGUAGE_CHANGED),
+    )
 }
 
 private data class Tab(

@@ -2,20 +2,9 @@ package fr.ibdjournal.app.widget
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
-import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-
-/**
- * Redraws the widgets when the phone's language changes or, from Android 13, the language chosen
- * for the app: their texts are set by the app.
- */
-class WidgetLanguageReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_LOCALE_CHANGED) refreshAllWidgets(context)
-    }
-}
 
 fun refreshAllWidgets(context: Context) {
     refreshWidget<QuickStoolWidgetProvider>(context)

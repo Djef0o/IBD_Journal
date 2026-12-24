@@ -101,7 +101,7 @@
         </receiver>
 
         <receiver
-            android:name=".widget.WidgetLanguageReceiver"
+            android:name=".LanguageChangeReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.LOCALE_CHANGED" />

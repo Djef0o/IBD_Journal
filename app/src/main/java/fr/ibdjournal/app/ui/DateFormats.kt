@@ -21,6 +21,8 @@ import kotlinx.datetime.yearMonth
  * Date formatting in the app's language (default Locale, which the language
  * chosen in the settings updates). The order of elements follows the conventions
  * of each language: "samedi 14 novembre" / "Saturday, November 14".
+ * Notifications pass their own locale: without an open screen, the default one can
+ * still be the phone's.
  *
  * The app's dates are kotlinx-datetime (shared module); only rendering goes through
  * java.time, which carries Android's localized formats.
@@ -49,11 +51,10 @@ object DateFormats {
     @Volatile
     private var cached: Formatters? = null
 
-    private val formatters: Formatters
-        get() {
-            val locale = Locale.getDefault()
-            return cached?.takeIf { it.locale == locale } ?: Formatters(locale).also { cached = it }
-        }
+    private val formatters: Formatters get() = formatters(Locale.getDefault())
+
+    private fun formatters(locale: Locale): Formatters =
+        cached?.takeIf { it.locale == locale } ?: Formatters(locale).also { cached = it }
 
     private fun LocalDate.format(formatter: DateTimeFormatter): String = toJavaLocalDate().format(formatter)
 
@@ -68,13 +69,16 @@ object DateFormats {
 
     fun fullDate(date: LocalDate): String = capitalize(date.format(formatters.fullDate))
 
-    fun weekdayDayMonth(date: LocalDate): String = capitalize(date.format(formatters.weekdayDayMonth))
+    fun weekdayDayMonth(date: LocalDate, locale: Locale = Locale.getDefault()): String =
+        capitalize(weekdayDayMonthInline(date, locale), locale)
 
     /** Same date within a sentence, without added capital: "lundi 30 novembre". */
-    fun weekdayDayMonthInline(date: LocalDate): String = date.format(formatters.weekdayDayMonth)
+    fun weekdayDayMonthInline(date: LocalDate, locale: Locale = Locale.getDefault()): String =
+        date.format(formatters(locale).weekdayDayMonth)
 
     /** "12 mars 1985" / "March 12, 1985". */
-    fun dayMonthYear(date: LocalDate): String = date.format(formatters.dayMonthYear)
+    fun dayMonthYear(date: LocalDate, locale: Locale = Locale.getDefault()): String =
+        date.format(formatters(locale).dayMonthYear)
 
     /** Same date with an abbreviated month, for narrow columns: "12 nov. 2026" / "Nov 12, 2026". */
     fun dayMonthYearShort(date: LocalDate): String = date.format(formatters.dayMonthYearShort)
@@ -102,8 +106,9 @@ object DateFormats {
     fun time(epochMillis: Long): String =
         Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).format(formatters.time)
 
-    fun time(hour: Int, minute: Int): String = LocalTime.of(hour, minute).format(formatters.time)
+    fun time(hour: Int, minute: Int, locale: Locale = Locale.getDefault()): String =
+        LocalTime.of(hour, minute).format(formatters(locale).time)
 
-    fun capitalize(text: String): String =
-        text.replaceFirstChar { it.titlecase(formatters.locale) }
+    fun capitalize(text: String, locale: Locale = Locale.getDefault()): String =
+        text.replaceFirstChar { it.titlecase(locale) }
 }

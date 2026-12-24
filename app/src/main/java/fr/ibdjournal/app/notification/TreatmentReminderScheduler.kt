@@ -32,6 +32,8 @@ import fr.ibdjournal.app.domain.localDateTimeAt
 import fr.ibdjournal.app.domain.now
 import fr.ibdjournal.app.domain.occurrencesBetween
 import fr.ibdjournal.app.domain.toEpochMillis
+import fr.ibdjournal.app.inAppLanguage
+import fr.ibdjournal.app.textLocale
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.care.nameRes
 import fr.ibdjournal.app.ui.labelRes
@@ -213,6 +215,11 @@ class TreatmentReminderScheduler @Inject constructor(
         rescheduleAll()
     }
 
+    /** Language change: the events already in the calendar are rewritten in the new language. */
+    suspend fun refreshCalendarEvents() {
+        if (calendarSync.isActive()) rescheduleAll()
+    }
+
     /** Calendar change: events are recreated in the new calendar. */
     suspend fun setCalendar(calendarId: Long) {
         calendarSync.removeAll()
@@ -343,10 +350,11 @@ class TreatmentReminderScheduler @Inject constructor(
     }
 
     private fun showMedication(medication: Medication, scheduledAt: Long) {
+        val texts = context.inAppLanguage()
         val text = if (medication.dosage.isBlank()) {
-            context.getString(R.string.medication_reminder_text, medication.name)
+            texts.getString(R.string.medication_reminder_text, medication.name)
         } else {
-            context.getString(
+            texts.getString(
                 R.string.medication_reminder_text_dosage,
                 medication.name,
                 medication.dosage,
@@ -356,18 +364,18 @@ class TreatmentReminderScheduler @Inject constructor(
             kind = Kind.MEDICATION,
             id = medication.id,
             channelId = CHANNEL_MEDICATION,
-            channelName = context.getString(R.string.medication_reminder_channel),
-            title = context.getString(R.string.medication_reminder_title),
+            channelName = texts.getString(R.string.medication_reminder_channel),
+            title = texts.getString(R.string.medication_reminder_title),
             text = text,
             actions = listOf(
-                doseAction(medication.id, scheduledAt, ACTION_DOSE_TAKEN, R.string.dose_taken),
-                doseAction(medication.id, scheduledAt, ACTION_DOSE_MISSED, R.string.dose_missed),
+                doseAction(medication.id, scheduledAt, ACTION_DOSE_TAKEN, texts.getString(R.string.dose_taken)),
+                doseAction(medication.id, scheduledAt, ACTION_DOSE_MISSED, texts.getString(R.string.dose_missed)),
             ),
         )
     }
 
     /** URI specific to the intake and status: without it, the PendingIntents would replace each other. */
-    private fun doseAction(medicationId: Long, scheduledAt: Long, action: String, labelRes: Int): NotificationCompat.Action {
+    private fun doseAction(medicationId: Long, scheduledAt: Long, action: String, label: String): NotificationCompat.Action {
         val intent = Intent(context, NotificationReceiver::class.java).apply {
             this.action = action
             data = Uri.parse("ibdjournal://dose/$medicationId/$scheduledAt/$action")
@@ -381,7 +389,7 @@ class TreatmentReminderScheduler @Inject constructor(
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        return NotificationCompat.Action.Builder(0, context.getString(labelRes), pendingIntent).build()
+        return NotificationCompat.Action.Builder(0, label, pendingIntent).build()
     }
 
     /** Removes the intake notification once the answer is given. */
@@ -390,73 +398,78 @@ class TreatmentReminderScheduler @Inject constructor(
     }
 
     private fun showCheckup(checkup: Checkup) {
+        val texts = context.inAppLanguage()
         notify(
             kind = Kind.CHECKUP,
             id = checkup.id,
             channelId = CHANNEL_CHECKUP,
-            channelName = context.getString(R.string.checkup_reminder_channel),
-            title = context.getString(checkup.type.labelRes),
-            text = checkup.note.ifBlank { context.getString(R.string.checkup_reminder_text) },
+            channelName = texts.getString(R.string.checkup_reminder_channel),
+            title = texts.getString(checkup.type.labelRes),
+            text = checkup.note.ifBlank { texts.getString(R.string.checkup_reminder_text) },
         )
     }
 
     private fun showExamStep(exam: Exam, step: ExamStepTime, kind: Kind) {
+        val texts = context.inAppLanguage()
         notify(
             kind = kind,
             id = exam.id,
             channelId = CHANNEL_EXAM,
-            channelName = context.getString(R.string.exam_reminder_channel),
-            title = examStepTitle(context, exam, step.step),
-            text = examStepText(context, exam, step.step, step.at),
+            channelName = texts.getString(R.string.exam_reminder_channel),
+            title = examStepTitle(texts, exam, step.step),
+            text = examStepText(texts, exam, step.step, step.at),
         )
     }
 
     /** Vaccine reminder: names the vaccine and its planned date (a week before, then on the day). */
     private fun showVaccine(vaccination: Vaccination, due: LocalDate) {
+        val texts = context.inAppLanguage()
         notify(
             kind = Kind.VACCINE,
             id = vaccination.id,
             channelId = CHANNEL_VACCINE,
-            channelName = context.getString(R.string.vaccine_reminder_channel),
-            title = context.getString(R.string.vaccine_reminder_title),
-            text = context.getString(
+            channelName = texts.getString(R.string.vaccine_reminder_channel),
+            title = texts.getString(R.string.vaccine_reminder_title),
+            text = texts.getString(
                 R.string.vaccine_reminder_text,
-                context.getString(vaccination.type.nameRes()),
-                DateFormats.weekdayDayMonth(due),
+                texts.getString(vaccination.type.nameRes()),
+                DateFormats.weekdayDayMonth(due, texts.textLocale),
             ),
         )
     }
 
     /** Appointment reminder: the kind of doctor, the day and time, and the place if given. */
     private fun showAppointment(appointment: Appointment) {
-        val text = context.getString(
+        val texts = context.inAppLanguage()
+        val text = texts.getString(
             R.string.appointment_reminder_text,
-            context.getString(appointment.kind.nameRes()),
-            DateFormats.weekdayDayMonth(appointment.at.date),
-            DateFormats.time(appointment.at.hour, appointment.at.minute),
+            texts.getString(appointment.kind.nameRes()),
+            DateFormats.weekdayDayMonth(appointment.at.date, texts.textLocale),
+            DateFormats.time(appointment.at.hour, appointment.at.minute, texts.textLocale),
         )
         notify(
             kind = Kind.APPOINTMENT,
             id = appointment.id,
             channelId = CHANNEL_APPOINTMENT,
-            channelName = context.getString(R.string.appointment_reminder_channel),
-            title = context.getString(R.string.appointment_reminder_title),
+            channelName = texts.getString(R.string.appointment_reminder_channel),
+            title = texts.getString(R.string.appointment_reminder_title),
             text = if (appointment.place.isBlank()) text else "$text\n${appointment.place}",
         )
     }
 
     /** Backup reminder: how old the last encrypted backup is, or that none was ever made. */
     private fun showBackup(lastBackup: LocalDate?) {
+        val texts = context.inAppLanguage()
         notify(
             kind = Kind.BACKUP,
             id = 0,
             channelId = CHANNEL_BACKUP,
-            channelName = context.getString(R.string.backup_reminder_channel),
-            title = context.getString(R.string.backup_reminder_title),
+            channelName = texts.getString(R.string.backup_reminder_channel),
+            title = texts.getString(R.string.backup_reminder_title),
             text = if (lastBackup == null) {
-                context.getString(R.string.backup_reminder_text_never)
+                texts.getString(R.string.backup_reminder_text_never)
             } else {
-                context.getString(R.string.backup_reminder_text, DateFormats.dayMonthYear(lastBackup))
+                texts.getString(R.string.backup_reminder_text, DateFormats.dayMonthYear(lastBackup, texts.textLocale))
             },
         )
     }
@@ -466,8 +479,9 @@ class TreatmentReminderScheduler @Inject constructor(
      * written to the journal, or kept until the next unlock.
      */
     fun showWeighIn() {
+        val texts = context.inAppLanguage()
         val input = RemoteInput.Builder(KEY_WEIGHT_INPUT)
-            .setLabel(context.getString(R.string.weigh_in_input_hint))
+            .setLabel(texts.getString(R.string.weigh_in_input_hint))
             .build()
         val intent = Intent(context, NotificationReceiver::class.java).apply {
             action = ACTION_RECORD_WEIGHT
@@ -477,16 +491,16 @@ class TreatmentReminderScheduler @Inject constructor(
         val pendingIntent = PendingIntent.getBroadcast(
             context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
         )
-        val action = NotificationCompat.Action.Builder(0, context.getString(R.string.weigh_in_action), pendingIntent)
+        val action = NotificationCompat.Action.Builder(0, texts.getString(R.string.weigh_in_action), pendingIntent)
             .addRemoteInput(input)
             .build()
         notify(
             kind = Kind.WEIGH_IN,
             id = 0,
             channelId = CHANNEL_WEIGH_IN,
-            channelName = context.getString(R.string.weigh_in_channel),
-            title = context.getString(R.string.weigh_in_title),
-            text = context.getString(R.string.weigh_in_text),
+            channelName = texts.getString(R.string.weigh_in_channel),
+            title = texts.getString(R.string.weigh_in_title),
+            text = texts.getString(R.string.weigh_in_text),
             actions = listOf(action),
         )
     }
@@ -498,24 +512,25 @@ class TreatmentReminderScheduler @Inject constructor(
 
     /** "Remember to reorder": before the next intake or before the stock runs out. */
     private fun showRefill(medication: Medication, after: LocalDateTime) {
+        val texts = context.inAppLanguage()
         val text = when (medication.refillBasis) {
             RefillBasis.BEFORE_DOSE -> medication.schedule.nextOccurrence(after)?.let { dose ->
-                context.getString(
+                texts.getString(
                     R.string.refill_reminder_text_dose,
                     medication.name,
-                    DateFormats.weekdayDayMonth(dose.date),
+                    DateFormats.weekdayDayMonth(dose.date, texts.textLocale),
                 )
             }
             RefillBasis.STOCK_END -> medication.stockEndDate?.let { end ->
-                context.getString(R.string.refill_reminder_text_stock, medication.name, DateFormats.weekdayDayMonth(end))
+                texts.getString(R.string.refill_reminder_text_stock, medication.name, DateFormats.weekdayDayMonth(end, texts.textLocale))
             }
         } ?: medication.name
         notify(
             kind = Kind.REFILL,
             id = medication.id,
             channelId = CHANNEL_MEDICATION,
-            channelName = context.getString(R.string.medication_reminder_channel),
-            title = context.getString(R.string.refill_reminder_title),
+            channelName = texts.getString(R.string.medication_reminder_channel),
+            title = texts.getString(R.string.refill_reminder_title),
             text = text,
         )
     }
@@ -523,16 +538,17 @@ class TreatmentReminderScheduler @Inject constructor(
     /** Low-stock alert: the treatment and how many intakes are left. */
     fun showLowStock(medication: Medication) {
         val left = medication.stockDoses ?: return
+        val texts = context.inAppLanguage()
         notify(
             kind = Kind.STOCK,
             id = medication.id,
             channelId = CHANNEL_STOCK,
-            channelName = context.getString(R.string.stock_channel),
-            title = context.getString(R.string.stock_notification_title),
-            text = context.getString(
+            channelName = texts.getString(R.string.stock_channel),
+            title = texts.getString(R.string.stock_notification_title),
+            text = texts.getString(
                 R.string.stock_notification_text,
                 medication.name,
-                context.resources.getQuantityString(R.plurals.stock_intakes, left, left),
+                texts.resources.getQuantityString(R.plurals.stock_intakes, left, left),
             ),
         )
     }

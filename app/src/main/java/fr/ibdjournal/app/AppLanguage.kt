@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.LocaleList
 import androidx.core.app.LocaleManagerCompat
+import java.util.Locale
 
 /**
  * This context with the texts in the language chosen for the app, or in the phone's language
@@ -22,3 +23,6 @@ fun Context.inAppLanguage(): Context {
     }
     return createConfigurationContext(configuration)
 }
+
+/** Language of this context's texts, for the dates and numbers written among them. */
+val Context.textLocale: Locale get() = resources.configuration.locales[0]
