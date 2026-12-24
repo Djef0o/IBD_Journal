@@ -21,7 +21,6 @@
     <string name="lab_period_all">All</string>
     <!-- Résumé des analyses dans l'onglet Soins -->
     <string name="care_shortcut_labs">Lab tests</string>
-    <string name="lab_summary_latest">Latest test: %1$s</string>
     <plurals name="lab_summary_tests">
         <item quantity="one">%1$d test tracked</item>
         <item quantity="many">%1$d tests tracked</item>

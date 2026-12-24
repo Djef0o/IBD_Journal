@@ -14,6 +14,34 @@ enum class LabStatus { BELOW, ABOVE }
 fun LabResult.reference(): ReferenceRange? =
     if (referenceLow != null || referenceHigh != null) ReferenceRange(referenceLow, referenceHigh) else null
 
+/**
+ * Where a result falls on a scale from 0 to 1 drawn around the laboratory's values: the band
+ * [low]..[high] and the marker [value], held at the end of the scale when far outside.
+ */
+data class RangePosition(val low: Float, val high: Float, val value: Float)
+
+/**
+ * Same band for every test with the same kind of bounds, so that rows compare at a glance: the
+ * middle third between two bounds, a half with only one. Null without usable laboratory values.
+ */
+fun LabResult.rangePosition(): RangePosition? {
+    val range = reference() ?: return null
+    val low = range.low
+    val high = range.high
+    val (from, to) = when {
+        low != null && high != null -> (2 * low - high) to (2 * high - low)
+        high != null -> 0.0 to 2 * high
+        else -> 0.0 to 2 * low!!
+    }
+    if (to <= from) return null
+    fun position(value: Double) = ((value - from) / (to - from)).coerceIn(0.0, 1.0).toFloat()
+    return RangePosition(
+        low = low?.let(::position) ?: 0f,
+        high = high?.let(::position) ?: 1f,
+        value = position(value),
+    )
+}
+
 /** Latest result of [test] carrying laboratory values; on equal dates, the last entered. */
 fun List<LabResult>.latestWithReference(test: LabTest): LabResult? =
     filter { it.test == test && it.reference() != null }

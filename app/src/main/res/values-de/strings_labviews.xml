@@ -21,7 +21,6 @@
     <string name="lab_period_all">Alle</string>
     <!-- Résumé des analyses dans l'onglet Soins -->
     <string name="care_shortcut_labs">Laborwerte</string>
-    <string name="lab_summary_latest">Letzter Befund: %1$s</string>
     <plurals name="lab_summary_tests">
         <item quantity="one">%1$d erfasster Wert</item>
         <item quantity="many">%1$d erfasste Werte</item>

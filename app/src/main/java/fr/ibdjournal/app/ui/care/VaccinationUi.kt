@@ -1,6 +1,7 @@
 package fr.ibdjournal.app.ui.care
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,10 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Vaccines
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import fr.ibdjournal.app.R
@@ -43,6 +42,9 @@ import fr.ibdjournal.app.data.model.Vaccination
 import fr.ibdjournal.app.data.model.VaccineType
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.DividedRows
+import fr.ibdjournal.app.ui.IconTile
+import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.ui.settings.settingsRowColors
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.plus
@@ -65,15 +67,13 @@ private val newestVaccinationFirst: Comparator<Vaccination> =
 
 /**
  * Care section: one row per vaccine with its latest dose and next due date, expandable to
- * every dose, plus the editor sheet. [vaccinations] chronological.
+ * every dose. [vaccinations] chronological.
  */
 @Composable
 internal fun VaccinationsSection(
     vaccinations: List<Vaccination>,
-    onSave: (Vaccination) -> Unit,
-    onDelete: (Vaccination) -> Unit,
+    onEdit: (Editing<Vaccination>) -> Unit,
 ) {
-    var editing by remember { mutableStateOf<Editing<Vaccination>?>(null) }
     var expanded by remember { mutableStateOf(emptySet<VaccineType>()) }
     // Vaccines with the most recent dose first; doses of a vaccine most recent first.
     val groups = remember(vaccinations) {
@@ -82,53 +82,46 @@ internal fun VaccinationsSection(
             .sortedByDescending { it.first().date }
     }
 
-    SectionHeader(
+    Section(
         title = stringResource(R.string.vaccine_title),
         addLabel = stringResource(R.string.vaccine_add),
-        onAdd = { editing = Editing(null) },
-    )
-    LiveVaccineNotice()
-    if (vaccinations.isEmpty()) {
-        EmptyLine(stringResource(R.string.vaccine_empty))
-    }
-    groups.forEach { doses ->
-        val type = doses.first().type
-        VaccineGroup(
-            type = type,
-            doses = doses,
-            expanded = type in expanded,
-            onToggle = { expanded = if (type in expanded) expanded - type else expanded + type },
-            onEdit = { editing = Editing(it) },
-        )
-    }
-
-    editing?.let { current ->
-        VaccinationEditorSheet(
-            initial = current.item,
-            onDismiss = { editing = null },
-            onSave = onSave,
-            onDelete = onDelete,
-        )
+        onAdd = { onEdit(Editing(null)) },
+    ) {
+        LiveVaccineNotice()
+        if (vaccinations.isEmpty()) {
+            Text(
+                text = stringResource(R.string.vaccine_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(16.dp),
+            )
+        }
+        DividedRows(groups) { doses ->
+            val type = doses.first().type
+            VaccineGroup(
+                type = type,
+                doses = doses,
+                expanded = type in expanded,
+                onToggle = { expanded = if (type in expanded) expanded - type else expanded + type },
+                onEdit = { onEdit(Editing(it)) },
+            )
+        }
     }
 }
 
 @Composable
 private fun LiveVaccineNotice() {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    Row(
+        modifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(16.dp))
-            Text(
-                text = stringResource(R.string.vaccine_live_notice),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(16.dp))
+        Text(
+            text = stringResource(R.string.vaccine_live_notice),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -146,7 +139,7 @@ private fun VaccineGroup(
     val overdue = nextDue != null && nextDue < today()
 
     ListItem(
-        headlineContent = { Text(stringResource(type.nameRes())) },
+        headlineContent = { Text(stringResource(type.nameRes()), fontWeight = FontWeight.SemiBold) },
         supportingContent = {
             Column {
                 Text(stringResource(R.string.vaccine_last, DateFormats.dayMonthYear(latest.date)))
@@ -162,17 +155,11 @@ private fun VaccineGroup(
                 if (latest.note.isNotBlank()) Text(latest.note, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        leadingContent = { Icon(Icons.Outlined.Vaccines, contentDescription = null) },
+        leadingContent = { IconTile(Icons.Outlined.Vaccines) },
         trailingContent = if (doses.size < 2 && !latest.reminderEnabled) null else {
             {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (latest.reminderEnabled) {
-                        Icon(
-                            Icons.Outlined.NotificationsActive,
-                            contentDescription = stringResource(R.string.reminder_enabled),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
+                    if (latest.reminderEnabled) ReminderBell(enabled = true)
                     if (doses.size >= 2) {
                         Text(
                             text = pluralStringResource(R.plurals.vaccine_doses, doses.size, doses.size),
@@ -213,7 +200,7 @@ private fun VaccineGroup(
 /** [initial] null = new vaccination, given today by default. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun VaccinationEditorSheet(
+internal fun VaccinationEditorSheet(
     initial: Vaccination?,
     onDismiss: () -> Unit,
     onSave: (Vaccination) -> Unit,

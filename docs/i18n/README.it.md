@@ -29,6 +29,7 @@ I tuoi dati sanitari restano sul tuo telefono.
 - **Report per il medico (PDF)**: riepilogo del periodo, sintomi, terapie con aderenza, ultimi esami del sangue con gli intervalli di riferimento del laboratorio.
 
 ### Cure
+- **In arrivo**: prossime dosi, ordini, analisi, fasi degli esami, appuntamenti e vaccini su un'unica linea del tempo. Ogni terapia mostra la scorta e le dosi degli ultimi 30 giorni, ogni risultato la sua posizione nei valori del laboratorio.
 - **Terapie**: farmaci standard per le MICI, promemoria, "assunto / saltato" dalla notifica, aderenza, avvisi di rifornimento.
 - **Esami del sangue e delle feci** programmati con promemoria.
 - **Colonscopia e rettosigmoidoscopia**: data dell'esame, dieta senza scorie e dosi di preparazione intestinale come prescritte dal medico, visita anestesiologica. Un promemoria per ogni passaggio.

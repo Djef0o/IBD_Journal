@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import fr.ibdjournal.app.R
+import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.data.Appearance
 import fr.ibdjournal.app.data.ThemeMode
 import fr.ibdjournal.app.data.ThemePalette
@@ -83,13 +84,11 @@ fun AppearanceSection(
     onModeChange: (ThemeMode) -> Unit,
     onPaletteChange: (ThemePalette) -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth()) {
-        SectionTitle(R.string.settings_appearance)
-
+    Section(title = stringResource(R.string.settings_appearance)) {
         Text(
             text = stringResource(R.string.theme_mode),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
         )
         SingleChoiceSegmentedButtonRow(
             modifier = Modifier
@@ -212,15 +211,16 @@ fun LanguageSection() {
         ?.get(0)
         ?.language
 
-    SectionTitle(R.string.settings_language)
-    ListItem(
-        headlineContent = {
-            Text(current?.let { languageName(it) } ?: stringResource(R.string.language_system))
-        },
-        leadingContent = { Icon(Icons.Outlined.Language, contentDescription = null) },
-        modifier = Modifier.clickable { showDialog = true },
-        colors = settingsRowColors(),
-    )
+    Section(title = stringResource(R.string.settings_language)) {
+        ListItem(
+            headlineContent = {
+                Text(current?.let { languageName(it) } ?: stringResource(R.string.language_system))
+            },
+            leadingContent = { Icon(Icons.Outlined.Language, contentDescription = null) },
+            modifier = Modifier.clickable { showDialog = true },
+            colors = settingsRowColors(),
+        )
+    }
 
     if (showDialog) {
         AppAlertDialog(
@@ -277,12 +277,3 @@ private fun languageName(tag: String): String {
     return locale.getDisplayName(locale).replaceFirstChar { it.titlecase(locale) }
 }
 
-@Composable
-internal fun SectionTitle(@StringRes title: Int) {
-    Text(
-        text = stringResource(title),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
-    )
-}

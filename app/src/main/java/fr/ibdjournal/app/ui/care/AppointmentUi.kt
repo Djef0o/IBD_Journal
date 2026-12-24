@@ -11,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -28,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import fr.ibdjournal.app.R
@@ -36,6 +36,10 @@ import fr.ibdjournal.app.data.model.AppointmentKind
 import fr.ibdjournal.app.domain.now
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.DividedRows
+import fr.ibdjournal.app.ui.IconTile
+import fr.ibdjournal.app.ui.RowDivider
+import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.ui.settings.settingsRowColors
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
@@ -49,65 +53,55 @@ private val NEW_APPOINTMENT_TIME = LocalTime(9, 0)
 
 /**
  * Care section: upcoming appointments (soonest first), then a collapsed group of past ones
- * (most recent first), plus the editor sheet.
+ * (most recent first).
  */
 @Composable
 internal fun AppointmentsSection(
     appointments: List<Appointment>,
-    onSave: (Appointment) -> Unit,
-    onDelete: (Appointment) -> Unit,
+    onEdit: (Editing<Appointment>) -> Unit,
 ) {
-    var editing by remember { mutableStateOf<Editing<Appointment>?>(null) }
     var showPast by remember { mutableStateOf(false) }
     val current = now()
     val upcoming = appointments.filter { it.at >= current }.sortedBy { it.at }
     val past = appointments.filter { it.at < current }.sortedByDescending { it.at }
 
-    SectionHeader(
+    Section(
         title = stringResource(R.string.appointmentui_title),
         addLabel = stringResource(R.string.appointmentui_add),
-        onAdd = { editing = Editing(null) },
-    )
-    if (appointments.isEmpty()) {
-        EmptyLine(stringResource(R.string.appointmentui_empty))
-    }
-    upcoming.forEach { appointment ->
-        AppointmentRow(appointment = appointment, upcoming = true, onClick = { editing = Editing(appointment) })
-    }
-    if (past.isNotEmpty()) {
-        ListItem(
-            headlineContent = {
-                Text(
-                    text = stringResource(R.string.appointmentui_past, past.size),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
-            trailingContent = {
-                Icon(
-                    if (showPast) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                    contentDescription = stringResource(
-                        if (showPast) R.string.appointmentui_hide_past else R.string.appointmentui_show_past
-                    ),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
-            modifier = Modifier.clickable { showPast = !showPast },
-            colors = settingsRowColors(),
-        )
-        if (showPast) {
-            past.forEach { appointment ->
-                AppointmentRow(appointment = appointment, upcoming = false, onClick = { editing = Editing(appointment) })
+        onAdd = { onEdit(Editing(null)) },
+        emptyText = if (appointments.isEmpty()) stringResource(R.string.appointmentui_empty) else null,
+    ) {
+        DividedRows(upcoming) { appointment ->
+            AppointmentRow(appointment = appointment, upcoming = true, onClick = { onEdit(Editing(appointment)) })
+        }
+        if (past.isNotEmpty()) {
+            if (upcoming.isNotEmpty()) RowDivider()
+            ListItem(
+                headlineContent = {
+                    Text(
+                        text = stringResource(R.string.appointmentui_past, past.size),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                trailingContent = {
+                    Icon(
+                        if (showPast) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                        contentDescription = stringResource(
+                            if (showPast) R.string.appointmentui_hide_past else R.string.appointmentui_show_past
+                        ),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                modifier = Modifier.clickable { showPast = !showPast },
+                colors = settingsRowColors(),
+            )
+            if (showPast) {
+                past.forEach { appointment ->
+                    RowDivider()
+                    AppointmentRow(appointment = appointment, upcoming = false, onClick = { onEdit(Editing(appointment)) })
+                }
             }
         }
-    }
-
-    editing?.let { currentEdit ->
-        AppointmentEditorSheet(
-            initial = currentEdit.item,
-            onDismiss = { editing = null },
-            onSave = onSave,
-            onDelete = onDelete,
-        )
     }
 }
 
@@ -130,6 +124,7 @@ private fun AppointmentRow(appointment: Appointment, upcoming: Boolean, onClick:
         headlineContent = {
             Text(
                 text = stringResource(appointment.kind.nameRes()),
+                fontWeight = FontWeight.SemiBold,
                 color = if (upcoming) Color.Unspecified else muted,
             )
         },
@@ -140,20 +135,10 @@ private fun AppointmentRow(appointment: Appointment, upcoming: Boolean, onClick:
             }
         },
         leadingContent = {
-            Icon(
-                Icons.Outlined.Event,
-                contentDescription = null,
-                tint = if (upcoming) LocalContentColor.current else muted,
-            )
+            IconTile(Icons.Outlined.Event, if (upcoming) MaterialTheme.colorScheme.primary else muted)
         },
-        trailingContent = if (!upcoming || !appointment.remindersEnabled) null else {
-            {
-                Icon(
-                    Icons.Outlined.NotificationsActive,
-                    contentDescription = stringResource(R.string.reminder_enabled),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
+        trailingContent = if (!upcoming) null else {
+            { ReminderBell(appointment.remindersEnabled) }
         },
         modifier = Modifier.clickable(onClick = onClick),
         colors = settingsRowColors(),
@@ -163,7 +148,7 @@ private fun AppointmentRow(appointment: Appointment, upcoming: Boolean, onClick:
 /** [initial] null = new appointment, a week ahead by default. Past dates are allowed to log a visit. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AppointmentEditorSheet(
+internal fun AppointmentEditorSheet(
     initial: Appointment?,
     onDismiss: () -> Unit,
     onSave: (Appointment) -> Unit,

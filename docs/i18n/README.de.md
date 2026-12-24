@@ -29,6 +29,7 @@ Deine Gesundheitsdaten bleiben auf deinem Smartphone.
 - **Arztbericht (PDF)**: Zusammenfassung des Zeitraums, Beschwerden, Behandlungen mit Einnahmetreue, letzte Blutbilder mit den Referenzbereichen des Labors.
 
 ### Behandlung
+- **Demnächst**: die nächsten Einnahmen, Nachbestellungen, Tests, Untersuchungsschritte, Termine und Impfungen auf einer Zeitleiste. Jede Behandlung zeigt ihren Vorrat und die Einnahmen der letzten 30 Tage, jeder Laborwert seine Lage im Referenzbereich deines Labors.
 - **Behandlungen**: gängige Medikamente bei CED, Erinnerungen, „eingenommen / vergessen“ direkt aus der Benachrichtigung, Einnahmetreue, Warnungen zum Nachbestellen.
 - **Blut- und Stuhluntersuchungen**, mit Erinnerungen geplant.
 - **Koloskopie und Rektosigmoidoskopie**: Untersuchungstermin, ballaststoffarme Kost und Dosen der Darmvorbereitung wie von deiner Ärztin oder deinem Arzt verordnet, Narkosevorgespräch. Eine Erinnerung für jeden Schritt.

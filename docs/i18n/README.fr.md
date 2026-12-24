@@ -29,6 +29,7 @@ Vos données de santé restent sur votre téléphone.
 - **Compte rendu médecin (PDF)** : résumé de la période, symptômes, traitements avec observance, derniers bilans sanguins avec les valeurs de référence du laboratoire.
 
 ### Soins
+- **À venir** : prochaines prises, commandes, analyses, étapes d'examen, rendez-vous et vaccins sur une seule frise. Chaque traitement montre son stock et ses 30 derniers jours de prises, chaque résultat sa place dans les valeurs de votre laboratoire.
 - **Traitements** : médicaments courants des MICI, rappels, « pris / oublié » depuis la notification, observance, alertes de renouvellement.
 - **Bilans sanguins et examens de selles** programmés avec rappels.
 - **Coloscopie et rectosigmoïdoscopie** : date de l'examen, régime sans résidu et doses de préparation intestinale prescrites par votre médecin, consultation d'anesthésie. Un rappel pour chaque étape.

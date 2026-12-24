@@ -29,6 +29,7 @@ Your health data stays on your phone.
 - **Doctor report (PDF)**: summary of the period, symptoms, treatments with adherence, latest blood panels with the lab's reference ranges.
 
 ### Care
+- **Up next**: the next doses, reorders, tests, exam steps, appointments and vaccines on one timeline. Each treatment shows its stock and its last 30 days of doses, each lab result its place in your lab's range.
 - **Treatments**: standard IBD medications, reminders, "taken / missed" from the notification, adherence, refill alerts.
 - **Blood and stool tests** scheduled with reminders.
 - **Colonoscopy and rectosigmoidoscopy**: exam date, low-residue diet and bowel preparation doses as prescribed by your doctor, anesthesiologist appointment. A reminder for each step.

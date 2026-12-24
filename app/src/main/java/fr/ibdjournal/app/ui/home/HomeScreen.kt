@@ -56,6 +56,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.R
+import fr.ibdjournal.app.ui.ScreenHeader
 import fr.ibdjournal.app.data.model.Flare
 import fr.ibdjournal.app.data.model.Meal
 import fr.ibdjournal.app.data.model.MealType
@@ -252,26 +253,10 @@ fun HomeContent(
 
 @Composable
 private fun Header(onOpenSettings: () -> Unit, onEmergency: () -> Unit) {
-    val date = DateFormats.weekdayDayMonth(today())
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    ScreenHeader(
+        title = DateFormats.weekdayDayMonth(today()),
+        overline = stringResource(R.string.home_greeting),
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.home_greeting),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = date,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-            )
-        }
         IconButton(onClick = onEmergency) {
             Icon(
                 Icons.Outlined.MedicalInformation,

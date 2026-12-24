@@ -21,7 +21,6 @@
     <string name="lab_period_all">Tudo</string>
     <!-- Résumé des analyses dans l'onglet Soins -->
     <string name="care_shortcut_labs">Exames</string>
-    <string name="lab_summary_latest">Último exame: %1$s</string>
     <plurals name="lab_summary_tests">
         <item quantity="one">%1$d exame acompanhado</item>
         <item quantity="many">%1$d exames acompanhados</item>
