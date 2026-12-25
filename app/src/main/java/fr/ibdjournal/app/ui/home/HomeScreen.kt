@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.QuickEntry
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.ui.ScreenHeader
+import fr.ibdjournal.app.ui.rememberSaveFeedback
 import fr.ibdjournal.app.ui.WeekBars
 import fr.ibdjournal.app.data.model.Flare
 import fr.ibdjournal.app.data.model.Meal
@@ -108,6 +109,7 @@ fun HomeScreen(
     val flares by viewModel.flares.collectAsStateWithLifecycle()
     val doses by dosesViewModel.doses.collectAsStateWithLifecycle()
     var showQuickStool by rememberSaveable { mutableStateOf(false) }
+    val saveFeedback = rememberSaveFeedback()
     // Asked from outside the app.
     LaunchedEffect(quickEntry) {
         when (quickEntry) {
@@ -136,7 +138,11 @@ fun HomeScreen(
         onEditStool = viewModel::editStool,
         doses = doses,
         onEmergency = { showEmergencyChooser = true },
-        onDose = dosesViewModel::toggle,
+        onDose = { dose, status ->
+            // Tapping the chosen answer again clears it.
+            if (dose.status != status) saveFeedback()
+            dosesViewModel.toggle(dose, status)
+        },
     )
 
     if (showQuickStool) {
@@ -150,6 +156,7 @@ fun HomeScreen(
                 // A double tap must not record two stools.
                 if (showQuickStool) {
                     showQuickStool = false
+                    saveFeedback()
                     viewModel.saveQuickStool(type, falseUrge)
                 }
             },
@@ -205,7 +212,8 @@ fun HomeContent(
     ) {
         Header(onOpenSettings = onOpenSettings, onEmergency = onEmergency)
 
-        Column(
+        // Nothing until the journal is read: "0 stools" would be wrong.
+        if (state.loadedDays != null) Column(
             modifier = Modifier.padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -267,7 +275,7 @@ private fun Header(onOpenSettings: () -> Unit, onEmergency: () -> Unit) {
         IconButton(onClick = onOpenSettings) {
             Icon(
                 Icons.Outlined.Settings,
-                contentDescription = stringResource(R.string.nav_settings),
+                contentDescription = stringResource(R.string.settings),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

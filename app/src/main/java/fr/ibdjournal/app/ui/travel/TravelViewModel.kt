@@ -62,10 +62,10 @@ class TravelViewModel @Inject constructor(
     )
     val trip: StateFlow<Trip> = _trip.asStateFlow()
 
-    /** Intakes to carry for the chosen dates, by treatment. */
-    val plan: StateFlow<List<TravelLine>> = combine(profileRepository.medications, _trip) { medications, trip ->
+    /** Intakes to carry for the chosen dates, by treatment; null until read. */
+    val plan: StateFlow<List<TravelLine>?> = combine(profileRepository.medications, _trip) { medications, trip ->
         travelPlan(medications, trip.departure, trip.returnDate, trip.marginDays)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setDeparture(date: LocalDate) {
         _trip.value = _trip.value.let { it.copy(departure = date, returnDate = maxOf(it.returnDate, date)) }
@@ -96,7 +96,8 @@ class TravelViewModel @Inject constructor(
     val pdfs: Flow<Result<Uri>> = results.receiveAsFlow()
 
     fun create() {
-        if (_creating.value) return
+        val lines = plan.value
+        if (_creating.value || lines == null) return
         _creating.value = true
         viewModelScope.launch {
             val result = try {
@@ -106,7 +107,7 @@ class TravelViewModel @Inject constructor(
                         TravelPackData(
                             profile = profileRepository.profile.first(),
                             emergency = careRepository.emergencyInfo.first(),
-                            lines = plan.value,
+                            lines = lines,
                             departure = trip.departure,
                             returnDate = trip.returnDate,
                             marginDays = trip.marginDays,

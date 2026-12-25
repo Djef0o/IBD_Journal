@@ -40,7 +40,8 @@ import kotlinx.coroutines.launch
 
 /** Displayed data: changes only with the database, the date or the settings. */
 data class CalendarUiState(
-    val selectedDate: LocalDate = today(),
+    /** Days covered by the maps below; a day outside is not loaded yet, not empty. */
+    val loadedDays: ClosedRange<LocalDate>? = null,
     val mealsByDay: Map<LocalDate, List<Meal>> = emptyMap(),
     val stoolsByDay: Map<LocalDate, List<Stool>> = emptyMap(),
     val reminder: NotificationSettings = NotificationSettings(),
@@ -62,6 +63,9 @@ class CalendarViewModel @Inject constructor(
             ?: today()
     )
 
+    /** Day to show when the screen opens. */
+    val openedDay: LocalDate get() = selectedDate.value
+
     private val _mealEditor = MutableStateFlow<MealEditorState?>(null)
     val mealEditor: StateFlow<MealEditorState?> = _mealEditor.asStateFlow()
 
@@ -77,7 +81,7 @@ class CalendarViewModel @Inject constructor(
     /**
      * A single subscription per date: the date and its data are emitted together,
      * never a new date with the data of the old range.
-     * The ±7 day margin covers the home weekly summary.
+     * The ±7 day margin covers the home weekly summary and the swipe from day to day.
      */
     val uiState: StateFlow<CalendarUiState> = selectedDate
         .flatMapLatest { date ->
@@ -89,7 +93,7 @@ class CalendarViewModel @Inject constructor(
                 appPrefs.notificationSettings,
             ) { meals, stools, reminder ->
                 CalendarUiState(
-                    selectedDate = date,
+                    loadedDays = from..to,
                     mealsByDay = meals.groupBy { it.date },
                     stoolsByDay = stools.groupBy { it.date },
                     reminder = reminder,
@@ -119,12 +123,8 @@ class CalendarViewModel @Inject constructor(
 
     // --- Navigation ---
 
-    fun shiftDay(direction: Int) {
-        selectedDate.update { it.plus(direction, DateTimeUnit.DAY) }
-    }
-
-    fun goToToday() {
-        selectedDate.value = today()
+    fun showDay(day: LocalDate) {
+        selectedDate.value = day
     }
 
     // --- Meals ---

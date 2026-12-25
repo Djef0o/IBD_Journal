@@ -67,7 +67,14 @@ fun HistoryScreen(
     onOpenDay: (LocalDate) -> Unit,
     viewModel: HistoryViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    if (state == null) {
+        ScreenHeader(
+            title = stringResource(R.string.history_title),
+            overline = DateFormats.monthYear(today().yearMonth),
+        )
+        return
+    }
 
     HistoryContent(
         state = state,

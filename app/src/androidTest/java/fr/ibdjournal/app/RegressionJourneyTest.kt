@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -103,12 +104,16 @@ class RegressionJourneyTest {
         rule.onNodeWithText(s(R.string.home_action_stool)).assertIsDisplayed()
         assertOneStoolToday()
 
-        // The other tabs render.
+        // Another tab renders, then the settings, opened from Home.
         // The tab label and the screen title share these strings: once the tab is open,
         // the title adds a second node with the same text.
         rule.onNodeWithText(s(R.string.nav_analysis)).performClick()
         rule.waitUntil { rule.onAllNodesWithText(s(R.string.analysis_title)).fetchSemanticsNodes().size > 1 }
-        rule.onNodeWithText(s(R.string.nav_settings)).performClick()
-        rule.waitUntil { rule.onAllNodesWithText(s(R.string.settings)).fetchSemanticsNodes().size > 1 }
+        rule.onNodeWithText(s(R.string.nav_home)).performClick()
+        rule.waitUntil {
+            rule.onAllNodesWithContentDescription(s(R.string.settings)).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithContentDescription(s(R.string.settings)).performClick()
+        rule.waitUntil { rule.onAllNodesWithText(s(R.string.settings)).fetchSemanticsNodes().isNotEmpty() }
     }
 }

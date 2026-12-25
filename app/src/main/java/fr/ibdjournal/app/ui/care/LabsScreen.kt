@@ -42,7 +42,11 @@ import fr.ibdjournal.app.ui.ScreenHeader
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LabsScreen(onBack: () -> Unit, viewModel: CareViewModel = hiltViewModel()) {
-    val labResults by viewModel.labResults.collectAsStateWithLifecycle()
+    val labResults = viewModel.labResults.collectAsStateWithLifecycle().value
+    if (labResults == null) {
+        ScreenHeader(title = stringResource(R.string.lab_results_title), onBack = onBack)
+        return
+    }
     val labImport by viewModel.labImport.collectAsStateWithLifecycle()
     var editLab by remember { mutableStateOf<LabEditing?>(null) }
     var labDetail by remember { mutableStateOf<LabTest?>(null) }

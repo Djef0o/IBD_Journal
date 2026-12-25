@@ -39,22 +39,24 @@ class CareViewModel @Inject constructor(
     prefs: AppPrefs,
 ) : ViewModel() {
 
-    val medications: StateFlow<List<Medication>> = repository.medications
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    // Lists are null until read: "nothing added" would be wrong.
+
+    val medications: StateFlow<List<Medication>?> = repository.medications
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** Last reorder alert by treatment: the one announced below a treatment follows it. */
-    val refillAlerts: StateFlow<Map<Long, RefillAlert>> = prefs.refillAlerts
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+    val refillAlerts: StateFlow<Map<Long, RefillAlert>?> = prefs.refillAlerts
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    val checkups: StateFlow<List<Checkup>> = repository.checkups
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val checkups: StateFlow<List<Checkup>?> = repository.checkups
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    val labResults: StateFlow<List<LabResult>> = repository.labResults
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val labResults: StateFlow<List<LabResult>?> = repository.labResults
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** Confirmed doses, for the adherence shown under each treatment. */
-    val doseLogs: StateFlow<List<DoseLog>> = repository.doseLogs
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val doseLogs: StateFlow<List<DoseLog>?> = repository.doseLogs
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun saveMedication(medication: Medication) {
         viewModelScope.launch { repository.saveMedication(medication) }
@@ -73,8 +75,8 @@ class CareViewModel @Inject constructor(
     }
 
     /** Colonoscopies and sigmoidoscopies, nearest first. */
-    val exams: StateFlow<List<Exam>> = repository.exams
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val exams: StateFlow<List<Exam>?> = repository.exams
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun saveExam(exam: Exam) {
         viewModelScope.launch { repository.saveExam(exam) }
@@ -95,8 +97,8 @@ class CareViewModel @Inject constructor(
     // --- Flares, vaccinations, steroid courses ---
 
     /** Flare periods, chronological. */
-    val flares: StateFlow<List<Flare>> = careRepository.flares
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val flares: StateFlow<List<Flare>?> = careRepository.flares
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun saveFlare(flare: Flare) {
         viewModelScope.launch { careRepository.saveFlare(flare) }
@@ -107,8 +109,8 @@ class CareViewModel @Inject constructor(
     }
 
     /** Vaccinations, chronological. */
-    val vaccinations: StateFlow<List<Vaccination>> = careRepository.vaccinations
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val vaccinations: StateFlow<List<Vaccination>?> = careRepository.vaccinations
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun saveVaccination(vaccination: Vaccination) {
         viewModelScope.launch { careRepository.saveVaccination(vaccination) }
@@ -119,8 +121,8 @@ class CareViewModel @Inject constructor(
     }
 
     /** Corticosteroid courses, chronological. */
-    val steroidCourses: StateFlow<List<SteroidCourse>> = careRepository.steroidCourses
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val steroidCourses: StateFlow<List<SteroidCourse>?> = careRepository.steroidCourses
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun saveSteroidCourse(course: SteroidCourse) {
         viewModelScope.launch { careRepository.saveSteroidCourse(course) }
@@ -133,8 +135,8 @@ class CareViewModel @Inject constructor(
     // --- Questions for the doctor, appointments ---
 
     /** Questions for the next appointment, open ones first. */
-    val doctorQuestions: StateFlow<List<DoctorQuestion>> = careRepository.doctorQuestions
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val doctorQuestions: StateFlow<List<DoctorQuestion>?> = careRepository.doctorQuestions
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun saveDoctorQuestion(question: DoctorQuestion) {
         viewModelScope.launch { careRepository.saveDoctorQuestion(question) }
@@ -145,8 +147,8 @@ class CareViewModel @Inject constructor(
     }
 
     /** Medical appointments, chronological. */
-    val appointments: StateFlow<List<Appointment>> = careRepository.appointments
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val appointments: StateFlow<List<Appointment>?> = careRepository.appointments
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun saveAppointment(appointment: Appointment) {
         viewModelScope.launch { careRepository.saveAppointment(appointment) }
@@ -157,8 +159,8 @@ class CareViewModel @Inject constructor(
     }
 
     /** Body weight entries, chronological. */
-    val weights: StateFlow<List<Weight>> = repository.weights
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val weights: StateFlow<List<Weight>?> = repository.weights
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun saveWeight(weight: Weight) {
         viewModelScope.launch { repository.saveWeight(weight) }

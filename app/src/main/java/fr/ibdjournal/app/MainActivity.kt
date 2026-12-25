@@ -17,7 +17,6 @@ import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MedicalServices
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -41,6 +40,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -190,8 +196,14 @@ private val tabs = listOf(
     Tab("history", R.string.nav_history, Icons.Outlined.CalendarMonth),
     Tab("analysis", R.string.nav_analysis, Icons.Outlined.BarChart),
     Tab("care", R.string.nav_care, Icons.Outlined.MedicalServices),
-    Tab("settings", R.string.nav_settings, Icons.Outlined.Settings),
 )
+
+private const val TRANSITION_MILLIS = 220
+private const val FADE_OUT_MILLIS = 120
+
+/** Tabs replace each other in place; the other screens slide in over the one that opened them. */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs(): Boolean =
+    listOf(initialState, targetState).all { entry -> tabs.any { it.route == entry.destination.route } }
 
 /**
  * One text size for all the tabs, on a single line: with a large system font, it stops at what
@@ -228,13 +240,8 @@ private fun MainScaffold(launchRequests: LaunchRequests, locked: Boolean) {
     val quickEntry by launchRequests.quickEntry.collectAsStateWithLifecycle()
     // Asked from outside the app: land on Home, which opens the entry.
     LaunchedEffect(quickEntry) {
-        if (quickEntry != null && currentRoute != "home") {
-            navController.navigate("home") {
-                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                launchSingleTop = true
-                restoreState = true
-            }
-        }
+        // Closes whatever is open above Home, the start of the graph.
+        if (quickEntry != null) navController.popBackStack("home", inclusive = false)
     }
 
     Scaffold(
@@ -276,16 +283,20 @@ private fun MainScaffold(launchRequests: LaunchRequests, locked: Boolean) {
             navController = navController,
             startDestination = "home",
             modifier = Modifier.padding(padding),
+            enterTransition = {
+                val fade = fadeIn(tween(TRANSITION_MILLIS))
+                if (betweenTabs()) fade else fade + slideInHorizontally(tween(TRANSITION_MILLIS)) { it / 8 }
+            },
+            exitTransition = { fadeOut(tween(FADE_OUT_MILLIS)) },
+            popEnterTransition = { fadeIn(tween(TRANSITION_MILLIS)) },
+            popExitTransition = {
+                val fade = fadeOut(tween(FADE_OUT_MILLIS))
+                if (betweenTabs()) fade else fade + slideOutHorizontally(tween(TRANSITION_MILLIS)) { it / 8 }
+            },
         ) {
             composable("home") {
                 HomeScreen(
-                    onOpenSettings = {
-                        navController.navigate("settings") {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onOpenSettings = { navController.navigate("settings") { launchSingleTop = true } },
                     onOpenDay = { date -> navController.navigate("day/${date.toEpochDays()}") },
                     // Never above the PIN screen: the entry opens once the journal is unlocked.
                     quickEntry = quickEntry.takeUnless { locked },
@@ -306,7 +317,7 @@ private fun MainScaffold(launchRequests: LaunchRequests, locked: Boolean) {
             }
             composable("care/labs") { LabsScreen(onBack = { navController.popBackStack() }) }
             composable("care/travel") { TravelScreen(onBack = { navController.popBackStack() }) }
-            composable("settings") { SettingsScreen(onBack = null) }
+            composable("settings") { SettingsScreen(onBack = { navController.popBackStack() }) }
             composable("day/{${CalendarViewModel.ARG_DATE}}") {
                 DayScreen(onBack = { navController.popBackStack() })
             }
