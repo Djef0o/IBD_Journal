@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.ibdjournal.app.QuickEntry
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.ui.ScreenHeader
 import fr.ibdjournal.app.ui.WeekBars
@@ -97,8 +98,8 @@ import kotlinx.datetime.minus
 fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenDay: (LocalDate) -> Unit,
-    quickStoolRequested: Boolean = false,
-    onQuickStoolHandled: () -> Unit = {},
+    quickEntry: QuickEntry? = null,
+    onQuickEntryHandled: () -> Unit = {},
     viewModel: CalendarViewModel = hiltViewModel(),
     dosesViewModel: TodayDosesViewModel = hiltViewModel(),
     emergencyViewModel: EmergencyViewModel = hiltViewModel(),
@@ -107,12 +108,17 @@ fun HomeScreen(
     val flares by viewModel.flares.collectAsStateWithLifecycle()
     val doses by dosesViewModel.doses.collectAsStateWithLifecycle()
     var showQuickStool by rememberSaveable { mutableStateOf(false) }
-    // Asked from the home-screen button.
-    LaunchedEffect(quickStoolRequested) {
-        if (quickStoolRequested) {
-            showQuickStool = true
-            onQuickStoolHandled()
+    // Asked from outside the app.
+    LaunchedEffect(quickEntry) {
+        when (quickEntry) {
+            null -> return@LaunchedEffect
+            QuickEntry.STOOL -> showQuickStool = true
+            QuickEntry.MEAL -> {
+                showQuickStool = false
+                viewModel.addMealNow()
+            }
         }
+        onQuickEntryHandled()
     }
     var showEmergencyChooser by rememberSaveable { mutableStateOf(false) }
     var showUrgentCard by rememberSaveable { mutableStateOf(false) }

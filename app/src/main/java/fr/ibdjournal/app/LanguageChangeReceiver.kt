@@ -13,8 +13,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /**
- * Rewrites what the app has already placed outside its screens, widgets and calendar events,
- * when the language changes: Android says so for the phone's language and, from Android 13, for
+ * Rewrites what the app has already placed outside its screens, widgets, shortcuts and calendar
+ * events, when the language changes: Android says so for the phone's language and, from Android 13, for
  * the one chosen for the app. Earlier versions say nothing of the latter: [MainActivity] does.
  */
 @AndroidEntryPoint
@@ -26,6 +26,7 @@ class LanguageChangeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_LOCALE_CHANGED && intent.action != ACTION_APP_LANGUAGE_CHANGED) return
         refreshAllWidgets(context)
+        runCatching { publishShortcuts(context) }
 
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {

@@ -78,6 +78,7 @@ class IBDJournalApp : Application(), Configuration.Provider {
             runCatching { treatmentReminders.rescheduleAll() }
         }
         applicationScope.launch { removeLegacyCloudBackup() }
+        applicationScope.launch { runCatching { publishShortcuts(this@IBDJournalApp) } }
 
         // Default ImageLoader for Coil 3: local + network loading (Open Food Facts).
         SingletonImageLoader.setSafe { context ->

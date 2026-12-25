@@ -45,6 +45,7 @@ Vos données de santé restent sur votre téléphone.
 ### Autres
 - Rappels sous forme de notifications de l'application ou d'événements dans le calendrier du téléphone.
 - Sauvegarde et restauration chiffrées par mot de passe, dans un fichier que vous conservez vous-même.
+- Ajout d'une selle ou d'un repas depuis l'extérieur de l'app : appui long sur son icône, ou boutons dans les réglages rapides d'Android. Le journal demande toujours son code PIN s'il est verrouillé.
 - Premier lancement guidé, thèmes clair et sombre, plusieurs palettes de couleurs.
 - Disponible en anglais, français, allemand, espagnol, italien et portugais.
 
