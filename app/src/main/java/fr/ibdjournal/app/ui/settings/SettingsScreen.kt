@@ -81,6 +81,7 @@ import fr.ibdjournal.app.R
 import fr.ibdjournal.app.ui.SCREEN_MARGIN
 import fr.ibdjournal.app.ui.ScreenHeader
 import fr.ibdjournal.app.ui.Section
+import fr.ibdjournal.app.ui.emergency.EmergencyViewModel
 import androidx.compose.foundation.layout.Arrangement
 import fr.ibdjournal.app.data.Appearance
 import fr.ibdjournal.app.data.NotificationSettings
@@ -101,11 +102,25 @@ import kotlinx.datetime.minus
 
 @Composable
 fun SettingsScreen(
-    onBack: (() -> Unit)? = null,
+    onBack: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
-    val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val appearance by viewModel.appearance.collectAsStateWithLifecycle()
+    val settings = viewModel.settings.collectAsStateWithLifecycle().value
+    val appearance = viewModel.appearance.collectAsStateWithLifecycle().value
+    val backup = viewModel.backupSettings.collectAsStateWithLifecycle().value
+    val weighIn = viewModel.weighIn.collectAsStateWithLifecycle().value
+    // Read by the sections themselves; waited for here so that they all appear together.
+    val profile = hiltViewModel<ProfileSettingsViewModel>().profile.collectAsStateWithLifecycle().value
+    val emergency = hiltViewModel<EmergencyViewModel>().info.collectAsStateWithLifecycle().value
+    val calendar = hiltViewModel<CalendarSettingsViewModel>().settings.collectAsStateWithLifecycle().value
+
+    if (
+        settings == null || appearance == null || backup == null || weighIn == null ||
+        profile == null || emergency == null || calendar == null
+    ) {
+        ScreenHeader(title = stringResource(R.string.settings), onBack = onBack)
+        return
+    }
 
     SettingsContent(
         settings = settings,
@@ -124,7 +139,7 @@ fun SettingsScreen(
 fun SettingsContent(
     settings: NotificationSettings,
     appearance: Appearance,
-    onBack: (() -> Unit)?,
+    onBack: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onPaletteChange: (ThemePalette) -> Unit,
     onReminderEnabled: (Boolean) -> Unit,
@@ -391,7 +406,7 @@ private fun BackupSection(viewModel: SettingsViewModel = hiltViewModel()) {
         viewModel::exportCsvTo,
     )
 
-    val backup by viewModel.backupSettings.collectAsStateWithLifecycle()
+    val backup = viewModel.backupSettings.collectAsStateWithLifecycle().value ?: return
     val lastBackup = backup.lastBackup
     val overdue = isBackupOverdue(lastBackup, today())
     Section(title = stringResource(R.string.data_management)) {
@@ -651,7 +666,7 @@ private fun SettingsPreview() {
         SettingsContent(
             settings = NotificationSettings(),
             appearance = Appearance(),
-            onBack = null,
+            onBack = {},
             onThemeModeChange = {},
             onPaletteChange = {},
             onReminderEnabled = {},
@@ -664,7 +679,7 @@ private fun SettingsPreview() {
 /** Weekly weigh-in reminder: a switch, and the weekday once on. */
 @Composable
 private fun WeighInRows(viewModel: SettingsViewModel = hiltViewModel()) {
-    val weighIn by viewModel.weighIn.collectAsStateWithLifecycle()
+    val weighIn = viewModel.weighIn.collectAsStateWithLifecycle().value ?: return
     var menuOpen by remember { mutableStateOf(false) }
     ListItem(
         headlineContent = { Text(stringResource(R.string.weigh_in_switch)) },

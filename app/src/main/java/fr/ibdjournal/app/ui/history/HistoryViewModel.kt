@@ -38,7 +38,8 @@ class HistoryViewModel @Inject constructor(
 
     private val monthOffset = MutableStateFlow(0)
 
-    val uiState: StateFlow<HistoryUiState> = monthOffset
+    /** Null until read: an empty month would be wrong. */
+    val uiState: StateFlow<HistoryUiState?> = monthOffset
         .flatMapLatest { offset ->
             val month = today().yearMonth.plus(offset, DateTimeUnit.MONTH)
             combine(
@@ -48,7 +49,7 @@ class HistoryViewModel @Inject constructor(
                 HistoryUiState(month = month, stoolsByDay = stools.groupBy { it.date }, flares = flares)
             }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun previousMonth() {
         monthOffset.value -= 1

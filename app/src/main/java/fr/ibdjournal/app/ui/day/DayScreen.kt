@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -32,7 +34,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
@@ -60,10 +65,16 @@ import fr.ibdjournal.app.domain.activeOn
 import fr.ibdjournal.app.domain.dayNumberOn
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.labelRes
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
+/** One page per day since January 1, 1970, through the end of the century. */
+private val DAY_PAGES = LocalDate(2100, 1, 1).toEpochDays().toInt()
+
+private fun LocalDate.toPage(): Int = toEpochDays().toInt().coerceIn(0, DAY_PAGES - 1)
+
 /**
- * Detail of a day: meals and stools, with add, edit and delete.
+ * Detail of a day: meals and stools, with add, edit and delete. A swipe or the arrows change the day.
  * Replaces the former "detailed view" (month/week/day) with a single screen
  * consistent with the rest of the application.
  */
@@ -74,80 +85,104 @@ fun DayScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val flares by viewModel.flares.collectAsStateWithLifecycle()
+    val pager = rememberPagerState(initialPage = viewModel.openedDay.toPage()) { DAY_PAGES }
+    val scope = rememberCoroutineScope()
 
-    val selected = state.selectedDate
-    val meals = state.mealsByDay[selected].orEmpty()
-    val stools = state.stoolsByDay[selected].orEmpty()
-    val flare = flares.activeOn(selected)
+    // From halfway through a swipe: the days around the new one load before it ends.
+    LaunchedEffect(pager, viewModel) {
+        snapshotFlow { pager.currentPage }.collect { viewModel.showDay(LocalDate.fromEpochDays(it)) }
+    }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 28.dp),
-    ) {
+    Column(Modifier.fillMaxSize()) {
         Header(
-            date = selected,
+            date = LocalDate.fromEpochDays(pager.currentPage),
             onBack = onBack,
-            onPrevious = { viewModel.shiftDay(-1) },
-            onNext = { viewModel.shiftDay(1) },
+            // From the page being reached: quick taps each count.
+            onPrevious = { scope.launch { pager.animateScrollToPage(pager.targetPage - 1) } },
+            onNext = { scope.launch { pager.animateScrollToPage(pager.targetPage + 1) } },
         )
-
-        Column(
-            modifier = Modifier.padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            if (selected != today()) {
-                TextButton(
-                    onClick = viewModel::goToToday,
-                    modifier = Modifier.align(Alignment.End),
-                ) {
-                    Text(stringResource(R.string.today))
-                }
-            }
-
-            if (flare != null) {
-                FlareChip(flare = flare, date = selected)
-            }
-
-            SummaryCard(
-                stools = stools,
-                meals = meals,
-            )
-
-            if (selected <= today()) {
-                DayExtrasCard(date = selected)
-                DayWellbeingCard(date = selected)
-            }
-
-            EntrySection(
-                title = stringResource(R.string.meals_section),
-                items = meals,
-                onAdd = { viewModel.addMeal(selected) },
-            ) { meal ->
-                MealRow(
-                    meal = meal,
-                    onClick = { viewModel.editMeal(meal) },
-                    onDelete = { viewModel.deleteMeal(meal) },
+        HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
+            val date = LocalDate.fromEpochDays(page)
+            // Blank rather than a day that looks empty.
+            if (state.loadedDays?.contains(date) == true) {
+                DayContent(
+                    date = date,
+                    meals = state.mealsByDay[date].orEmpty(),
+                    stools = state.stoolsByDay[date].orEmpty(),
+                    flare = flares.activeOn(date),
+                    onToday = { scope.launch { pager.animateScrollToPage(today().toPage()) } },
+                    viewModel = viewModel,
                 )
-            }
-
-            EntrySection(
-                title = stringResource(R.string.stools_section),
-                items = stools,
-                onAdd = { viewModel.addStool(selected) },
-            ) { stool ->
-                StoolRow(
-                    stool = stool,
-                    onClick = { viewModel.editStool(stool) },
-                    onDelete = { viewModel.deleteStool(stool) },
-                )
+            } else {
+                Box(Modifier.fillMaxSize())
             }
         }
     }
 
     DiaryNoticeBar(viewModel)
     DiaryEditors(viewModel)
+}
+
+@Composable
+private fun DayContent(
+    date: LocalDate,
+    meals: List<Meal>,
+    stools: List<Stool>,
+    flare: Flare?,
+    onToday: () -> Unit,
+    viewModel: CalendarViewModel,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        if (date != today()) {
+            TextButton(onClick = onToday, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.today))
+            }
+        }
+
+        if (flare != null) {
+            FlareChip(flare = flare, date = date)
+        }
+
+        SummaryCard(
+            stools = stools,
+            meals = meals,
+        )
+
+        if (date <= today()) {
+            DayExtrasCard(date = date)
+            DayWellbeingCard(date = date)
+        }
+
+        EntrySection(
+            title = stringResource(R.string.meals_section),
+            items = meals,
+            onAdd = { viewModel.addMeal(date) },
+        ) { meal ->
+            MealRow(
+                meal = meal,
+                onClick = { viewModel.editMeal(meal) },
+                onDelete = { viewModel.deleteMeal(meal) },
+            )
+        }
+
+        EntrySection(
+            title = stringResource(R.string.stools_section),
+            items = stools,
+            onAdd = { viewModel.addStool(date) },
+        ) { stool ->
+            StoolRow(
+                stool = stool,
+                onClick = { viewModel.editStool(stool) },
+                onDelete = { viewModel.deleteStool(stool) },
+            )
+        }
+    }
 }
 
 /** Banner shown when the day falls within a flare: day number since the start, hospitalization. */

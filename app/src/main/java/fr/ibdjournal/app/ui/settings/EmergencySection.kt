@@ -42,6 +42,7 @@ import fr.ibdjournal.app.data.model.EmergencyInfo
 import fr.ibdjournal.app.ui.emergency.EmergencySheet
 import fr.ibdjournal.app.ui.emergency.EmergencyViewModel
 import fr.ibdjournal.app.ui.emergency.UrgentNeedCard
+import fr.ibdjournal.app.ui.rememberSaveFeedback
 import fr.ibdjournal.app.ui.security.AppAlertDialog
 import fr.ibdjournal.app.ui.security.AppModalBottomSheet
 
@@ -52,7 +53,7 @@ import fr.ibdjournal.app.ui.security.AppModalBottomSheet
 @Composable
 fun EmergencySection(modifier: Modifier = Modifier) {
     val viewModel: EmergencyViewModel = hiltViewModel()
-    val info by viewModel.info.collectAsStateWithLifecycle()
+    val info = viewModel.info.collectAsStateWithLifecycle().value ?: return
     val data by viewModel.data.collectAsStateWithLifecycle()
     var editing by rememberSaveable { mutableStateOf(false) }
     var confirmLockScreen by rememberSaveable { mutableStateOf(false) }
@@ -146,6 +147,7 @@ private fun EmergencyEditorSheet(info: EmergencyInfo, onDismiss: () -> Unit, onS
     var contactName by remember { mutableStateOf(info.contactName) }
     var contactPhone by remember { mutableStateOf(info.contactPhone) }
     var notes by remember { mutableStateOf(info.notes) }
+    val saveFeedback = rememberSaveFeedback()
 
     AppModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -222,6 +224,7 @@ private fun EmergencyEditorSheet(info: EmergencyInfo, onDismiss: () -> Unit, onS
             )
             Button(
                 onClick = {
+                    saveFeedback()
                     onSave(
                         info.copy(
                             allergies = allergies.trim(),

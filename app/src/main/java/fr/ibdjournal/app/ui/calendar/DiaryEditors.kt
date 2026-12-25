@@ -3,6 +3,7 @@ package fr.ibdjournal.app.ui.calendar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.ibdjournal.app.ui.rememberSaveFeedback
 import fr.ibdjournal.app.ui.scanner.ScannerScreen
 
 /**
@@ -16,14 +17,21 @@ fun DiaryEditors(viewModel: CalendarViewModel) {
     val recentMeals by viewModel.recentMeals.collectAsStateWithLifecycle()
     val stoolEditor by viewModel.stoolEditor.collectAsStateWithLifecycle()
     val showScanner by viewModel.showScanner.collectAsStateWithLifecycle()
+    val saveFeedback = rememberSaveFeedback()
 
     mealEditor?.let { editor ->
         MealEditorSheet(
             state = editor,
             recentMeals = recentMeals,
-            onRecentMeal = viewModel::saveRecentMeal,
+            onRecentMeal = {
+                saveFeedback()
+                viewModel.saveRecentMeal(it)
+            },
             onDismiss = viewModel::closeMealEditor,
-            onSave = viewModel::saveMeal,
+            onSave = {
+                saveFeedback()
+                viewModel.saveMeal()
+            },
             onDelete = viewModel::deleteMeal,
             onScan = viewModel::openScanner,
             onDescriptionChanged = viewModel::onEditorDescriptionChanged,
@@ -42,7 +50,10 @@ fun DiaryEditors(viewModel: CalendarViewModel) {
             onRestart = viewModel::restartStool,
             onDismiss = viewModel::closeStoolSheet,
             onDelete = viewModel::deleteStool,
-            onSave = viewModel::saveStool,
+            onSave = {
+                saveFeedback()
+                viewModel.saveStool()
+            },
         )
     }
 

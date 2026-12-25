@@ -20,8 +20,8 @@ class EmergencyViewModel @Inject constructor(
     profiles: ProfileRepository,
 ) : ViewModel() {
 
-    val info: StateFlow<EmergencyInfo> = care.emergencyInfo
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EmergencyInfo())
+    val info: StateFlow<EmergencyInfo?> = care.emergencyInfo
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val data: StateFlow<EmergencyData> =
         combine(profiles.profile, care.emergencyInfo, profiles.medications) { profile, info, medications ->

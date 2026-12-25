@@ -49,6 +49,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
 import kotlinx.datetime.yearsUntil
+import fr.ibdjournal.app.ui.rememberSaveFeedback
 import fr.ibdjournal.app.ui.security.AppAlertDialog
 
 @HiltViewModel
@@ -56,8 +57,8 @@ class ProfileSettingsViewModel @Inject constructor(
     private val repository: ProfileRepository,
 ) : ViewModel() {
 
-    val profile: StateFlow<Profile> = repository.profile
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Profile())
+    val profile: StateFlow<Profile?> = repository.profile
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun save(profile: Profile) {
         viewModelScope.launch { repository.saveProfile(profile) }
@@ -68,7 +69,7 @@ class ProfileSettingsViewModel @Inject constructor(
 @Composable
 fun ProfileSection(modifier: Modifier = Modifier) {
     val viewModel: ProfileSettingsViewModel = hiltViewModel()
-    val profile by viewModel.profile.collectAsStateWithLifecycle()
+    val profile = viewModel.profile.collectAsStateWithLifecycle().value ?: return
     var editing by remember { mutableStateOf(false) }
     val fullName = listOf(profile.firstName, profile.lastName).filter { it.isNotBlank() }.joinToString(" ")
 
@@ -116,6 +117,7 @@ private fun ProfileEditDialog(
     var sex by remember { mutableStateOf(profile.sex) }
     var diagnosis by remember { mutableStateOf(profile.diagnosis) }
     var pickDate by remember { mutableStateOf(false) }
+    val saveFeedback = rememberSaveFeedback()
 
     AppAlertDialog(
         onDismissRequest = onDismiss,
@@ -143,6 +145,7 @@ private fun ProfileEditDialog(
         confirmButton = {
             TextButton(
                 onClick = {
+                    saveFeedback()
                     onSave(Profile(firstName.trim(), lastName.trim(), birthDate, sex, diagnosis))
                     onDismiss()
                 },

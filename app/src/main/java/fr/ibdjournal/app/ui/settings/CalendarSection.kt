@@ -65,8 +65,8 @@ class CalendarSettingsViewModel @Inject constructor(
     private val scheduler: TreatmentReminderScheduler,
 ) : ViewModel() {
 
-    val settings: StateFlow<CalendarSyncSettings> = prefs.calendarSync
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CalendarSyncSettings())
+    val settings: StateFlow<CalendarSyncSettings?> = prefs.calendarSync
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _calendars = MutableStateFlow<List<WritableCalendar>>(emptyList())
     val calendars: StateFlow<List<WritableCalendar>> = _calendars.asStateFlow()
@@ -99,7 +99,7 @@ class CalendarSettingsViewModel @Inject constructor(
 @Composable
 fun CalendarSection(modifier: Modifier = Modifier) {
     val viewModel: CalendarSettingsViewModel = hiltViewModel()
-    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val settings = viewModel.settings.collectAsStateWithLifecycle().value ?: return
     val calendars by viewModel.calendars.collectAsStateWithLifecycle()
     val permission by viewModel.permission.collectAsStateWithLifecycle()
     var choosing by remember { mutableStateOf(false) }

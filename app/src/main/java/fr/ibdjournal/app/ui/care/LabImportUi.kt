@@ -51,6 +51,7 @@ import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.display
 import fr.ibdjournal.app.ui.formatLabValue
 import fr.ibdjournal.app.ui.labelRes
+import fr.ibdjournal.app.ui.rememberSaveFeedback
 import kotlinx.datetime.LocalDate
 import fr.ibdjournal.app.ui.security.AppAlertDialog
 import fr.ibdjournal.app.ui.security.AppModalBottomSheet
@@ -125,6 +126,7 @@ internal fun LabImportReviewSheet(
         sorted
     }
     var pickDateFor by remember { mutableStateOf<Int?>(null) }
+    val saveFeedback = rememberSaveFeedback()
 
     // An edited date changes the duplicates of this report and the following ones: only the
     // values whose status changes are unchecked or rechecked.
@@ -202,6 +204,7 @@ internal fun LabImportReviewSheet(
                 Button(
                     enabled = toSave.isNotEmpty() && allValid,
                     onClick = {
+                        saveFeedback()
                         onSave(
                             toSave.map { (date, draft) ->
                                 LabResult(

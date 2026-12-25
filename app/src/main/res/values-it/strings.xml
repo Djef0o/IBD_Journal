@@ -92,7 +92,6 @@
     <string name="nav_home">Oggi</string>
     <string name="nav_history">Cronologia</string>
     <string name="nav_analysis">Tendenze</string>
-    <string name="nav_settings">Impostazioni</string>
 
     <!-- Pannello -->
     <string name="home_greeting">Ciao</string>

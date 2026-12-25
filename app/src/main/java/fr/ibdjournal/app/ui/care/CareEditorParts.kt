@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.rememberSaveFeedback
 import kotlinx.datetime.LocalDate
 
 // Pieces shared by the editor sheets of the flares, scores, vaccinations and steroid courses.
@@ -132,6 +133,7 @@ internal fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier, label
 /** Delete (existing entries only) on the left, save on the right. */
 @Composable
 internal fun EditorFooter(canDelete: Boolean, canSave: Boolean, onDelete: () -> Unit, onSave: () -> Unit) {
+    val saveFeedback = rememberSaveFeedback()
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (canDelete) {
             TextButton(onClick = onDelete) {
@@ -139,7 +141,13 @@ internal fun EditorFooter(canDelete: Boolean, canSave: Boolean, onDelete: () -> 
             }
         }
         Spacer(Modifier.weight(1f))
-        Button(onClick = onSave, enabled = canSave) { Text(stringResource(R.string.save)) }
+        Button(
+            onClick = {
+                saveFeedback()
+                onSave()
+            },
+            enabled = canSave,
+        ) { Text(stringResource(R.string.save)) }
     }
 }
 

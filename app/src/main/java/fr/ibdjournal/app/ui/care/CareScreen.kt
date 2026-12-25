@@ -95,18 +95,27 @@ import fr.ibdjournal.app.data.model.VaccineType
 
 @Composable
 fun CareScreen(onOpenLabs: () -> Unit, onOpenTravel: () -> Unit, viewModel: CareViewModel = hiltViewModel()) {
-    val medications by viewModel.medications.collectAsStateWithLifecycle()
-    val refillAlerts by viewModel.refillAlerts.collectAsStateWithLifecycle()
-    val checkups by viewModel.checkups.collectAsStateWithLifecycle()
-    val labResults by viewModel.labResults.collectAsStateWithLifecycle()
-    val exams by viewModel.exams.collectAsStateWithLifecycle()
-    val doseLogs by viewModel.doseLogs.collectAsStateWithLifecycle()
-    val weights by viewModel.weights.collectAsStateWithLifecycle()
-    val flares by viewModel.flares.collectAsStateWithLifecycle()
-    val vaccinations by viewModel.vaccinations.collectAsStateWithLifecycle()
-    val steroidCourses by viewModel.steroidCourses.collectAsStateWithLifecycle()
-    val doctorQuestions by viewModel.doctorQuestions.collectAsStateWithLifecycle()
-    val appointments by viewModel.appointments.collectAsStateWithLifecycle()
+    val medications = viewModel.medications.collectAsStateWithLifecycle().value
+    val refillAlerts = viewModel.refillAlerts.collectAsStateWithLifecycle().value
+    val checkups = viewModel.checkups.collectAsStateWithLifecycle().value
+    val labResults = viewModel.labResults.collectAsStateWithLifecycle().value
+    val exams = viewModel.exams.collectAsStateWithLifecycle().value
+    val doseLogs = viewModel.doseLogs.collectAsStateWithLifecycle().value
+    val weights = viewModel.weights.collectAsStateWithLifecycle().value
+    val flares = viewModel.flares.collectAsStateWithLifecycle().value
+    val vaccinations = viewModel.vaccinations.collectAsStateWithLifecycle().value
+    val steroidCourses = viewModel.steroidCourses.collectAsStateWithLifecycle().value
+    val doctorQuestions = viewModel.doctorQuestions.collectAsStateWithLifecycle().value
+    val appointments = viewModel.appointments.collectAsStateWithLifecycle().value
+
+    if (
+        medications == null || refillAlerts == null || checkups == null || labResults == null ||
+        exams == null || doseLogs == null || weights == null || flares == null || vaccinations == null ||
+        steroidCourses == null || doctorQuestions == null || appointments == null
+    ) {
+        ScreenHeader(title = stringResource(R.string.care_title))
+        return
+    }
 
     CareContent(
         medications = medications,

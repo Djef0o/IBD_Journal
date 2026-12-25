@@ -57,11 +57,13 @@ class SettingsViewModel @Inject constructor(
     private val reminders: TreatmentReminderScheduler,
 ) : ViewModel() {
 
-    val settings: StateFlow<NotificationSettings> = appPrefs.notificationSettings
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), NotificationSettings())
+    // Null until read: the switches would show their default position first.
 
-    val appearance: StateFlow<Appearance> = appPrefs.appearance
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Appearance())
+    val settings: StateFlow<NotificationSettings?> = appPrefs.notificationSettings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val appearance: StateFlow<Appearance?> = appPrefs.appearance
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     private val _backupState = MutableStateFlow<BackupState>(BackupState.Idle)
     val backupState: StateFlow<BackupState> = _backupState.asStateFlow()
@@ -71,12 +73,12 @@ class SettingsViewModel @Inject constructor(
     private var importUri: Uri? = null
 
     /** Last encrypted backup and reminder switch. */
-    val backupSettings: StateFlow<BackupSettings> = appPrefs.backupSettings
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), BackupSettings())
+    val backupSettings: StateFlow<BackupSettings?> = appPrefs.backupSettings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** Weekly weigh-in reminder: switch and weekday. */
-    val weighIn: StateFlow<WeighInSettings> = appPrefs.weighIn
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WeighInSettings())
+    val weighIn: StateFlow<WeighInSettings?> = appPrefs.weighIn
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { appPrefs.setThemeMode(mode) }

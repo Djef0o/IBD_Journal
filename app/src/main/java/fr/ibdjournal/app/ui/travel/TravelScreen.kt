@@ -70,7 +70,7 @@ import kotlinx.datetime.LocalDate
 @Composable
 fun TravelScreen(onBack: () -> Unit, viewModel: TravelViewModel = hiltViewModel()) {
     val trip by viewModel.trip.collectAsStateWithLifecycle()
-    val plan by viewModel.plan.collectAsStateWithLifecycle()
+    val plan = viewModel.plan.collectAsStateWithLifecycle().value
     val creating by viewModel.creating.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var pickDeparture by remember { mutableStateOf(false) }
@@ -148,7 +148,7 @@ fun TravelScreen(onBack: () -> Unit, viewModel: TravelViewModel = hiltViewModel(
                 }
             }
 
-            Section(
+            if (plan != null) Section(
                 title = stringResource(R.string.travel_list_title),
                 emptyText = if (plan.isEmpty()) stringResource(R.string.travel_empty) else null,
             ) {

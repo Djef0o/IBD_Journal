@@ -92,7 +92,6 @@
     <string name="nav_home">Aujourd’hui</string>
     <string name="nav_history">Historique</string>
     <string name="nav_analysis">Tendances</string>
-    <string name="nav_settings">Réglages</string>
 
     <!-- Tableau de bord -->
     <string name="home_greeting">Bonjour</string>

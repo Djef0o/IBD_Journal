@@ -113,7 +113,7 @@ fun AnalysisScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AnalysisContent(
-    state: AnalysisSummary,
+    state: AnalysisSummary?,
     onPeriodChange: (AnalysisPeriod) -> Unit,
     exportingReport: Boolean,
     onExportReport: () -> Unit,
@@ -121,6 +121,7 @@ fun AnalysisContent(
     flares: List<Flare> = emptyList(),
     wellbeingLinks: List<WellbeingLink> = emptyList(),
 ) {
+    val selected = state?.period ?: AnalysisPeriod.LAST_30
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -129,14 +130,14 @@ fun AnalysisContent(
     ) {
         ScreenHeader(
             title = stringResource(R.string.analysis_title),
-            overline = stringResource(state.period.labelRes),
+            overline = stringResource(selected.labelRes),
         )
         Column(Modifier.padding(start = SCREEN_MARGIN, end = SCREEN_MARGIN, bottom = 12.dp)) {
             // Drives everything below, and the report.
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 AnalysisPeriod.entries.forEachIndexed { index, period ->
                     SegmentedButton(
-                        selected = state.period == period,
+                        selected = selected == period,
                         onClick = { onPeriodChange(period) },
                         shape = SegmentedButtonDefaults.itemShape(index, AnalysisPeriod.entries.size),
                     ) {
@@ -166,7 +167,7 @@ fun AnalysisContent(
             }
         }
 
-        Column(
+        if (state != null) Column(
             modifier = Modifier.padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {

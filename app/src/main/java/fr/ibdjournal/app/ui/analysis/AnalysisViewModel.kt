@@ -49,11 +49,12 @@ class AnalysisViewModel @Inject constructor(
     /** All meals: the comparison period starts before the displayed one. */
     private val meals = repository.observeMeals(LocalDate.fromEpochDays(0), today)
 
-    val uiState: StateFlow<AnalysisSummary> = combine(period, stools, meals) { selected, history, meals ->
+    /** Null until computed: "0 stools" would be wrong. */
+    val uiState: StateFlow<AnalysisSummary?> = combine(period, stools, meals) { selected, history, meals ->
         analyze(history, meals, today, selected)
     }
         .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AnalysisSummary())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Foods of the period followed by bad days; null until computed. */
     val foods: StateFlow<FoodAnalysis?> = combine(period, stools, meals) { selected, stools, meals ->
