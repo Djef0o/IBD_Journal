@@ -1,0 +1,4 @@
+Quattro schede invece di cinque: le Impostazioni si aprono dall'icona in alto in Oggi.
+Scorri a sinistra o a destra su un giorno per passare al successivo o al precedente.
+Le schermate cambiano più in fretta e una leggera vibrazione conferma ogni registrazione, secondo l'impostazione tattile del telefono.
+Corretto: una scorciatoia di inserimento non faceva nulla con un giorno aperto. Niente più zeri per un istante al caricamento del diario.

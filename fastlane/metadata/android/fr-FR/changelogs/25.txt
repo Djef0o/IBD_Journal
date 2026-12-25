@@ -1,0 +1,4 @@
+Quatre onglets au lieu de cinq : les Réglages s’ouvrent depuis l’icône en haut d’Aujourd’hui.
+Glissez vers la gauche ou la droite sur un jour pour passer au suivant ou au précédent.
+Les écrans changent plus vite, et une légère vibration confirme chaque enregistrement, selon le réglage tactile du téléphone.
+Corrigé : un raccourci de saisie ne faisait rien quand un jour était ouvert. Plus de zéros affichés un instant pendant le chargement du journal.
