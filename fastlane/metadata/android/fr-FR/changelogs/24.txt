@@ -1,0 +1,4 @@
+Aujourd’hui s’ouvre sur vos 7 derniers jours : un bloc par selle, coloré selon la consistance, et un point rouge en cas de sang. Touchez un jour pour l’ouvrir.
+Soins : prochaines échéances sur une frise, stock et prises en un coup d’œil, résultats situés dans les valeurs de votre laboratoire.
+Notez une selle ou un repas par un appui long sur l’icône de l’app ou depuis les réglages rapides. Le code PIN reste demandé.
+Mêmes titres et cartes sur tous les écrans.
