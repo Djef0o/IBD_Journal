@@ -78,7 +78,11 @@ class RegressionJourneyTest {
         repeat(4) { rule.onNodeWithText(next).performClick() }
         rule.onNodeWithText(s(R.string.start)).performClick()
 
-        // Home, then log a stool in two taps: choosing the type saves it.
+        // Home, once the end of the onboarding is written to storage, then log a stool in two
+        // taps: choosing the type saves it.
+        rule.waitUntil(5_000) {
+            rule.onAllNodesWithText(s(R.string.home_action_stool)).fetchSemanticsNodes().isNotEmpty()
+        }
         rule.onNodeWithText(s(R.string.home_action_stool)).performClick()
         rule.onNodeWithText(s(R.string.stool_type_4)).performClick()
         // The sheet closes and Home shows the logged stool.
