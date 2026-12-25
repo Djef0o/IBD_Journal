@@ -1,12 +1,12 @@
 package fr.ibdjournal.app
 
 import android.content.Context
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
@@ -52,6 +52,14 @@ class RegressionJourneyTest {
         rule.onNode(hasText(submitLabel) and isEnabled()).performClick()
     }
 
+    /** Today's count, and one bar of the week with a stool. Loading the journal takes a moment. */
+    private fun assertOneStoolToday() {
+        val oneStool = ctx.resources.getQuantityString(R.plurals.stools_count, 1, 1)
+        rule.waitUntil(5_000) { rule.onAllNodesWithText(oneStool).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText(oneStool).assertIsDisplayed()
+        rule.onNodeWithContentDescription(oneStool, substring = true).assertIsDisplayed()
+    }
+
     @Test
     fun journey() {
         // Onboarding: welcome, PIN set + confirm, profile and treatments skipped, tab tour,
@@ -73,10 +81,9 @@ class RegressionJourneyTest {
         // Home, then log a stool in two taps: choosing the type saves it.
         rule.onNodeWithText(s(R.string.home_action_stool)).performClick()
         rule.onNodeWithText(s(R.string.stool_type_4)).performClick()
-        // The sheet closes and today's counter shows the logged stool.
+        // The sheet closes and Home shows the logged stool.
         rule.onNodeWithText(s(R.string.quick_stool_title)).assertDoesNotExist()
-        // Today's and this week's stool counters both read 1.
-        rule.onAllNodesWithText("1").assertCountEquals(2)
+        assertOneStoolToday()
 
         // Background locks the journal; resuming asks for the PIN and the stool survived.
         // AutoLock waits 60 s off-screen (a grace period for the photo picker and friends),
@@ -90,6 +97,7 @@ class RegressionJourneyTest {
             rule.onAllNodesWithText(s(R.string.home_action_stool)).fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText(s(R.string.home_action_stool)).assertIsDisplayed()
+        assertOneStoolToday()
 
         // The other tabs render.
         // The tab label and the screen title share these strings: once the tab is open,
