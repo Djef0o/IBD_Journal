@@ -104,8 +104,6 @@
     <string name="home_action_stool_sub">Em 2 toques</string>
     <string name="home_feed">Registros do dia</string>
     <string name="home_empty">Nada registrado ainda. Toque em uma ação acima.</string>
-    <string name="home_week">Esta semana</string>
-    <string name="home_week_meals">refeições</string>
     <string name="home_reminder">Próximo lembrete · %1$s</string>
     <string name="home_reminder_sub">Todos os dias</string>
     <string name="home_calm">Tranquilo por enquanto</string>
@@ -183,10 +181,10 @@
         <item quantity="many">evacuações</item>
         <item quantity="other">evacuações</item>
     </plurals>
-    <plurals name="meals_label">
-        <item quantity="one">refeição registrada</item>
-        <item quantity="many">refeições registradas</item>
-        <item quantity="other">refeições registradas</item>
+    <plurals name="meals_count">
+        <item quantity="one">%1$d refeição</item>
+        <item quantity="many">%1$d refeições</item>
+        <item quantity="other">%1$d refeições</item>
     </plurals>
     <string name="stool_symptoms">Sintomas</string>
     <string name="level_hint_common">0 = ausente · 5 = muito intenso</string>

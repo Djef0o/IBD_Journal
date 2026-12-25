@@ -48,6 +48,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.ui.ScreenHeader
+import fr.ibdjournal.app.ui.WeekBars
 import fr.ibdjournal.app.data.model.Stool
 import fr.ibdjournal.app.domain.covers
 import fr.ibdjournal.app.ui.BorderedCard
@@ -56,10 +57,8 @@ import fr.ibdjournal.app.ui.calendar.BristolIcon
 import fr.ibdjournal.app.ui.formatDecimal
 import fr.ibdjournal.app.ui.theme.bristolColor
 import fr.ibdjournal.app.domain.today
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
-import kotlinx.datetime.minus
 import kotlinx.datetime.onDay
 import kotlinx.datetime.yearMonth
 
@@ -114,6 +113,7 @@ fun HistoryContent(
                 average = average,
                 showLastWeek = state.month == today().yearMonth,
                 stoolsByDay = state.stoolsByDay,
+                onOpenDay = onOpenDay,
             )
 
             RecentDays(
@@ -376,6 +376,7 @@ private fun StatsCard(
     average: Double?,
     showLastWeek: Boolean,
     stoolsByDay: Map<LocalDate, List<Stool>>,
+    onOpenDay: (LocalDate) -> Unit,
 ) {
     BorderedCard {
             Text(
@@ -421,63 +422,7 @@ private fun StatsCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
-                val today = today()
-                val days = (6 downTo 0).map { offset -> today.minus(offset, DateTimeUnit.DAY) }
-                val counts = days.map { date -> stoolsByDay[date].orEmpty().count { it.isRealStool } }
-                val max = counts.max().coerceAtLeast(1)
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    days.forEachIndexed { index, date ->
-                        val count = counts[index]
-                        val dayStools = stoolsByDay[date].orEmpty()
-                        val color = dayStools.maxByOrNull { it.createdAt }?.let { bristolColor(it.bristolType) }
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text(
-                                text = count.toString(),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (count == 0) {
-                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            Spacer(Modifier.height(3.dp))
-                            // Fixed-height bar area: the day label always has room.
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(40.dp),
-                                contentAlignment = Alignment.BottomCenter,
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .width(20.dp)
-                                        .height(if (count == 0) 3.dp else (8 + 32 * count / max).dp)
-                                        .clip(RoundedCornerShape(5.dp))
-                                        .background(
-                                            color
-                                                ?: MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                                        ),
-                                )
-                            }
-                            Spacer(Modifier.height(5.dp))
-                            Text(
-                                text = "${DateFormats.weekdayNarrow(date.dayOfWeek)} ${date.day}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                }
+                WeekBars(stoolsByDay = stoolsByDay, today = today(), onOpenDay = onOpenDay)
             }
     }
 }

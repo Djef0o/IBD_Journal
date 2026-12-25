@@ -55,6 +55,7 @@ import fr.ibdjournal.app.data.model.Flare
 import fr.ibdjournal.app.data.model.Stool
 import fr.ibdjournal.app.domain.covers
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.StoolCategory
 import fr.ibdjournal.app.ui.theme.bristolColor
 import fr.ibdjournal.app.domain.today
 import kotlinx.datetime.DateTimeUnit
@@ -67,15 +68,6 @@ private val BAR_WIDTH = 22.dp
 private val BAR_SPACING = 6.dp
 private val BAR_AREA_HEIGHT = 132.dp
 private val BLOOD_DOT = 7.dp
-
-/** Categories stacked from bottom to top; type 0 ("no stool") is not a stool. */
-private enum class StoolCategory(val types: IntRange, val legendRes: Int) {
-    HARD(1..2, R.string.analysis_legend_hard),
-    NORMAL(3..4, R.string.analysis_legend_normal),
-    LOOSE(5..7, R.string.analysis_legend_loose);
-
-    val color: Color get() = bristolColor(types.first)
-}
 
 private class DayBar(val date: LocalDate, val stools: List<Stool>, val flare: Boolean) {
     val counts: Map<StoolCategory, Int> = StoolCategory.entries.associateWith { category ->

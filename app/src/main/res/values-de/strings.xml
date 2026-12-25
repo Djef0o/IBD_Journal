@@ -104,8 +104,6 @@
     <string name="home_action_stool_sub">In 2 Schritten</string>
     <string name="home_feed">Heutige Einträge</string>
     <string name="home_empty">Noch nichts eingetragen. Tippe oben auf eine Aktion.</string>
-    <string name="home_week">Diese Woche</string>
-    <string name="home_week_meals">Mahlzeiten</string>
     <string name="home_reminder">Nächste Erinnerung · %1$s</string>
     <string name="home_reminder_sub">Täglich</string>
     <string name="home_calm">Bisher ruhig</string>
@@ -179,9 +177,9 @@
         <item quantity="one">Stuhlgang</item>
         <item quantity="other">Stuhlgänge</item>
     </plurals>
-    <plurals name="meals_label">
-        <item quantity="one">Mahlzeit notiert</item>
-        <item quantity="other">Mahlzeiten notiert</item>
+    <plurals name="meals_count">
+        <item quantity="one">%1$d Mahlzeit</item>
+        <item quantity="other">%1$d Mahlzeiten</item>
     </plurals>
     <string name="stool_symptoms">Symptome</string>
     <string name="level_hint_common">0 = keine · 5 = sehr stark</string>

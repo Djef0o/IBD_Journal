@@ -104,8 +104,6 @@
     <string name="home_action_stool_sub">In 2 tocchi</string>
     <string name="home_feed">La giornata</string>
     <string name="home_empty">Ancora nulla di annotato. Tocca un\'azione qui sopra.</string>
-    <string name="home_week">Questa settimana</string>
-    <string name="home_week_meals">pasti</string>
     <string name="home_reminder">Prossimo promemoria · %1$s</string>
     <string name="home_reminder_sub">Ogni giorno</string>
     <string name="home_calm">Tranquillo per ora</string>
@@ -183,10 +181,10 @@
         <item quantity="many">evacuazioni</item>
         <item quantity="other">evacuazioni</item>
     </plurals>
-    <plurals name="meals_label">
-        <item quantity="one">pasto annotato</item>
-        <item quantity="many">pasti annotati</item>
-        <item quantity="other">pasti annotati</item>
+    <plurals name="meals_count">
+        <item quantity="one">%1$d pasto</item>
+        <item quantity="many">%1$d pasti</item>
+        <item quantity="other">%1$d pasti</item>
     </plurals>
     <string name="stool_symptoms">Sintomi</string>
     <string name="level_hint_common">0 = assente · 5 = molto marcato</string>
