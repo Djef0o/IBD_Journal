@@ -1,0 +1,4 @@
+Vier Tabs statt fünf: Die Einstellungen öffnest du jetzt über das Symbol oben auf „Heute“.
+Wische auf einem Tag nach links oder rechts, um zum nächsten oder vorherigen zu wechseln.
+Bildschirme wechseln schneller, und eine leichte Vibration bestätigt jeden Eintrag, je nach Einstellung deines Telefons.
+Behoben: Eine Verknüpfung zum Eintragen blieb wirkungslos, wenn ein Tag geöffnet war. Beim Laden erscheinen keine Nullen mehr.

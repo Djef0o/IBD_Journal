@@ -1,0 +1,4 @@
+Quatro abas em vez de cinco: as Configurações abrem pelo ícone no topo de Hoje.
+Deslize para a esquerda ou para a direita em um dia para ir ao seguinte ou ao anterior.
+As telas mudam mais rápido, e uma leve vibração confirma cada registro, conforme o ajuste de toque do celular.
+Corrigido: um atalho de registro não fazia nada com um dia aberto. Não aparecem mais zeros por um instante ao carregar o diário.

@@ -1,0 +1,4 @@
+Four tabs instead of five: Settings now opens from the icon at the top of Today.
+Swipe left or right on a day to reach the next or previous one.
+Screens change faster, and a light vibration confirms each saved entry. It follows your phone's touch feedback setting.
+Fixed: a shortcut to log a stool or a meal did nothing while a day was open. Screens no longer show zeros for an instant while your journal loads.

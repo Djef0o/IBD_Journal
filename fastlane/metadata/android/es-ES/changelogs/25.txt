@@ -1,0 +1,4 @@
+Cuatro pestañas en lugar de cinco: los Ajustes se abren desde el icono de la parte superior de Hoy.
+Desliza a la izquierda o a la derecha en un día para pasar al siguiente o al anterior.
+Las pantallas cambian más rápido y una ligera vibración confirma cada registro, según el ajuste táctil del teléfono.
+Corregido: un acceso directo para anotar no hacía nada con un día abierto. Ya no aparecen ceros por un instante al cargar el diario.
