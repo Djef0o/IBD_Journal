@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Flare
@@ -67,7 +68,16 @@ private const val MIN_DAYS = 14
 private val BAR_WIDTH = 22.dp
 private val BAR_SPACING = 6.dp
 private val BAR_AREA_HEIGHT = 132.dp
-private val BLOOD_DOT = 7.dp
+internal val BLOOD_DOT = 7.dp
+
+/** Space above the bars, for the blood dot. */
+internal val BAR_TOP = BLOOD_DOT + 6.dp
+
+/** Evenly spaced whole-number gridlines, at most four above zero; the last one, [max] or just above, is the top. */
+internal fun gridTicks(max: Int): List<Int> {
+    val step = (max + 3) / 4
+    return (0..(max + step - 1) / step).map { it * step }
+}
 
 private class DayBar(val date: LocalDate, val stools: List<Stool>, val flare: Boolean) {
     val counts: Map<StoolCategory, Int> = StoolCategory.entries.associateWith { category ->
@@ -99,16 +109,7 @@ fun DailyStoolChart(
             .map { DayBar(it, byDate[it].orEmpty(), flares.any { flare -> flare.covers(it) }) }
             .toList()
     }
-    val max = remember(days) { days.maxOf { it.total }.coerceAtLeast(1) }
-    // Whole-number gridlines, at most four above zero.
-    val gridTicks = remember(max) {
-        val step = when {
-            max <= 4 -> 1
-            max <= 8 -> 2
-            else -> (max + 3) / 4
-        }
-        ((0..max step step) + max).distinct().sorted()
-    }
+    val gridTicks = remember(days) { gridTicks(days.maxOf { it.total }.coerceAtLeast(1)) }
     var selected by remember { mutableStateOf<LocalDate?>(null) }
     val listState = rememberLazyListState()
     // Months of the visible bars, recomputed while scrolling.
@@ -149,16 +150,7 @@ fun DailyStoolChart(
             Spacer(Modifier.height(8.dp))
 
             Row(verticalAlignment = Alignment.Top) {
-                // Scale markers, top to bottom.
-                Column(
-                    modifier = Modifier
-                        .padding(top = BLOOD_DOT + 6.dp, end = 6.dp)
-                        .height(BAR_AREA_HEIGHT),
-                    verticalArrangement = Arrangement.SpaceBetween,
-                    horizontalAlignment = Alignment.End,
-                ) {
-                    gridTicks.asReversed().forEach { AxisLabel(it.toString()) }
-                }
+                AxisLabels(gridTicks, BAR_AREA_HEIGHT)
                 LazyRow(
                     modifier = Modifier.weight(1f),
                     state = listState,
@@ -169,7 +161,7 @@ fun DailyStoolChart(
                     itemsIndexed(days, key = { _, day -> day.date.toEpochDays() }) { index, day ->
                         DayColumn(
                             day = day,
-                            max = max,
+                            max = gridTicks.last(),
                             gridTicks = gridTicks,
                             selected = day.date == selected,
                             dimmed = selected != null && day.date != selected,
@@ -198,18 +190,29 @@ fun DailyStoolChart(
             }
 
             Spacer(Modifier.height(12.dp))
-            Legend(showFlare = days.any { it.flare })
+            ChartLegend(showFlare = days.any { it.flare })
         }
     }
 }
 
+/** Scale markers, top to bottom, beside bars [height] high. */
 @Composable
-private fun AxisLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+internal fun AxisLabels(ticks: List<Int>, height: Dp) {
+    Column(
+        modifier = Modifier
+            .padding(top = BAR_TOP, end = 6.dp)
+            .height(height),
+        verticalArrangement = Arrangement.SpaceBetween,
+        horizontalAlignment = Alignment.End,
+    ) {
+        ticks.asReversed().forEach { tick ->
+            Text(
+                text = tick.toString(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 @Composable
@@ -387,7 +390,7 @@ private fun DayDetail(day: DayBar) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Legend(showFlare: Boolean) {
+internal fun ChartLegend(showFlare: Boolean) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),

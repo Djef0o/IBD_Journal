@@ -25,7 +25,8 @@ I tuoi dati sanitari restano sul tuo telefono.
 
 ### Storico e andamenti
 - Calendario mensile colorato in base alla consistenza delle evacuazioni, con il numero di evacuazioni al giorno e un punto rosso in caso di sangue.
-- Evacuazioni al giorno, 30 giorni / 90 giorni / tutto lo storico, giorni con ciascun sintomo confrontati con il periodo precedente.
+- Evacuazioni al giorno su 30 giorni, per settimana su 90 giorni, per settimana o per mese su tutto lo storico, con le riacutizzazioni evidenziate: tocca un mese, una settimana, poi un giorno per aprirlo.
+- Giorni con ciascun sintomo, confrontati con il periodo precedente.
 - **Report per il medico (PDF)**: riepilogo del periodo, sintomi, terapie con aderenza, ultimi esami del sangue con gli intervalli di riferimento del laboratorio.
 
 ### Cure

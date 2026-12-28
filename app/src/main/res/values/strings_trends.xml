@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trends_weekly">Weekly average of the days you logged</string>
+    <string name="trends_monthly">Monthly average of the days you logged</string>
+    <string name="trends_week_hint">Tap a week to see its days</string>
+    <string name="trends_month_hint">Tap a month to see its weeks</string>
+    <string name="trends_per_day">%1$s per day</string>
+    <plurals name="trends_days_logged">
+        <item quantity="one">%1$d day logged</item>
+        <item quantity="other">%1$d days logged</item>
+    </plurals>
+    <plurals name="trends_blood_days">
+        <item quantity="one">%1$d day with blood</item>
+        <item quantity="other">%1$d days with blood</item>
+    </plurals>
+</resources>

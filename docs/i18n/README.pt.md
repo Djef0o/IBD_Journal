@@ -25,7 +25,8 @@ Os seus dados de saúde ficam no seu celular.
 
 ### Histórico e tendências
 - Calendário mensal colorido pela consistência das fezes, com o número de evacuações por dia e um ponto vermelho em caso de sangue.
-- Evacuações por dia, 30 dias / 90 dias / todo o histórico, e dias com cada sintoma comparados ao período anterior.
+- Evacuações por dia em 30 dias, por semana em 90 dias, por semana ou por mês em todo o histórico, com as crises sombreadas: toque em um mês, uma semana e depois um dia para abri-lo.
+- Dias com cada sintoma, comparados ao período anterior.
 - **Relatório para o médico (PDF)**: resumo do período, sintomas, tratamentos com adesão e últimos exames de sangue com as faixas de referência do laboratório.
 
 ### Cuidados

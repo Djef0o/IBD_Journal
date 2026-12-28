@@ -25,7 +25,8 @@ Tus datos de salud permanecen en tu teléfono.
 
 ### Historial y tendencias
 - Calendario mensual coloreado según la consistencia de las deposiciones, con el número de deposiciones por día y un punto rojo si hubo sangre.
-- Deposiciones por día, 30 días / 90 días / todo el historial, y días con cada síntoma comparados con el periodo anterior.
+- Deposiciones por día en 30 días, por semana en 90 días, por semana o por mes en todo el historial, con los brotes sombreados: toca un mes, una semana y luego un día para abrirlo.
+- Días con cada síntoma, comparados con el periodo anterior.
 - **Informe para el médico (PDF)**: resumen del periodo, síntomas, tratamientos con adherencia, últimos análisis de sangre con los rangos de referencia del laboratorio.
 
 ### Cuidados

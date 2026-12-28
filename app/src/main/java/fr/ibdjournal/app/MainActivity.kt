@@ -308,7 +308,11 @@ private fun MainScaffold(launchRequests: LaunchRequests, locked: Boolean) {
                     onOpenDay = { date -> navController.navigate("day/${date.toEpochDays()}") },
                 )
             }
-            composable("analysis") { AnalysisScreen() }
+            composable("analysis") {
+                AnalysisScreen(
+                    onOpenDay = { date -> navController.navigate("day/${date.toEpochDays()}") },
+                )
+            }
             composable("care") {
                 CareScreen(
                     onOpenLabs = { navController.navigate("care/labs") },

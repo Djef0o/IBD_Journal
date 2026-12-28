@@ -1,11 +1,12 @@
 package fr.ibdjournal.app.ui.day
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,9 +25,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,9 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,19 +49,15 @@ import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Flare
 import fr.ibdjournal.app.data.model.Meal
 import fr.ibdjournal.app.data.model.Stool
-import fr.ibdjournal.app.ui.summaryText
 import fr.ibdjournal.app.ui.DateFormats
-import fr.ibdjournal.app.ui.calendar.BristolIcon
+import fr.ibdjournal.app.ui.DayFeed
 import fr.ibdjournal.app.ui.calendar.CalendarViewModel
 import fr.ibdjournal.app.ui.calendar.DiaryEditors
 import fr.ibdjournal.app.ui.calendar.DiaryNoticeBar
-import fr.ibdjournal.app.ui.calendar.stoolSummary
-import fr.ibdjournal.app.ui.calendar.stoolTitle
 import fr.ibdjournal.app.ui.formatDecimal
 import fr.ibdjournal.app.domain.activeOn
 import fr.ibdjournal.app.domain.dayNumberOn
 import fr.ibdjournal.app.domain.today
-import fr.ibdjournal.app.ui.labelRes
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
@@ -154,34 +147,39 @@ private fun DayContent(
             meals = meals,
         )
 
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            AddButton(R.string.home_action_meal, onClick = { viewModel.addMeal(date) }, Modifier.weight(1f))
+            AddButton(R.string.home_action_stool, onClick = { viewModel.addStool(date) }, Modifier.weight(1f))
+        }
+
+        if (meals.isEmpty() && stools.isEmpty()) {
+            EmptyCard()
+        } else {
+            DayFeed(
+                meals = meals,
+                stools = stools,
+                onEditMeal = viewModel::editMeal,
+                onEditStool = viewModel::editStool,
+            )
+        }
+
         if (date <= today()) {
-            DayExtrasCard(date = date)
             DayWellbeingCard(date = date)
+            DayExtrasCard(date = date)
         }
+    }
+}
 
-        EntrySection(
-            title = stringResource(R.string.meals_section),
-            items = meals,
-            onAdd = { viewModel.addMeal(date) },
-        ) { meal ->
-            MealRow(
-                meal = meal,
-                onClick = { viewModel.editMeal(meal) },
-                onDelete = { viewModel.deleteMeal(meal) },
-            )
-        }
-
-        EntrySection(
-            title = stringResource(R.string.stools_section),
-            items = stools,
-            onAdd = { viewModel.addStool(date) },
-        ) { stool ->
-            StoolRow(
-                stool = stool,
-                onClick = { viewModel.editStool(stool) },
-                onDelete = { viewModel.deleteStool(stool) },
-            )
-        }
+@Composable
+private fun AddButton(@StringRes label: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.add), modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(label))
     }
 }
 
@@ -325,38 +323,6 @@ private fun DayStat(value: String, label: String, modifier: Modifier = Modifier)
 }
 
 @Composable
-private fun SectionHeader(title: String, addLabel: String, onAdd: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.weight(1f),
-        )
-        TextButton(onClick = onAdd) {
-            Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(addLabel)
-        }
-    }
-}
-
-@Composable
-private fun ListCard(content: @Composable () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column { content() }
-    }
-}
-
-@Composable
 private fun EmptyCard() {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -372,109 +338,3 @@ private fun EmptyCard() {
     }
 }
 
-/** Section with an add button, an empty card or a list of [row] separated by dividers. */
-@Composable
-private fun <T> EntrySection(
-    title: String,
-    items: List<T>,
-    onAdd: () -> Unit,
-    row: @Composable (T) -> Unit,
-) {
-    SectionHeader(title = title, addLabel = stringResource(R.string.add), onAdd = onAdd)
-    if (items.isEmpty()) {
-        EmptyCard()
-    } else {
-        ListCard {
-            items.forEachIndexed { index, item ->
-                row(item)
-                if (index != items.lastIndex) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(start = 60.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** Tappable row: coloured icon box, title, one-line subtitle, delete on the right. */
-@Composable
-private fun EntryRow(
-    iconBackground: Color,
-    icon: @Composable () -> Unit,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(iconBackground),
-            contentAlignment = Alignment.Center,
-        ) { icon() }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        IconButton(onClick = onDelete) {
-            Icon(
-                Icons.Outlined.DeleteOutline,
-                contentDescription = stringResource(R.string.delete),
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun MealRow(meal: Meal, onClick: () -> Unit, onDelete: () -> Unit) {
-    EntryRow(
-        iconBackground = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f),
-        icon = {
-            Icon(
-                Icons.Outlined.Restaurant,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.tertiary,
-            )
-        },
-        title = stringResource(meal.type.labelRes),
-        subtitle = meal.summaryText(),
-        onClick = onClick,
-        onDelete = onDelete,
-    )
-}
-
-@Composable
-private fun StoolRow(stool: Stool, onClick: () -> Unit, onDelete: () -> Unit) {
-    EntryRow(
-        iconBackground = MaterialTheme.colorScheme.surfaceVariant,
-        icon = { BristolIcon(stool.bristolType, Modifier.size(28.dp)) },
-        title = stoolTitle(stool),
-        subtitle = DateFormats.time(stool.createdAt) + " · " + stoolSummary(stool),
-        onClick = onClick,
-        onDelete = onDelete,
-    )
-}
