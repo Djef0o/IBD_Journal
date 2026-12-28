@@ -1,0 +1,5 @@
+Tendencias muestra el largo plazo: una barra por semana o por mes, con los brotes sombreados. Toca un mes, una semana y un día para abrirlo.
+El día se lee en una línea de comidas y deposiciones. Para borrar una entrada, ábrela.
+Sueño, estrés y ánimo: un toque cada uno.
+Cuidados, más ligero: lo próximo primero, luego una ficha por tema, en rojo si hace falta.
+Corregido: al tocar dos escalas muy rápido podía quedar solo la última.

@@ -6,7 +6,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -30,6 +30,8 @@ import org.junit.Test
  */
 class RegressionJourneyTest {
 
+    // The v2 rule recomposes on the main thread, as the app does. The first one recomposes on the
+    // thread that changes the state: opening the journal in the background crashed the test at random.
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
 

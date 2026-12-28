@@ -1,0 +1,5 @@
+Trends shows the long term: one bar per week or month, with your flares shaded. Tap a month, a week, then a day to open it.
+A day reads as one timeline of meals and stools. To delete an entry, open it.
+Sleep, stress and mood: one tap each on the day screen.
+Care is lighter: treatments and what comes next first, then one tile per topic, in red when something needs attention.
+Fixed: tapping two scales quickly could keep only the last one.

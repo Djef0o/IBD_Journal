@@ -1,0 +1,5 @@
+Tendenze mostra il lungo periodo: una barra per settimana o per mese, riacutizzazioni evidenziate. Tocca un mese, una settimana, poi un giorno per aprirlo.
+Il giorno è una linea di pasti ed evacuazioni. Per eliminare una voce, aprila.
+Sonno, stress e umore: un tocco ciascuno.
+Cure è più leggera: prima gli impegni, poi un riquadro per tema, in rosso se serve.
+Corretto: toccando due scale in fretta poteva restare solo l'ultima.
