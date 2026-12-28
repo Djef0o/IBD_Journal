@@ -1,0 +1,5 @@
+Tendências mostra o longo prazo: uma barra por semana ou por mês, com as crises sombreadas. Toque em um mês, uma semana e um dia para abri-lo.
+O dia é uma linha de refeições e evacuações. Para excluir um registro, abra-o.
+Sono, estresse e humor: um toque cada.
+Cuidados está mais leve: primeiro o que vem a seguir, depois um bloco por tema, em vermelho se preciso.
+Corrigido: ao tocar duas escalas rápido, podia ficar só a última.

@@ -1,0 +1,5 @@
+Trends zeigt den langen Verlauf: ein Balken pro Woche oder Monat, Schübe hinterlegt. Tippe auf Monat, Woche und Tag, um ihn zu öffnen.
+Der Tag ist eine Zeitleiste aus Mahlzeiten und Stuhlgängen. Zum Löschen öffnest du den Eintrag.
+Schlaf, Stress und Stimmung: je ein Tippen.
+Behandlung ist übersichtlicher: Anstehendes zuerst, dann eine Kachel pro Thema, rot bei Bedarf.
+Behoben: Bei zwei schnell angetippten Skalen blieb manchmal nur die letzte.
