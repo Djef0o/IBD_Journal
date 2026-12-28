@@ -13,7 +13,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,7 +20,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -35,6 +33,9 @@ import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Weight
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.DividedRows
+import fr.ibdjournal.app.ui.Section
+import fr.ibdjournal.app.ui.SectionCard
 import fr.ibdjournal.app.ui.TimeChart
 import fr.ibdjournal.app.ui.formatDecimal
 import fr.ibdjournal.app.ui.settings.settingsRowColors
@@ -61,12 +62,40 @@ private fun formatDelta(delta: Double): String? =
 private val newestWeightFirst: Comparator<Weight> =
     compareByDescending<Weight> { it.date }.thenByDescending { it.id }
 
+/** Latest weight and its curve, then all the weighings, most recent first. [weights] chronological. */
+@Composable
+internal fun WeightPage(weights: List<Weight>, onEdit: (Weight?) -> Unit, onBack: () -> Unit) {
+    val newestFirst = remember(weights) { weights.sortedWith(newestWeightFirst) }
+    CarePage(
+        title = stringResource(R.string.weight_title),
+        addLabel = stringResource(R.string.weight_add),
+        onAdd = { onEdit(null) },
+        onBack = onBack,
+    ) {
+        SectionCard(emptyText = if (weights.isEmpty()) stringResource(R.string.weights_empty) else null) {
+            WeightSummary(weights)
+        }
+        if (weights.isNotEmpty()) {
+            Section(title = stringResource(R.string.weight_history)) {
+                DividedRows(newestFirst) { weight ->
+                    ListItem(
+                        headlineContent = { Text(weight.display()) },
+                        supportingContent = { Text(DateFormats.dayMonthYear(weight.date)) },
+                        modifier = Modifier.clickable { onEdit(weight) },
+                        colors = settingsRowColors(),
+                    )
+                }
+            }
+        }
+    }
+}
+
 /**
- * Care section: latest weight, change since the previous weighing and the curve over
- * the chosen window. [weights] chronological, non-empty.
+ * Latest weight, change since the previous weighing and the curve over the chosen window.
+ * [weights] chronological, non-empty.
  */
 @Composable
-internal fun WeightSummary(weights: List<Weight>, onOpenHistory: () -> Unit) {
+private fun WeightSummary(weights: List<Weight>) {
     val latest = weights.last()
     val previous = weights.getOrNull(weights.lastIndex - 1)
     val dates = remember(weights) { weights.map { it.date } }
@@ -96,9 +125,6 @@ internal fun WeightSummary(weights: List<Weight>, onOpenHistory: () -> Unit) {
             unit = "kg",
             description = stringResource(R.string.weight_chart_description),
         )
-        TextButton(onClick = onOpenHistory, modifier = Modifier.align(Alignment.End)) {
-            Text(stringResource(R.string.weight_history))
-        }
     }
 }
 
@@ -185,35 +211,6 @@ internal fun TimeSeriesChart(
         curveColor = primary,
         pointColor = { primary },
     )
-}
-
-/** All weighings, most recent first; a tap opens the entry. */
-@Composable
-internal fun WeightHistorySheet(
-    weights: List<Weight>,
-    onDismiss: () -> Unit,
-    onAdd: () -> Unit,
-    onEdit: (Weight) -> Unit,
-) {
-    val newestFirst = remember(weights) { weights.sortedWith(newestWeightFirst) }
-    LabSheet(onDismiss = onDismiss) {
-        Text(
-            text = stringResource(R.string.weight_title),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-        )
-        Column {
-            newestFirst.forEach { weight ->
-                ListItem(
-                    headlineContent = { Text(weight.display()) },
-                    supportingContent = { Text(DateFormats.dayMonthYear(weight.date)) },
-                    modifier = Modifier.clickable { onEdit(weight) },
-                    colors = settingsRowColors(),
-                )
-            }
-        }
-        AddButton(onClick = onAdd, modifier = Modifier.align(Alignment.End))
-    }
 }
 
 /**

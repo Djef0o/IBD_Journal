@@ -39,7 +39,6 @@ import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.DividedRows
 import fr.ibdjournal.app.ui.IconTile
 import fr.ibdjournal.app.ui.RowDivider
-import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.ui.settings.settingsRowColors
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
@@ -52,27 +51,29 @@ private const val NEW_APPOINTMENT_DAYS_AHEAD = 7
 private val NEW_APPOINTMENT_TIME = LocalTime(9, 0)
 
 /**
- * Care section: upcoming appointments (soonest first), then a collapsed group of past ones
+ * Upcoming appointments (soonest first), then a collapsed group of past ones
  * (most recent first).
  */
 @Composable
-internal fun AppointmentsSection(
+internal fun AppointmentsPage(
     appointments: List<Appointment>,
-    onEdit: (Editing<Appointment>) -> Unit,
+    onEdit: (Appointment?) -> Unit,
+    onBack: () -> Unit,
 ) {
     var showPast by remember { mutableStateOf(false) }
     val current = now()
     val upcoming = appointments.filter { it.at >= current }.sortedBy { it.at }
     val past = appointments.filter { it.at < current }.sortedByDescending { it.at }
 
-    Section(
+    CareListPage(
         title = stringResource(R.string.appointmentui_title),
         addLabel = stringResource(R.string.appointmentui_add),
-        onAdd = { onEdit(Editing(null)) },
+        onAdd = { onEdit(null) },
+        onBack = onBack,
         emptyText = if (appointments.isEmpty()) stringResource(R.string.appointmentui_empty) else null,
     ) {
         DividedRows(upcoming) { appointment ->
-            AppointmentRow(appointment = appointment, upcoming = true, onClick = { onEdit(Editing(appointment)) })
+            AppointmentRow(appointment = appointment, upcoming = true, onClick = { onEdit(appointment) })
         }
         if (past.isNotEmpty()) {
             if (upcoming.isNotEmpty()) RowDivider()
@@ -98,7 +99,7 @@ internal fun AppointmentsSection(
             if (showPast) {
                 past.forEach { appointment ->
                     RowDivider()
-                    AppointmentRow(appointment = appointment, upcoming = false, onClick = { onEdit(Editing(appointment)) })
+                    AppointmentRow(appointment = appointment, upcoming = false, onClick = { onEdit(appointment) })
                 }
             }
         }

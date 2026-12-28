@@ -44,7 +44,6 @@ import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.DividedRows
 import fr.ibdjournal.app.ui.IconTile
-import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.ui.settings.settingsRowColors
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.plus
@@ -66,13 +65,14 @@ private val newestVaccinationFirst: Comparator<Vaccination> =
     compareByDescending<Vaccination> { it.date }.thenByDescending { it.id }
 
 /**
- * Care section: one row per vaccine with its latest dose and next due date, expandable to
+ * One row per vaccine with its latest dose and next due date, expandable to
  * every dose. [vaccinations] chronological.
  */
 @Composable
-internal fun VaccinationsSection(
+internal fun VaccinationsPage(
     vaccinations: List<Vaccination>,
-    onEdit: (Editing<Vaccination>) -> Unit,
+    onEdit: (Vaccination?) -> Unit,
+    onBack: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(emptySet<VaccineType>()) }
     // Vaccines with the most recent dose first; doses of a vaccine most recent first.
@@ -82,10 +82,11 @@ internal fun VaccinationsSection(
             .sortedByDescending { it.first().date }
     }
 
-    Section(
+    CareListPage(
         title = stringResource(R.string.vaccine_title),
         addLabel = stringResource(R.string.vaccine_add),
-        onAdd = { onEdit(Editing(null)) },
+        onAdd = { onEdit(null) },
+        onBack = onBack,
     ) {
         LiveVaccineNotice()
         if (vaccinations.isEmpty()) {
@@ -103,7 +104,7 @@ internal fun VaccinationsSection(
                 doses = doses,
                 expanded = type in expanded,
                 onToggle = { expanded = if (type in expanded) expanded - type else expanded + type },
-                onEdit = { onEdit(Editing(it)) },
+                onEdit = onEdit,
             )
         }
     }

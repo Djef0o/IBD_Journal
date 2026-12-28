@@ -32,23 +32,28 @@ import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.DividedRows
 import fr.ibdjournal.app.ui.IconTile
-import fr.ibdjournal.app.ui.Section
 import kotlinx.datetime.daysUntil
 
 /** Ongoing flares first, then the most recent. */
 private val flareOrder: Comparator<Flare> =
     compareByDescending<Flare> { it.end == null }.thenByDescending { it.start }.thenByDescending { it.id }
 
-/** Care section: flare periods, with the editor sheet. [flares] chronological. */
+/** Flare periods, with the editor sheet. [flares] chronological. */
 @Composable
-internal fun FlaresSection(flares: List<Flare>, onSave: (Flare) -> Unit, onDelete: (Flare) -> Unit) {
+internal fun FlaresPage(
+    flares: List<Flare>,
+    onSave: (Flare) -> Unit,
+    onDelete: (Flare) -> Unit,
+    onBack: () -> Unit,
+) {
     var editing by remember { mutableStateOf<Editing<Flare>?>(null) }
     val sorted = remember(flares) { flares.sortedWith(flareOrder) }
 
-    Section(
+    CareListPage(
         title = stringResource(R.string.flare_title),
         addLabel = stringResource(R.string.flare_add),
         onAdd = { editing = Editing(null) },
+        onBack = onBack,
         emptyText = if (flares.isEmpty()) stringResource(R.string.flare_empty) else null,
     ) {
         DividedRows(sorted) { flare ->

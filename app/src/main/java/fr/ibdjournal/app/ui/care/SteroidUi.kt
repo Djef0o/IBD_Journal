@@ -49,7 +49,6 @@ import fr.ibdjournal.app.domain.totalMg
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.DividedRows
 import fr.ibdjournal.app.ui.IconTile
-import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.ui.formatDecimal
 import fr.ibdjournal.app.ui.settings.settingsRowColors
 import kotlin.math.roundToLong
@@ -67,7 +66,7 @@ private val drugSuggestions = listOf(
 )
 
 /** "20" for a whole dose, "2,5" otherwise. */
-private fun formatMg(mg: Double): String =
+internal fun formatMg(mg: Double): String =
     if (mg == mg.roundToLong().toDouble()) mg.roundToLong().toString() else formatDecimal(mg)
 
 /** Comma or dot, whatever the keyboard; null unless above 0 and within [MAX_DOSE_MG]. */
@@ -86,14 +85,15 @@ private data class StepDraft(val dose: String = "", val days: String = "") {
 }
 
 /**
- * Care section: the course under way today as a card, then the other courses, plus the
- * editor sheet. [courses] chronological.
+ * The course under way today in detail, then the other courses, plus the editor sheet.
+ * [courses] chronological.
  */
 @Composable
-internal fun SteroidSection(
+internal fun SteroidsPage(
     courses: List<SteroidCourse>,
     onSave: (SteroidCourse) -> Unit,
     onDelete: (SteroidCourse) -> Unit,
+    onBack: () -> Unit,
 ) {
     var editing by remember { mutableStateOf<Editing<SteroidCourse>?>(null) }
     val today = today()
@@ -102,10 +102,11 @@ internal fun SteroidSection(
             .let { (now, rest) -> now.sortedByDescending { it.start } to rest.sortedByDescending { it.start } }
     }
 
-    Section(
+    CareListPage(
         title = stringResource(R.string.steroid_title),
         addLabel = stringResource(R.string.steroid_add),
         onAdd = { editing = Editing(null) },
+        onBack = onBack,
         emptyText = if (courses.isEmpty()) stringResource(R.string.steroid_empty) else null,
     ) {
         DividedRows(active + others) { course ->

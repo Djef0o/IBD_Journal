@@ -127,16 +127,22 @@ internal fun Section(
 ) {
     Column(modifier.fillMaxWidth()) {
         SectionHeading(title, addLabel, onAdd)
-        if (emptyText != null) {
-            Text(
-                text = emptyText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
-        } else {
-            BorderedCard(padding = 0.dp, content = content)
-        }
+        SectionCard(emptyText, content)
+    }
+}
+
+/** Rows in one card; [emptyText] replaces the card when there is nothing to list. */
+@Composable
+internal fun SectionCard(emptyText: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    if (emptyText != null) {
+        Text(
+            text = emptyText,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+    } else {
+        BorderedCard(padding = 0.dp, content = content)
     }
 }
 

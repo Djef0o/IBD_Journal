@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="care_tiles_title">Meu acompanhamento</string>
+    <string name="care_tile_checkups">Controles</string>
+    <string name="care_tile_questions">Perguntas</string>
+    <string name="care_tile_nothing_planned">Nada previsto</string>
+    <string name="care_tile_until">Até %1$s</string>
+    <string name="care_tile_from">A partir de %1$s</string>
+    <plurals name="care_tile_to_ask">
+        <item quantity="one">%1$d a fazer</item>
+        <item quantity="many">%1$d a fazer</item>
+        <item quantity="other">%1$d a fazer</item>
+    </plurals>
+</resources>

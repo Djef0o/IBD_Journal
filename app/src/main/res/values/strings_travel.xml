@@ -2,7 +2,6 @@
 <resources>
     <string name="travel_title">Travel</string>
     <string name="travel_row_title">Travel pack</string>
-    <string name="travel_row_desc">Medication to take, letter for your doctor, urgent-need card</string>
     <string name="travel_departure">Departure</string>
     <string name="travel_return">Return</string>
     <string name="travel_margin">Safety margin</string>

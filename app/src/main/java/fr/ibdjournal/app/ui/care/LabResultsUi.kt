@@ -25,15 +25,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -59,7 +56,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -85,7 +81,6 @@ import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.BorderedCard
 import fr.ibdjournal.app.ui.DividedRows
-import fr.ibdjournal.app.ui.RowDivider
 import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.ui.TimeChart
 import fr.ibdjournal.app.ui.smoothPath
@@ -228,60 +223,7 @@ private fun LabTestList(
     }
 }
 
-/** Tests shown in the Care tab, more when more are outside the laboratory's values; the others are one tap away. */
-private const val CARE_LAB_TESTS = 4
-
-/**
- * Care section: the tests outside the laboratory's values, then those that have some, each placed
- * on them. [histories] from most recent to oldest.
- */
-@Composable
-internal fun LabRangesSection(
-    histories: Map<LabTest, List<LabResult>>,
-    onOpenTest: (LabTest) -> Unit,
-    onOpenAll: () -> Unit,
-    onAdd: () -> Unit,
-) {
-    val shown = remember(histories) {
-        // Stable sort: enum order is kept within each group.
-        histories.entries
-            .sortedBy { (_, history) ->
-                val latest = history.first()
-                if (latest.status() != null) 0 else if (latest.reference() != null) 1 else 2
-            }
-            .take(maxOf(CARE_LAB_TESTS, histories.values.count { it.first().status() != null }))
-    }
-    Section(
-        title = stringResource(R.string.lab_results_title),
-        addLabel = stringResource(R.string.lab_result_add),
-        onAdd = onAdd,
-        emptyText = if (histories.isEmpty()) stringResource(R.string.lab_results_empty) else null,
-    ) {
-        DividedRows(shown) { (test, history) ->
-            LabTestRow(test = test, history = history, onClick = { onOpenTest(test) })
-        }
-        RowDivider()
-        ListItem(
-            headlineContent = {
-                Text(
-                    text = pluralStringResource(R.plurals.lab_summary_tests, histories.size, histories.size),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            },
-            trailingContent = {
-                Icon(
-                    Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            },
-            modifier = Modifier.clickable(onClick = onOpenAll),
-            colors = settingsRowColors(),
-        )
-    }
-}
-
-/** Detail of the test [detail] and entry sheet, for the screens that list lab results. */
+/** Detail of the test [detail] and entry sheet. */
 @Composable
 internal fun LabSheets(
     results: List<LabResult>,
