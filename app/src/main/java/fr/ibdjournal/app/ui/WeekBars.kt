@@ -54,7 +54,7 @@ private val BAR_HEIGHT = 56.dp
 private const val MIN_SCALE = 4
 
 /**
- * The 7 days ending on [today]: one block per stool, colored by consistency, its count above and a
+ * The 7 days ending on [lastDay]: one block per stool, colored by consistency, its count above and a
  * red dot when blood was reported. A tap opens the day.
  */
 @Composable
@@ -63,8 +63,9 @@ internal fun WeekBars(
     today: LocalDate,
     onOpenDay: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    lastDay: LocalDate = today,
 ) {
-    val days = (6 downTo 0).map { today.minus(it, DateTimeUnit.DAY) }
+    val days = (6 downTo 0).map { lastDay.minus(it, DateTimeUnit.DAY) }
     val categories = days.map { date ->
         val types = stoolsByDay[date].orEmpty().map { it.bristolType }
         StoolCategory.entries.flatMap { category -> List(types.count { it in category.types }) { category } }

@@ -63,6 +63,8 @@ import fr.ibdjournal.app.domain.WellbeingLink
 import androidx.annotation.StringRes
 import fr.ibdjournal.app.domain.MIN_FOOD_OCCURRENCES
 import fr.ibdjournal.app.domain.SymptomDays
+import fr.ibdjournal.app.domain.TrendStep
+import fr.ibdjournal.app.domain.trendStep
 import fr.ibdjournal.app.ui.chipRes
 import fr.ibdjournal.app.ui.formatDecimal
 import fr.ibdjournal.app.ui.labelRes
@@ -77,9 +79,11 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.datetime.LocalDate
 
 @Composable
 fun AnalysisScreen(
+    onOpenDay: (LocalDate) -> Unit,
     viewModel: AnalysisViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -104,6 +108,7 @@ fun AnalysisScreen(
         onPeriodChange = viewModel::setPeriod,
         exportingReport = exportingReport,
         onExportReport = viewModel::exportReport,
+        onOpenDay = onOpenDay,
         foods = foods,
         flares = flares,
         wellbeingLinks = wellbeingLinks,
@@ -117,6 +122,7 @@ fun AnalysisContent(
     onPeriodChange: (AnalysisPeriod) -> Unit,
     exportingReport: Boolean,
     onExportReport: () -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
     foods: FoodAnalysis?,
     flares: List<Flare> = emptyList(),
     wellbeingLinks: List<WellbeingLink> = emptyList(),
@@ -172,8 +178,13 @@ fun AnalysisContent(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (state.stools.isNotEmpty()) {
-                // Another period: back to today, with no day selected.
-                key(state.period) { DailyStoolChart(state.stools, state.periodDays, flares) }
+                // Another period: nothing selected, and the daily chart back on today.
+                key(state.period) {
+                    when (val step = trendStep(state.periodDays)) {
+                        TrendStep.DAY -> DailyStoolChart(state.stools, state.periodDays, flares)
+                        else -> TrendChart(state.stoolHistory, step, state.periodDays, flares, onOpenDay)
+                    }
+                }
             }
             FiguresCard(state)
             if (state.stools.isEmpty()) {

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trends_weekly">Media semanal de los días registrados</string>
+    <string name="trends_monthly">Media mensual de los días registrados</string>
+    <string name="trends_week_hint">Toca una semana para ver sus días</string>
+    <string name="trends_month_hint">Toca un mes para ver sus semanas</string>
+    <string name="trends_per_day">%1$s por día</string>
+    <plurals name="trends_days_logged">
+        <item quantity="one">%1$d día registrado</item>
+        <item quantity="many">%1$d días registrados</item>
+        <item quantity="other">%1$d días registrados</item>
+    </plurals>
+    <plurals name="trends_blood_days">
+        <item quantity="one">%1$d día con sangre</item>
+        <item quantity="many">%1$d días con sangre</item>
+        <item quantity="other">%1$d días con sangre</item>
+    </plurals>
+</resources>

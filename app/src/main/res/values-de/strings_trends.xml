@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trends_weekly">Wochendurchschnitt der erfassten Tage</string>
+    <string name="trends_monthly">Monatsdurchschnitt der erfassten Tage</string>
+    <string name="trends_week_hint">Tippe auf eine Woche, um ihre Tage zu sehen</string>
+    <string name="trends_month_hint">Tippe auf einen Monat, um seine Wochen zu sehen</string>
+    <string name="trends_per_day">%1$s pro Tag</string>
+    <plurals name="trends_days_logged">
+        <item quantity="one">%1$d erfasster Tag</item>
+        <item quantity="other">%1$d erfasste Tage</item>
+    </plurals>
+    <plurals name="trends_blood_days">
+        <item quantity="one">%1$d Tag mit Blut</item>
+        <item quantity="other">%1$d Tage mit Blut</item>
+    </plurals>
+</resources>

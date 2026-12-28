@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Settings
@@ -49,7 +48,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -61,21 +59,17 @@ import fr.ibdjournal.app.ui.rememberSaveFeedback
 import fr.ibdjournal.app.ui.WeekBars
 import fr.ibdjournal.app.data.model.Flare
 import fr.ibdjournal.app.data.model.Meal
-import fr.ibdjournal.app.data.model.MealType
 import fr.ibdjournal.app.data.model.Stool
 import fr.ibdjournal.app.data.model.DoseStatus
 import fr.ibdjournal.app.domain.DoseDue
 import fr.ibdjournal.app.ui.BorderedCard
 import fr.ibdjournal.app.ui.CardTitle
-import fr.ibdjournal.app.ui.summaryText
-import fr.ibdjournal.app.ui.calendar.BristolIcon
 import fr.ibdjournal.app.ui.calendar.CalendarUiState
 import fr.ibdjournal.app.ui.calendar.CalendarViewModel
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.DayFeed
 import fr.ibdjournal.app.ui.calendar.DiaryEditors
 import fr.ibdjournal.app.ui.calendar.DiaryNoticeBar
-import fr.ibdjournal.app.ui.calendar.stoolSummary
-import fr.ibdjournal.app.ui.calendar.stoolTitle
 import androidx.compose.material.icons.outlined.MedicalInformation
 import fr.ibdjournal.app.ui.emergency.EmergencyChooserDialog
 import fr.ibdjournal.app.ui.emergency.EmergencySheet
@@ -83,13 +77,11 @@ import fr.ibdjournal.app.ui.emergency.EmergencyViewModel
 import fr.ibdjournal.app.ui.emergency.UrgentNeedCard
 import fr.ibdjournal.app.ui.formatDecimal
 import fr.ibdjournal.app.ui.longestWordWidth
-import fr.ibdjournal.app.domain.localDateTimeAt
 import fr.ibdjournal.app.domain.dayNumberOn
 import fr.ibdjournal.app.domain.isCalmSoFar
 import fr.ibdjournal.app.domain.now
 import fr.ibdjournal.app.domain.ongoingOn
 import fr.ibdjournal.app.domain.today
-import fr.ibdjournal.app.ui.labelRes
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
@@ -245,7 +237,7 @@ fun HomeContent(
             if (meals.isEmpty() && stools.isEmpty()) {
                 EmptyFeed()
             } else {
-                Feed(meals = meals, stools = stools, onEditMeal = onEditMeal, onEditStool = onEditStool)
+                DayFeed(meals = meals, stools = stools, onEditMeal = onEditMeal, onEditStool = onEditStool)
             }
 
             if (doses.isNotEmpty() && !dosesFirst) {
@@ -506,160 +498,6 @@ private fun EmptyFeed() {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(18.dp),
         )
-    }
-}
-
-private sealed interface FeedEntry {
-    val sortKey: Int
-
-    data class MealEntry(val meal: Meal) : FeedEntry {
-        override val sortKey: Int
-            get() = when (meal.type) {
-                MealType.BREAKFAST -> 8 * 60
-                MealType.LUNCH -> 13 * 60
-                MealType.SNACK -> 16 * 60
-                MealType.DINNER -> 19 * 60 + 30
-            }
-    }
-
-    data class StoolEntry(val stool: Stool) : FeedEntry {
-        override val sortKey: Int
-            get() {
-                val time = localDateTimeAt(stool.createdAt)
-                return time.hour * 60 + time.minute
-            }
-    }
-}
-
-@Composable
-private fun Feed(
-    meals: List<Meal>,
-    stools: List<Stool>,
-    onEditMeal: (Meal) -> Unit,
-    onEditStool: (Stool) -> Unit,
-) {
-    val entries: List<FeedEntry> =
-        (meals.map { FeedEntry.MealEntry(it) } + stools.map { FeedEntry.StoolEntry(it) })
-            .sortedBy { it.sortKey }
-
-    Box {
-        if (entries.size > 1) {
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .padding(start = 9.dp, top = 18.dp, bottom = 46.dp),
-            ) {
-                Box(
-                    Modifier
-                        .width(2.dp)
-                        .fillMaxHeight()
-                        .background(MaterialTheme.colorScheme.outlineVariant),
-                )
-            }
-        }
-        Column {
-            entries.forEach { entry ->
-                FeedRow(
-                    entry = entry,
-                    onClick = {
-                        when (entry) {
-                            is FeedEntry.MealEntry -> onEditMeal(entry.meal)
-                            is FeedEntry.StoolEntry -> onEditStool(entry.stool)
-                        }
-                    },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun FeedRow(entry: FeedEntry, onClick: () -> Unit) {
-    val dotColor = when (entry) {
-        is FeedEntry.MealEntry -> MaterialTheme.colorScheme.tertiary
-        is FeedEntry.StoolEntry -> MaterialTheme.colorScheme.primary
-    }
-
-    Row(modifier = Modifier.height(IntrinsicSize.Min)) {
-        Box(
-            modifier = Modifier
-                .width(20.dp)
-                .fillMaxHeight(),
-        ) {
-            Box(
-                Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 14.dp)
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(dotColor),
-            )
-        }
-
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .clickable(onClick = onClick)
-                .padding(bottom = 18.dp)
-                .padding(start = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = when (entry) {
-                        is FeedEntry.MealEntry -> stringResource(entry.meal.type.labelRes)
-                        is FeedEntry.StoolEntry -> stoolTitle(entry.stool)
-                    },
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                val subtitle = when (entry) {
-                    is FeedEntry.MealEntry -> entry.meal.summaryText()
-                    is FeedEntry.StoolEntry -> stoolSummary(entry.stool)
-                }
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-
-            if (entry is FeedEntry.StoolEntry) {
-                Text(
-                    text = DateFormats.time(entry.stool.createdAt),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            Spacer(Modifier.width(10.dp))
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-                contentAlignment = Alignment.Center,
-            ) {
-                when (entry) {
-                    is FeedEntry.MealEntry -> Icon(
-                        Icons.Outlined.Restaurant,
-                        contentDescription = null,
-                        modifier = Modifier.size(17.dp),
-                        tint = MaterialTheme.colorScheme.tertiary,
-                    )
-                    is FeedEntry.StoolEntry -> BristolIcon(entry.stool.bristolType, Modifier.size(26.dp))
-                }
-            }
-            Spacer(Modifier.width(6.dp))
-            Icon(
-                Icons.Outlined.Edit,
-                contentDescription = stringResource(R.string.edit),
-                modifier = Modifier.size(15.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-            )
-        }
     }
 }
 

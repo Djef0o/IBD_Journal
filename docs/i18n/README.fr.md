@@ -25,7 +25,8 @@ Vos données de santé restent sur votre téléphone.
 
 ### Historique et tendances
 - Calendrier mensuel coloré selon la consistance des selles, avec le nombre de selles par jour et un point rouge en cas de sang.
-- Selles par jour, 30 jours / 90 jours / tout l'historique, jours avec chaque symptôme comparés à la période précédente.
+- Selles par jour sur 30 jours, par semaine sur 90 jours, par semaine ou par mois sur tout l'historique, poussées en fond : touchez un mois, une semaine, puis un jour pour l'ouvrir.
+- Jours avec chaque symptôme, comparés à la période précédente.
 - **Compte rendu médecin (PDF)** : résumé de la période, symptômes, traitements avec observance, derniers bilans sanguins avec les valeurs de référence du laboratoire.
 
 ### Soins
