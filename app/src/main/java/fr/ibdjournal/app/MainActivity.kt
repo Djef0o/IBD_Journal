@@ -60,6 +60,8 @@ import fr.ibdjournal.app.ui.care.LabsScreen
 import fr.ibdjournal.app.ui.home.HomeScreen
 import fr.ibdjournal.app.ui.onboarding.OnboardingScreen
 import fr.ibdjournal.app.ui.care.CareScreen
+import fr.ibdjournal.app.ui.care.CareTopic
+import fr.ibdjournal.app.ui.care.CareTopicScreen
 import fr.ibdjournal.app.ui.settings.SettingsScreen
 import fr.ibdjournal.app.ui.travel.TravelScreen
 import fr.ibdjournal.app.data.Appearance
@@ -317,10 +319,17 @@ private fun MainScaffold(launchRequests: LaunchRequests, locked: Boolean) {
                 CareScreen(
                     onOpenLabs = { navController.navigate("care/labs") },
                     onOpenTravel = { navController.navigate("care/travel") },
+                    onOpenTopic = { topic -> navController.navigate("care/topic/${topic.name}") },
                 )
             }
             composable("care/labs") { LabsScreen(onBack = { navController.popBackStack() }) }
             composable("care/travel") { TravelScreen(onBack = { navController.popBackStack() }) }
+            composable("care/topic/{topic}") { entry ->
+                CareTopicScreen(
+                    topic = CareTopic.valueOf(checkNotNull(entry.arguments?.getString("topic"))),
+                    onBack = { navController.popBackStack() },
+                )
+            }
             composable("settings") { SettingsScreen(onBack = { navController.popBackStack() }) }
             composable("day/{${CalendarViewModel.ARG_DATE}}") {
                 DayScreen(onBack = { navController.popBackStack() })

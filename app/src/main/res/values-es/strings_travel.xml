@@ -2,7 +2,6 @@
 <resources>
     <string name="travel_title">Viaje</string>
     <string name="travel_row_title">Pack de viaje</string>
-    <string name="travel_row_desc">Medicamentos que llevar, carta para tu médico, tarjeta de urgencia</string>
     <string name="travel_departure">Salida</string>
     <string name="travel_return">Regreso</string>
     <string name="travel_margin">Margen de seguridad</string>

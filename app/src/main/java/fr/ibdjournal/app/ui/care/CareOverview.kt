@@ -66,7 +66,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 
-/** Rows of the "Up next" card: the sections below list everything. */
+/** Rows of the "Up next" card: the page of each topic lists everything. */
 internal const val UPCOMING_SHOWN = 5
 
 private val BADGE_SIZE = 36.dp

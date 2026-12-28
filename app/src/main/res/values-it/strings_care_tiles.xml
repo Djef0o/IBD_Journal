@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="care_tiles_title">La mia cartella</string>
+    <string name="care_tile_checkups">Controlli</string>
+    <string name="care_tile_questions">Domande</string>
+    <string name="care_tile_nothing_planned">Niente in programma</string>
+    <string name="care_tile_until">Fino al %1$s</string>
+    <string name="care_tile_from">Dal %1$s</string>
+    <plurals name="care_tile_to_ask">
+        <item quantity="one">%1$d da fare</item>
+        <item quantity="many">%1$d da fare</item>
+        <item quantity="other">%1$d da fare</item>
+    </plurals>
+</resources>

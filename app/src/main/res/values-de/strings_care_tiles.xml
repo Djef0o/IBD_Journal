@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="care_tiles_title">Meine Unterlagen</string>
+    <string name="care_tile_checkups">Kontrollen</string>
+    <string name="care_tile_questions">Fragen</string>
+    <string name="care_tile_nothing_planned">Nichts geplant</string>
+    <string name="care_tile_until">Bis %1$s</string>
+    <string name="care_tile_from">Ab %1$s</string>
+    <plurals name="care_tile_to_ask">
+        <item quantity="one">%1$d zu stellen</item>
+        <item quantity="other">%1$d zu stellen</item>
+    </plurals>
+</resources>

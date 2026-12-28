@@ -2,7 +2,6 @@
 <resources>
     <string name="travel_title">Reise</string>
     <string name="travel_row_title">Reisepaket</string>
-    <string name="travel_row_desc">Mitzunehmende Medikamente, Brief für deinen Arzt, Notfallkarte</string>
     <string name="travel_departure">Abreise</string>
     <string name="travel_return">Rückkehr</string>
     <string name="travel_margin">Sicherheitsreserve</string>

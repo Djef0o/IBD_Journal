@@ -25,25 +25,26 @@ import androidx.compose.ui.unit.dp
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.DoctorQuestion
 import fr.ibdjournal.app.ui.DividedRows
-import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.ui.settings.settingsRowColors
 
 /**
- * Care section: notes to raise at the next appointment. A ticked question is muted and struck
+ * Notes to raise at the next appointment. A ticked question is muted and struck
  * through; [questions] come open first. Tapping the text opens the editor sheet.
  */
 @Composable
-internal fun QuestionsSection(
+internal fun QuestionsPage(
     questions: List<DoctorQuestion>,
     onSave: (DoctorQuestion) -> Unit,
     onDelete: (DoctorQuestion) -> Unit,
+    onBack: () -> Unit,
 ) {
     var editing by remember { mutableStateOf<Editing<DoctorQuestion>?>(null) }
 
-    Section(
+    CareListPage(
         title = stringResource(R.string.question_title),
         addLabel = stringResource(R.string.question_add),
         onAdd = { editing = Editing(null) },
+        onBack = onBack,
         emptyText = if (questions.isEmpty()) stringResource(R.string.question_empty) else null,
     ) {
         DividedRows(questions) { question ->

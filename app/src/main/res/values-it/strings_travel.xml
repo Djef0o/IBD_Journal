@@ -2,7 +2,6 @@
 <resources>
     <string name="travel_title">Viaggio</string>
     <string name="travel_row_title">Pacchetto viaggio</string>
-    <string name="travel_row_desc">Farmaci da portare, lettera per il tuo medico, tessera di urgenza</string>
     <string name="travel_departure">Partenza</string>
     <string name="travel_return">Ritorno</string>
     <string name="travel_margin">Margine di sicurezza</string>
