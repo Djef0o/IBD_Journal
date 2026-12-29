@@ -1,7 +1,16 @@
 package fr.ibdjournal.app.data
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
+import coil3.SingletonImageLoader
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.size.Precision
+import coil3.size.Scale
+import coil3.toBitmap
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.ibdjournal.app.data.local.toMeal
 import fr.ibdjournal.app.data.local.toMealEntity
@@ -15,6 +24,7 @@ import fr.ibdjournal.app.data.model.ProductLookup
 import fr.ibdjournal.app.data.model.Stool
 import fr.ibdjournal.app.data.remote.OpenFoodFactsApi
 import fr.ibdjournal.app.security.Vault
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
 import javax.inject.Inject
@@ -77,16 +87,39 @@ class DiaryRepository @Inject constructor(
 
     // --- Photos (copied into the app's internal storage, encrypted) ---
 
-    /** Copies a chosen photo, encrypted, into internal storage and returns its relative path. */
+    /** Copies a chosen photo, reduced and encrypted, into internal storage and returns its relative path. */
     suspend fun importPhoto(uri: Uri): String? = withContext(Dispatchers.IO) {
         runCatching {
-            val plain = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            // A format this phone cannot read is kept as is.
+            val plain = reducedPhoto(uri)
+                ?: context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                 ?: return@withContext null
             val dir = File(context.filesDir, Vault.PHOTOS_DIR).apply { mkdirs() }
             val file = File(dir, "${UUID.randomUUID()}.jpg")
             file.writeBytes(vault.photos().encrypt(plain))
             file.relativeTo(context.filesDir).path
         }.getOrNull()
+    }
+
+    /**
+     * The photo as a JPEG of at most [PHOTO_MAX_PIXELS] a side: a few hundred kilobytes instead of
+     * several megabytes, on the phone and in backups. Written upright, without the details the
+     * camera adds to it, such as the place. Null if it cannot be read.
+     */
+    private suspend fun reducedPhoto(uri: Uri): ByteArray? {
+        val request = ImageRequest.Builder(context)
+            .data(uri)
+            .size(PHOTO_MAX_PIXELS)
+            .scale(Scale.FIT)
+            // Never enlarged.
+            .precision(Precision.INEXACT)
+            .allowHardware(false)
+            .memoryCachePolicy(CachePolicy.DISABLED)
+            .build()
+        val image = (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image ?: return null
+        val output = ByteArrayOutputStream()
+        val written = image.toBitmap().compress(Bitmap.CompressFormat.JPEG, PHOTO_QUALITY, output)
+        return if (written) output.toByteArray() else null
     }
 
     /** Decrypted photo (relative path), null if missing or unreadable. */
@@ -134,5 +167,11 @@ class DiaryRepository @Inject constructor(
         } catch (_: Exception) {
             ProductLookup.NotFound(barcode)
         }
+    }
+
+    private companion object {
+        /** Longest side of a stored photo. */
+        const val PHOTO_MAX_PIXELS = 1600
+        const val PHOTO_QUALITY = 85
     }
 }

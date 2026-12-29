@@ -4,6 +4,11 @@
     <string name="backup_import_desc">Verschlüsselte Sicherung oder älterer unverschlüsselter Export</string>
     <string name="backup_export_title">Sicherung schützen</string>
     <string name="backup_export_message">Die Datei wird mit diesem Passwort verschlüsselt. Du brauchst es, um die Datei zu importieren.</string>
+    <string name="backup_photos_include">Fotos der Mahlzeiten einschließen</string>
+    <plurals name="backup_photos_detail">
+        <item quantity="one">%1$d Foto, %2$s. Sonst bleibt es nur auf diesem Handy.</item>
+        <item quantity="other">%1$d Fotos, %2$s. Sonst bleiben sie nur auf diesem Handy.</item>
+    </plurals>
     <string name="backup_password">Passwort</string>
     <string name="backup_password_confirm">Passwort bestätigen</string>
     <string name="backup_password_min_length">Mindestens %1$d Zeichen</string>

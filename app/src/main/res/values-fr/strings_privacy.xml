@@ -4,6 +4,11 @@
     <string name="backup_import_desc">Sauvegarde chiffrée, ou ancien export non chiffré</string>
     <string name="backup_export_title">Protéger la sauvegarde</string>
     <string name="backup_export_message">Le fichier est chiffré avec ce mot de passe. Il vous sera demandé pour importer le fichier.</string>
+    <string name="backup_photos_include">Inclure les photos des repas</string>
+    <plurals name="backup_photos_detail">
+        <item quantity="one">%1$d photo, %2$s. Sinon, elle reste seulement sur ce téléphone.</item>
+        <item quantity="other">%1$d photos, %2$s. Sinon, elles restent seulement sur ce téléphone.</item>
+    </plurals>
     <string name="backup_password">Mot de passe</string>
     <string name="backup_password_confirm">Confirmer le mot de passe</string>
     <string name="backup_password_min_length">Au moins %1$d caractères</string>
