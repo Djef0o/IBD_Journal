@@ -41,8 +41,8 @@ android {
         applicationId = "fr.ibdjournal.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 26
-        versionName = "1.24"
+        versionCode = 27
+        versionName = "1.25"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
