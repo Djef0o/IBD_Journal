@@ -1,0 +1,4 @@
+As fotos das refeições agora podem fazer parte do backup criptografado: marque a caixa ao exportar. Elas voltam com o seu diário em um celular novo.
+Um backup com fotos exige a versão 1.26 ou mais recente. Sem fotos, nada muda.
+As fotos novas ocupam bem menos espaço e não guardam mais o local onde foram tiradas. As que já estão no diário não mudam.
+A tela fica ligada durante uma exportação ou importação.

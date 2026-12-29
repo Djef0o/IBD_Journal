@@ -1,0 +1,4 @@
+Les photos des repas peuvent maintenant faire partie de la sauvegarde chiffrée : cochez la case à l’export. Elles reviennent avec votre journal sur un nouveau téléphone.
+Une sauvegarde avec photos demande la version 1.26 ou plus récente. Sans photos, rien ne change.
+Les nouvelles photos prennent bien moins de place et ne gardent plus le lieu de prise de vue. Celles déjà dans le journal ne changent pas.
+L’écran reste allumé pendant un export ou un import.

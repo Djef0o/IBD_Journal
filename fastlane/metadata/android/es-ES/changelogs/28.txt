@@ -1,0 +1,4 @@
+Las fotos de las comidas ya pueden ir en la copia cifrada: marca la casilla al exportar. Vuelven con tu diario en un teléfono nuevo.
+Una copia con fotos necesita la versión 1.26 o posterior. Sin fotos, nada cambia.
+Las fotos nuevas ocupan mucho menos y ya no guardan el lugar donde se hicieron. Las que ya están en el diario no cambian.
+La pantalla sigue encendida durante una exportación o importación.
