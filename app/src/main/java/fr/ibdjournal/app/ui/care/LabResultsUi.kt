@@ -79,7 +79,7 @@ import fr.ibdjournal.app.domain.reference
 import fr.ibdjournal.app.domain.status
 import fr.ibdjournal.app.domain.today
 import fr.ibdjournal.app.ui.DateFormats
-import fr.ibdjournal.app.ui.BorderedCard
+import fr.ibdjournal.app.ui.SoftCard
 import fr.ibdjournal.app.ui.DividedRows
 import fr.ibdjournal.app.ui.Section
 import fr.ibdjournal.app.ui.TimeChart
@@ -192,7 +192,7 @@ internal fun LabResultsViews(
         LabView.BY_TEST -> LabTestList(histories, onOpenTest)
         LabView.BY_DATE -> {
             Spacer(Modifier.height(16.dp))
-            BorderedCard(padding = 0.dp) { LabPanelTable(histories, onEditResult) }
+            SoftCard(padding = 0.dp) { LabPanelTable(histories, onEditResult) }
         }
     }
 }

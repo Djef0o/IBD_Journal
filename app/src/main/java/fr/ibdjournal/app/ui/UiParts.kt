@@ -1,7 +1,7 @@
 package fr.ibdjournal.app.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,6 +33,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -142,7 +144,7 @@ internal fun SectionCard(emptyText: String? = null, content: @Composable ColumnS
             modifier = Modifier.padding(horizontal = 4.dp),
         )
     } else {
-        BorderedCard(padding = 0.dp, content = content)
+        SoftCard(padding = 0.dp, content = content)
     }
 }
 
@@ -172,16 +174,45 @@ internal fun IconTile(icon: ImageVector, color: Color = MaterialTheme.colorSchem
     }
 }
 
-/** Bordered surface card shared by all the screens. */
+/** Fill of the cards, without a border. */
+internal val ColorScheme.card: Color get() = surfaceVariant.copy(alpha = 0.4f)
+
+/** Fill of what has to stand out on a card: empty part of a bar, box to tap. */
+internal val ColorScheme.inset: Color get() = outlineVariant.copy(alpha = 0.38f)
+
+/** Card shared by all the screens. */
 @Composable
-internal fun BorderedCard(shape: Dp = 22.dp, padding: Dp = 18.dp, content: @Composable ColumnScope.() -> Unit) {
+internal fun SoftCard(shape: Dp = 22.dp, padding: Dp = 18.dp, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(shape),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = MaterialTheme.colorScheme.card,
     ) {
         Column(Modifier.padding(padding), content = content)
+    }
+}
+
+/** Main figure of a screen: [value] in large, what it counts beside it, then a line of [details]. */
+@Composable
+internal fun BigFigure(
+    value: String,
+    label: String,
+    details: String?,
+    style: TextStyle = MaterialTheme.typography.displayMedium,
+    detailsColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp).semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = value, style = style, fontWeight = FontWeight.Bold)
+        Column(Modifier.weight(1f)) {
+            Text(text = label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            if (details != null) {
+                Text(text = details, style = MaterialTheme.typography.bodyMedium, color = detailsColor)
+            }
+        }
     }
 }
 

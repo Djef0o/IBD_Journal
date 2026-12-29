@@ -2,6 +2,7 @@ package fr.ibdjournal.app.report
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
@@ -64,6 +65,10 @@ private const val DOT_ROW = 8f
 /** Day numbers then month markers below the axis. */
 private const val LABEL_ROWS = 22f
 private const val LEGEND_HEIGHT = 12f
+
+/** Vertical distance between two stripes of the loose stools. */
+private const val STRIPE_STEP = 3f
+
 /** Minimum gap between two day numbers below the chart. */
 private const val MIN_LABEL_SPACING = 14f
 
@@ -142,6 +147,11 @@ class ReportPdfBuilder(private val context: Context) {
         style = Paint.Style.STROKE
         strokeWidth = 0.6f
         color = RULE
+    }
+    private val stripePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 0.8f
+        color = Color.WHITE
     }
 
     fun write(data: ReportData, out: OutputStream) {
@@ -403,6 +413,22 @@ class ReportPdfBuilder(private val context: Context) {
             table(header, rows)
         }
 
+        /** Part of a bar, or of the legend. Loose stools are striped: a report is often printed in black and white. */
+        private fun stoolRect(category: StoolCategory, left: Float, top: Float, right: Float, bottom: Float) {
+            fillPaint.color = category.color
+            canvas.drawRect(left, top, right, bottom, fillPaint)
+            if (category != StoolCategory.LOOSE) return
+            canvas.save()
+            canvas.clipRect(left, top, right, bottom)
+            val width = right - left
+            var y = top + STRIPE_STEP / 2
+            while (y < bottom + width) {
+                canvas.drawLine(left, y, right, y - width, stripePaint)
+                y += STRIPE_STEP
+            }
+            canvas.restore()
+        }
+
         fun dailyChart() {
             val byDate = data.summary.stoolHistory
                 .filter { it.date >= data.chartFrom && it.date <= data.to }
@@ -450,8 +476,7 @@ class ReportPdfBuilder(private val context: Context) {
                     val count = day.counts.getValue(category)
                     if (count > 0) {
                         val segment = CHART_HEIGHT * count / max
-                        fillPaint.color = category.color
-                        canvas.drawRect(center - barWidth / 2, barBottom - segment, center + barWidth / 2, barBottom, fillPaint)
+                        stoolRect(category, center - barWidth / 2, barBottom - segment, center + barWidth / 2, barBottom)
                         barBottom -= segment
                     }
                 }
@@ -473,8 +498,7 @@ class ReportPdfBuilder(private val context: Context) {
             val swatch = 7f
             var x = MARGIN
             StoolCategory.entries.forEach { category ->
-                fillPaint.color = category.color
-                canvas.drawRect(x, legendTop, x + swatch, legendTop + swatch, fillPaint)
+                stoolRect(category, x, legendTop, x + swatch, legendTop + swatch)
                 val text = string(category.legendRes)
                 canvas.drawText(text, x + swatch + 3f, legendTop + swatch - 0.5f, legendPaint)
                 x += swatch + 3f + legendPaint.measureText(text) + 12f

@@ -4,7 +4,6 @@ import android.util.Log
 import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,15 +20,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,8 +48,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.R
+import fr.ibdjournal.app.ui.BigFigure
 import fr.ibdjournal.app.ui.SCREEN_MARGIN
 import fr.ibdjournal.app.ui.ScreenHeader
+import fr.ibdjournal.app.ui.SoftCard
+import fr.ibdjournal.app.ui.inset
 import fr.ibdjournal.app.data.model.Flare
 import fr.ibdjournal.app.domain.AnalysisPeriod
 import fr.ibdjournal.app.domain.AnalysisSummary
@@ -153,7 +153,7 @@ fun AnalysisContent(
             }
             Spacer(Modifier.height(10.dp))
             // PDF report of the chosen period, to share with the doctor.
-            OutlinedButton(
+            FilledTonalButton(
                 onClick = onExportReport,
                 enabled = !exportingReport,
                 modifier = Modifier.fillMaxWidth(),
@@ -177,6 +177,14 @@ fun AnalysisContent(
             modifier = Modifier.padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            val count = state.figures.stools
+            val compared = state.previousFigures?.stools?.let { before ->
+                state.period.days?.let { days ->
+                    Change((count - before).toDouble(), ::formatCount).label + " · " +
+                        stringResource(R.string.analysis_compare, days)
+                }
+            }
+            BigFigure(count.toString(), pluralStringResource(R.plurals.stools_label, count), details = compared)
             if (state.stools.isNotEmpty()) {
                 // Another period: nothing selected, and the daily chart back on today.
                 key(state.period) {
@@ -188,16 +196,11 @@ fun AnalysisContent(
             }
             FiguresCard(state)
             if (state.stools.isEmpty()) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                ) {
+                SoftCard {
                     Text(
                         text = stringResource(R.string.analysis_no_data),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(18.dp),
                     )
                 }
             } else {
@@ -232,9 +235,9 @@ private class Change(delta: Double, format: (Double) -> String) {
 private fun formatCount(value: Double): String = value.roundToInt().toString()
 
 /** Narrowest figure column, at the normal font size, before switching to several rows. */
-private val MIN_FIGURE_WIDTH = 60.dp
+private val MIN_FIGURE_WIDTH = 72.dp
 
-/** Key figures of the period side by side, each with its difference from the previous period. */
+/** Other figures of the period side by side, each with its difference from the previous period. */
 @Composable
 private fun FiguresCard(state: AnalysisSummary) {
     val now = state.figures
@@ -243,7 +246,6 @@ private fun FiguresCard(state: AnalysisSummary) {
     fun change(current: Double?, previous: Double?, format: (Double) -> String) =
         if (current == null || previous == null) null else Change(current - previous, format)
 
-    val stools = change(now.stools.toDouble(), before?.stools?.toDouble(), ::formatCount)
     val bristol = change(now.averageBristol, before?.averageBristol, ::formatDecimal)
     val liquid = change(now.liquidPerDay, before?.liquidPerDay, ::formatDecimal)
     val meals = change(now.meals.toDouble(), before?.meals?.toDouble(), ::formatCount)
@@ -251,7 +253,6 @@ private fun FiguresCard(state: AnalysisSummary) {
     // Only liquid stools have a good and a bad direction.
     val neutral = MaterialTheme.colorScheme.onSurfaceVariant
     val figures: List<@Composable (Modifier) -> Unit> = listOf(
-        { Figure(now.stools.toString(), R.string.analysis_stools, stools, neutral, it) },
         { Figure(now.averageBristol?.let(::formatDecimal) ?: "—", R.string.analysis_avg, bristol, neutral, it) },
         {
             Figure(
@@ -266,21 +267,15 @@ private fun FiguresCard(state: AnalysisSummary) {
         { Figure(now.daysTracked.toString(), R.string.analysis_days, days, neutral, it) },
     )
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
+    SoftCard(padding = 0.dp) {
         Column(Modifier.padding(horizontal = 8.dp, vertical = 14.dp)) {
             BoxWithConstraints {
                 val fits = maxWidth / figures.size >= MIN_FIGURE_WIDTH * LocalDensity.current.fontScale
-                val perRow = if (fits) figures.size else 3
+                val perRow = if (fits) figures.size else 2
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     figures.chunked(perRow).forEach { row ->
                         Row(Modifier.fillMaxWidth()) {
                             row.forEach { figure -> figure(Modifier.weight(1f)) }
-                            if (row.size < perRow) Spacer(Modifier.weight((perRow - row.size).toFloat()))
                         }
                     }
                 }
@@ -313,7 +308,7 @@ private fun Figure(
             .semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(text = value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1)
         change?.let {
             Text(
                 text = it.label,
@@ -335,27 +330,20 @@ private fun Figure(
 /** Days affected per symptom over the period, with the difference from the previous period. */
 @Composable
 private fun SymptomsCard(state: AnalysisSummary) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(18.dp)) {
-            Text(
-                text = stringResource(R.string.analysis_symptoms),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = state.period.days?.let { stringResource(R.string.analysis_symptoms_compare, it.toInt()) }
-                    ?: stringResource(R.string.analysis_symptoms_days),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(12.dp))
-            state.symptomDays.forEach { row -> SymptomRow(row, state.periodDays) }
-        }
+    SoftCard {
+        Text(
+            text = stringResource(R.string.analysis_symptoms),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = state.period.days?.let { stringResource(R.string.analysis_symptoms_compare, it.toInt()) }
+                ?: stringResource(R.string.analysis_symptoms_days),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(12.dp))
+        state.symptomDays.forEach { row -> SymptomRow(row, state.periodDays) }
     }
 }
 
@@ -395,7 +383,7 @@ private fun SymptomRow(row: SymptomDays, periodDays: Int) {
                 .fillMaxWidth()
                 .height(8.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .background(MaterialTheme.colorScheme.inset),
         ) {
             Box(
                 Modifier
@@ -418,25 +406,18 @@ private fun LinkCard(
     definitionRes: Int,
     rows: @Composable () -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(18.dp)) {
-            Text(text = stringResource(titleRes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            rows()
-            Spacer(Modifier.height(10.dp))
-            Text(text = stringResource(caveatRes), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = stringResource(definitionRes),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    SoftCard {
+        Text(text = stringResource(titleRes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        rows()
+        Spacer(Modifier.height(10.dp))
+        Text(text = stringResource(caveatRes), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(definitionRes),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -508,7 +489,7 @@ private fun RateBar(rate: Double, baseline: Double) {
         rate <= baseline * 1.5 -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.error
     }
-    val track = MaterialTheme.colorScheme.surfaceVariant
+    val track = MaterialTheme.colorScheme.inset
     val marker = MaterialTheme.colorScheme.onSurface
     val surface = MaterialTheme.colorScheme.surface
     val animated by animateFloatAsState(fraction, tween(600), label = "rate")

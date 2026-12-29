@@ -129,7 +129,7 @@ private fun DayColumn(
         else stringResource(R.string.history_no_entry),
         if (blood) stringResource(R.string.stool_flag_blood) else null,
     ).joinToString(", ")
-    val track = colors.surfaceVariant.copy(alpha = 0.55f)
+    val track = colors.inset
     val ring = colors.primary
     Column(
         modifier = modifier

@@ -1,19 +1,14 @@
 package fr.ibdjournal.app.ui.day
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -22,10 +17,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +44,8 @@ import fr.ibdjournal.app.data.model.Meal
 import fr.ibdjournal.app.data.model.Stool
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.DayFeed
+import fr.ibdjournal.app.ui.EntryButtons
+import fr.ibdjournal.app.ui.SoftCard
 import fr.ibdjournal.app.ui.calendar.CalendarViewModel
 import fr.ibdjournal.app.ui.calendar.DiaryEditors
 import fr.ibdjournal.app.ui.calendar.DiaryNoticeBar
@@ -147,10 +142,7 @@ private fun DayContent(
             meals = meals,
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            AddButton(R.string.home_action_meal, onClick = { viewModel.addMeal(date) }, Modifier.weight(1f))
-            AddButton(R.string.home_action_stool, onClick = { viewModel.addStool(date) }, Modifier.weight(1f))
-        }
+        EntryButtons(onAddMeal = { viewModel.addMeal(date) }, onAddStool = { viewModel.addStool(date) })
 
         if (meals.isEmpty() && stools.isEmpty()) {
             EmptyCard()
@@ -167,19 +159,6 @@ private fun DayContent(
             DayWellbeingCard(date = date)
             DayExtrasCard(date = date)
         }
-    }
-}
-
-@Composable
-private fun AddButton(@StringRes label: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    FilledTonalButton(
-        onClick = onClick,
-        modifier = modifier,
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-    ) {
-        Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.add), modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(stringResource(label))
     }
 }
 
@@ -261,16 +240,8 @@ private fun Header(
 @Composable
 private fun SummaryCard(stools: List<Stool>, meals: List<Meal>) {
     val average = stools.filter { it.isRealStool }.map { it.bristolType }.average().takeIf { !it.isNaN() }
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    SoftCard(padding = 16.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             DayStat(
                 value = stools.count { it.isRealStool }.toString(),
                 label = stringResource(R.string.stools_section),
@@ -324,16 +295,11 @@ private fun DayStat(value: String, label: String, modifier: Modifier = Modifier)
 
 @Composable
 private fun EmptyCard() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-    ) {
+    SoftCard {
         Text(
             text = stringResource(R.string.empty_day),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(16.dp),
         )
     }
 }

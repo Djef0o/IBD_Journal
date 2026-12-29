@@ -1,6 +1,5 @@
 package fr.ibdjournal.app.ui.analysis
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -26,7 +25,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -57,6 +55,7 @@ import fr.ibdjournal.app.data.model.Flare
 import fr.ibdjournal.app.data.model.Stool
 import fr.ibdjournal.app.domain.covers
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.SoftCard
 import fr.ibdjournal.app.ui.StoolCategory
 import fr.ibdjournal.app.ui.theme.bristolColor
 import fr.ibdjournal.app.domain.today
@@ -124,75 +123,68 @@ fun DailyStoolChart(
         }
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(18.dp)) {
+    SoftCard {
+        Text(
+            text = stringResource(R.string.analysis_daily),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = stringResource(R.string.analysis_daily_period),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = visibleMonths,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Spacer(Modifier.height(8.dp))
+
+        Row(verticalAlignment = Alignment.Top) {
+            AxisLabels(gridTicks, BAR_AREA_HEIGHT)
+            LazyRow(
+                modifier = Modifier.weight(1f),
+                state = listState,
+                reverseLayout = true,
+                horizontalArrangement = Arrangement.spacedBy(BAR_SPACING),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                itemsIndexed(days, key = { _, day -> day.date.toEpochDays() }) { index, day ->
+                    DayColumn(
+                        day = day,
+                        max = gridTicks.last(),
+                        gridTicks = gridTicks,
+                        selected = day.date == selected,
+                        dimmed = selected != null && day.date != selected,
+                        isToday = day.date == today,
+                        prevFlare = index < days.lastIndex && days[index + 1].flare,
+                        nextFlare = index > 0 && days[index - 1].flare,
+                        onClick = { selected = day.date.takeUnless { it == selected } },
+                        showMonth = day.date.day == 1,
+                        modifier = Modifier.width(BAR_WIDTH),
+                    )
+                }
+            }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Spacer(Modifier.height(10.dp))
+
+        val detail = selected?.let { date -> days.first { it.date == date } }
+        if (detail == null) {
             Text(
-                text = stringResource(R.string.analysis_daily),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = stringResource(R.string.analysis_daily_period),
+                text = stringResource(R.string.analysis_daily_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = visibleMonths,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.height(8.dp))
-
-            Row(verticalAlignment = Alignment.Top) {
-                AxisLabels(gridTicks, BAR_AREA_HEIGHT)
-                LazyRow(
-                    modifier = Modifier.weight(1f),
-                    state = listState,
-                    reverseLayout = true,
-                    horizontalArrangement = Arrangement.spacedBy(BAR_SPACING),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    itemsIndexed(days, key = { _, day -> day.date.toEpochDays() }) { index, day ->
-                        DayColumn(
-                            day = day,
-                            max = gridTicks.last(),
-                            gridTicks = gridTicks,
-                            selected = day.date == selected,
-                            dimmed = selected != null && day.date != selected,
-                            isToday = day.date == today,
-                            prevFlare = index < days.lastIndex && days[index + 1].flare,
-                            nextFlare = index > 0 && days[index - 1].flare,
-                            onClick = { selected = day.date.takeUnless { it == selected } },
-                            showMonth = day.date.day == 1,
-                            modifier = Modifier.width(BAR_WIDTH),
-                        )
-                    }
-                }
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Spacer(Modifier.height(10.dp))
-
-            val detail = selected?.let { date -> days.first { it.date == date } }
-            if (detail == null) {
-                Text(
-                    text = stringResource(R.string.analysis_daily_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                DayDetail(detail)
-            }
-
-            Spacer(Modifier.height(12.dp))
-            ChartLegend(showFlare = days.any { it.flare })
+        } else {
+            DayDetail(detail)
         }
+
+        Spacer(Modifier.height(12.dp))
+        ChartLegend(showFlare = days.any { it.flare })
     }
 }
 

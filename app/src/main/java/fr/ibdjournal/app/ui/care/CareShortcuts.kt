@@ -1,6 +1,5 @@
 package fr.ibdjournal.app.ui.care
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -33,6 +32,7 @@ import fr.ibdjournal.app.data.model.LabResult
 import fr.ibdjournal.app.data.model.Weight
 import fr.ibdjournal.app.domain.status
 import fr.ibdjournal.app.ui.DateFormats
+import fr.ibdjournal.app.ui.card
 import fr.ibdjournal.app.ui.longestWordWidth
 
 private val CARD_GAP = 12.dp
@@ -123,8 +123,7 @@ private fun ShortcutCard(
         onClick = onOpen,
         modifier = modifier,
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.card),
     ) {
         Row(
             modifier = Modifier.padding(start = CARD_PADDING),

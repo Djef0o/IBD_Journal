@@ -35,7 +35,8 @@ import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.WELLBEING_MAX
 import fr.ibdjournal.app.data.model.WELLBEING_MIN
 import fr.ibdjournal.app.data.model.WellbeingDay
-import fr.ibdjournal.app.ui.BorderedCard
+import fr.ibdjournal.app.ui.SoftCard
+import fr.ibdjournal.app.ui.inset
 import fr.ibdjournal.app.ui.rememberSaveFeedback
 import kotlinx.datetime.LocalDate
 
@@ -49,7 +50,7 @@ fun DayWellbeingCard(date: LocalDate, viewModel: WellbeingViewModel = hiltViewMo
     val day by flow.collectAsStateWithLifecycle(initialValue = WellbeingDay(date))
     val periodAvailable by viewModel.periodAvailable.collectAsStateWithLifecycle()
 
-    BorderedCard(padding = 16.dp) {
+    SoftCard(padding = 16.dp) {
         Text(
             text = stringResource(R.string.wellbeing_card_title),
             style = MaterialTheme.typography.titleMedium,
@@ -113,7 +114,7 @@ private fun ScaleRow(labelRes: Int, scaleRes: Int, value: Int?, onChange: (Int?)
                     .clip(RoundedCornerShape(12.dp))
                     .background(
                         if (selected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.surfaceVariant
+                        else MaterialTheme.colorScheme.inset
                     )
                     .selectable(selected = selected, role = Role.RadioButton) {
                         if (!selected) saveFeedback()
