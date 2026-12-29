@@ -94,13 +94,9 @@
     <string name="nav_analysis">Tendenze</string>
 
     <!-- Pannello -->
-    <string name="home_greeting">Ciao</string>
-    <string name="home_today">Oggi</string>
     <string name="home_stat_bristol">Bristol medio</string>
     <string name="home_action_meal">Pasto</string>
-    <string name="home_action_meal_sub">Foto o codice a barre</string>
     <string name="home_action_stool">Evacuazione</string>
-    <string name="home_action_stool_sub">In 2 tocchi</string>
     <string name="home_feed">La giornata</string>
     <string name="home_empty">Ancora nulla di annotato. Tocca un\'azione qui sopra.</string>
     <string name="home_reminder">Prossimo promemoria · %1$s</string>
@@ -120,7 +116,7 @@
     <string name="history_no_entry">Nessuna voce</string>
     <string name="history_legend">Bristol</string>
     <string name="history_chart_caption">Evacuazioni al giorno · ultimi 7 giorni</string>
-    <string name="history_legend_note">Verde = feci normali · arancione = molli o liquide</string>
+    <string name="history_legend_note">Verde = feci normali · arancione tratteggiato = molli o liquide</string>
     <string name="history_count_legend">Numero = evacuazioni del giorno</string>
     <string name="history_day_last_type">l\'ultima di tipo %1$d</string>
 
@@ -169,6 +165,11 @@
         <item quantity="one">%1$d evacuazione</item>
         <item quantity="many">%1$d evacuazioni</item>
         <item quantity="other">%1$d evacuazioni</item>
+    </plurals>
+    <plurals name="stools_today">
+        <item quantity="one">evacuazione oggi</item>
+        <item quantity="many">evacuazioni oggi</item>
+        <item quantity="other">evacuazioni oggi</item>
     </plurals>
     <plurals name="stools_count">
         <item quantity="one">%1$d evacuazione</item>

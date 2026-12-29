@@ -48,6 +48,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.ui.ScreenHeader
+import fr.ibdjournal.app.ui.StoolCategory
 import fr.ibdjournal.app.ui.WeekBars
 import fr.ibdjournal.app.data.model.Stool
 import fr.ibdjournal.app.domain.covers
@@ -281,14 +282,24 @@ private fun DayCell(
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
-                Box(
-                    Modifier
-                        .width(16.dp)
-                        .height(3.dp)
-                        .clip(CircleShape)
-                        .background(bristolColor(lastType)),
-                )
+                TypeMark(lastType)
             }
+        }
+    }
+}
+
+/** Color of the day's last stool, in dashes when it is loose: too thin for the stripes of the bars. */
+@Composable
+private fun TypeMark(type: Int) {
+    Row(Modifier.width(16.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        repeat(if (type in StoolCategory.LOOSE.types) 3 else 1) {
+            Box(
+                Modifier
+                    .weight(1f)
+                    .height(3.dp)
+                    .clip(CircleShape)
+                    .background(bristolColor(type)),
+            )
         }
     }
 }

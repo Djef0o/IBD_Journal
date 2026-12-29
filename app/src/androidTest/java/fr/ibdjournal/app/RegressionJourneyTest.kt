@@ -57,9 +57,10 @@ class RegressionJourneyTest {
 
     /** Today's count, and one bar of the week with a stool. Loading the journal takes a moment. */
     private fun assertOneStoolToday() {
+        val todayCount = hasText("1") and hasText(ctx.resources.getQuantityString(R.plurals.stools_today, 1))
+        rule.waitUntil(5_000) { rule.onAllNodes(todayCount).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(todayCount).assertIsDisplayed()
         val oneStool = ctx.resources.getQuantityString(R.plurals.stools_count, 1, 1)
-        rule.waitUntil(5_000) { rule.onAllNodesWithText(oneStool).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText(oneStool).assertIsDisplayed()
         rule.onNodeWithContentDescription(oneStool, substring = true).assertIsDisplayed()
     }
 

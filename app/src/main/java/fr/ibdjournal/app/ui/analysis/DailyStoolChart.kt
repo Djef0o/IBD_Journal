@@ -43,9 +43,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -319,14 +320,7 @@ private fun DayColumn(
                                 Modifier
                                     .fillMaxWidth()
                                     .weight(count.toFloat())
-                                    .background(
-                                        Brush.verticalGradient(
-                                            listOf(
-                                                category.color.copy(alpha = alpha),
-                                                category.color.copy(alpha = alpha * 0.72f),
-                                            )
-                                        )
-                                    ),
+                                    .drawBehind { drawRect(category.brush(this), alpha = alpha) },
                             )
                         }
                     }
@@ -391,17 +385,18 @@ private fun DayDetail(day: DayBar) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ChartLegend(showFlare: Boolean) {
+    val density = LocalDensity.current
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         StoolCategory.entries.forEach { category ->
-            LegendItem(category.color, stringResource(category.legendRes), square = true)
+            LegendItem(category.brush(density), stringResource(category.legendRes), square = true)
         }
-        LegendItem(bristolColor(0), stringResource(R.string.analysis_legend_blood), square = false)
+        LegendItem(SolidColor(bristolColor(0)), stringResource(R.string.analysis_legend_blood), square = false)
         if (showFlare) {
             LegendItem(
-                MaterialTheme.colorScheme.error.copy(alpha = 0.25f),
+                SolidColor(MaterialTheme.colorScheme.error.copy(alpha = 0.25f)),
                 stringResource(R.string.flaremark_chart_legend),
                 square = true,
             )
@@ -410,13 +405,13 @@ internal fun ChartLegend(showFlare: Boolean) {
 }
 
 @Composable
-private fun LegendItem(color: Color, label: String, square: Boolean) {
+private fun LegendItem(brush: Brush, label: String, square: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier
                 .size(9.dp)
                 .clip(if (square) RoundedCornerShape(2.dp) else CircleShape)
-                .background(color),
+                .background(brush),
         )
         Spacer(Modifier.width(4.dp))
         Text(

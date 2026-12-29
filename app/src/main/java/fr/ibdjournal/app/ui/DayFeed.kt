@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,11 +25,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import fr.ibdjournal.app.R
+import fr.ibdjournal.app.data.MealPhoto
 import fr.ibdjournal.app.data.model.Meal
 import fr.ibdjournal.app.data.model.MealType
 import fr.ibdjournal.app.data.model.Stool
@@ -165,14 +169,16 @@ private fun FeedRow(entry: FeedEntry, onClick: () -> Unit) {
             }
 
             Spacer(Modifier.width(10.dp))
+            val photo = (entry as? FeedEntry.MealEntry)?.meal?.photoUri
             Box(
                 modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .size(if (photo == null) 36.dp else 60.dp)
+                    .clip(RoundedCornerShape(if (photo == null) 10.dp else 14.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
                 when (entry) {
+                    // Stays visible below the photo while it loads, or when it cannot be read.
                     is FeedEntry.MealEntry -> Icon(
                         Icons.Outlined.Restaurant,
                         contentDescription = null,
@@ -180,6 +186,15 @@ private fun FeedRow(entry: FeedEntry, onClick: () -> Unit) {
                         tint = MaterialTheme.colorScheme.tertiary,
                     )
                     is FeedEntry.StoolEntry -> BristolIcon(entry.stool.bristolType, Modifier.size(26.dp))
+                }
+                if (photo != null) {
+                    AsyncImage(
+                        // Very old meals point to a URI instead of an encrypted file.
+                        model = if ("://" in photo) photo else MealPhoto(photo),
+                        contentDescription = stringResource(R.string.photo),
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                    )
                 }
             }
             Spacer(Modifier.width(6.dp))

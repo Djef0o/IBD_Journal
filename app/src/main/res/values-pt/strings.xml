@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Diário DII</string>
 
     <!-- Calendário -->
@@ -94,13 +94,9 @@
     <string name="nav_analysis">Tendências</string>
 
     <!-- Painel -->
-    <string name="home_greeting">Olá</string>
-    <string name="home_today">Hoje</string>
     <string name="home_stat_bristol">Bristol méd.</string>
     <string name="home_action_meal">Refeição</string>
-    <string name="home_action_meal_sub">Foto ou código de barras</string>
     <string name="home_action_stool">Evacuação</string>
-    <string name="home_action_stool_sub">Em 2 toques</string>
     <string name="home_feed">Registros do dia</string>
     <string name="home_empty">Nada registrado ainda. Toque em uma ação acima.</string>
     <string name="home_reminder">Próximo lembrete · %1$s</string>
@@ -120,7 +116,7 @@
     <string name="history_no_entry">Nenhum registro</string>
     <string name="history_legend">Bristol</string>
     <string name="history_chart_caption">Evacuações por dia · últimos 7 dias</string>
-    <string name="history_legend_note">Verde = fezes normais · laranja = moles ou líquidas</string>
+    <string name="history_legend_note">Verde = fezes normais · laranja tracejado = moles ou líquidas</string>
     <string name="history_count_legend">Número = evacuações do dia</string>
     <string name="history_day_last_type">a última de tipo %1$d</string>
 
@@ -169,6 +165,12 @@
         <item quantity="one">%1$d evacuação</item>
         <item quantity="many">%1$d evacuações</item>
         <item quantity="other">%1$d evacuações</item>
+    </plurals>
+    <!-- Ao lado do número, exibido em tamanho grande -->
+    <plurals name="stools_today" tools:ignore="ImpliedQuantity">
+        <item quantity="one">evacuação hoje</item>
+        <item quantity="many">evacuações hoje</item>
+        <item quantity="other">evacuações hoje</item>
     </plurals>
     <plurals name="stools_count">
         <item quantity="one">%1$d evacuação</item>

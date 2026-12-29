@@ -94,13 +94,9 @@
     <string name="nav_analysis">Trends</string>
 
     <!-- Dashboard -->
-    <string name="home_greeting">Hello</string>
-    <string name="home_today">Today</string>
     <string name="home_stat_bristol">Avg. Bristol</string>
     <string name="home_action_meal">Meal</string>
-    <string name="home_action_meal_sub">Photo or barcode</string>
     <string name="home_action_stool">Stool</string>
-    <string name="home_action_stool_sub">In 2 taps</string>
     <string name="home_feed">Today\'s feed</string>
     <string name="home_empty">Nothing logged yet. Tap an action above.</string>
     <string name="home_reminder">Next reminder · %1$s</string>
@@ -120,7 +116,7 @@
     <string name="history_no_entry">No entries</string>
     <string name="history_legend">Bristol</string>
     <string name="history_chart_caption">Stools per day · last 7 days</string>
-    <string name="history_legend_note">Green = normal stools · orange = loose or watery</string>
+    <string name="history_legend_note">Green = normal stools · dashed orange = loose or watery</string>
     <string name="history_count_legend">Number = stools that day</string>
     <string name="history_day_last_type">last one type %1$d</string>
 
@@ -167,6 +163,11 @@
     <plurals name="history_month_stools">
         <item quantity="one">%1$d stool</item>
         <item quantity="other">%1$d stools</item>
+    </plurals>
+    <!-- Beside the number, displayed in large -->
+    <plurals name="stools_today">
+        <item quantity="one">stool today</item>
+        <item quantity="other">stools today</item>
     </plurals>
     <plurals name="stools_count">
         <item quantity="one">%1$d stool</item>
