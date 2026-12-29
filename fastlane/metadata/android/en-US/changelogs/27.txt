@@ -1,0 +1,6 @@
+A clearer look: today's stool count in large, colored Meal and Stool buttons, cards without borders.
+Meal photos appear in the day's timeline. They stay encrypted on your phone.
+Loose stools are striped in the charts and the PDF report, so color is no longer the only clue.
+History and Trends start with the number of stools.
+Care: a red tile means something to do, such as an overdue vaccine.
+Fixed: History said "This month" for past months.

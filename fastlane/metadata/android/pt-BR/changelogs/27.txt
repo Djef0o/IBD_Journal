@@ -1,0 +1,6 @@
+Um visual mais claro: evacuações de hoje em destaque, botões Refeição e Evacuação coloridos, cartões sem borda.
+As fotos das refeições aparecem na linha do dia. Elas continuam criptografadas no celular.
+Fezes moles ficam listradas nos gráficos e no PDF: a cor não é mais a única pista.
+Histórico e Tendências começam pelo número de evacuações.
+Cuidados: um bloco vermelho indica algo a fazer.
+Corrigido: Histórico dizia "Este mês" em meses passados.

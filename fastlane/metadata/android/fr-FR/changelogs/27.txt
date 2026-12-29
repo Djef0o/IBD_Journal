@@ -1,0 +1,6 @@
+Un style plus net : nombre de selles du jour en grand, boutons Repas et Selle colorés, cartes sans bordure.
+Les photos des repas apparaissent dans la frise. Elles restent chiffrées sur le téléphone.
+Les selles molles sont rayées dans les graphiques et le PDF : la couleur n’est plus le seul repère.
+Historique et Tendances commencent par le nombre de selles.
+Soins : une tuile rouge signale une action à faire.
+Corrigé : Historique affichait « Ce mois » pour un mois passé.

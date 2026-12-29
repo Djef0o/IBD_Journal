@@ -1,0 +1,6 @@
+Klarerer Look: Stuhlgänge von heute in groß, farbige Tasten für Mahlzeit und Stuhlgang, Karten ohne Rahmen.
+Fotos deiner Mahlzeiten erscheinen in der Zeitleiste. Sie bleiben auf dem Handy verschlüsselt.
+Weicher Stuhl ist in Diagrammen und im PDF gestreift, nicht nur farbig.
+Verlauf und Trends beginnen mit der Anzahl der Stuhlgänge.
+Behandlung: Eine rote Kachel heißt, es ist etwas zu tun.
+Behoben: „Dieser Monat“ stand auch bei früheren Monaten.

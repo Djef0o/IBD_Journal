@@ -1,0 +1,6 @@
+Un estilo más claro: deposiciones de hoy en grande, botones Comida y Deposición en color, tarjetas sin borde.
+Las fotos de las comidas aparecen en la línea del día. Siguen cifradas en tu teléfono.
+Las heces blandas van rayadas en los gráficos y el PDF: el color ya no es la única pista.
+Historial y Tendencias empiezan por el número de deposiciones.
+Cuidados: una ficha roja indica algo por hacer.
+Corregido: Historial decía «Este mes» en meses pasados.

@@ -1,0 +1,6 @@
+Uno stile più chiaro: evacuazioni di oggi in grande, pulsanti Pasto ed Evacuazione colorati, schede senza bordo.
+Le foto dei pasti compaiono nella linea del giorno. Restano cifrate sul telefono.
+Le feci molli sono a righe nei grafici e nel PDF: il colore non è più l'unico indizio.
+Cronologia e Tendenze iniziano dal numero di evacuazioni.
+Cure: un riquadro rosso indica qualcosa da fare.
+Corretto: Cronologia diceva "Questo mese" per i mesi passati.
