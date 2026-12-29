@@ -22,8 +22,12 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -31,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Stool
@@ -45,7 +50,25 @@ internal enum class StoolCategory(val types: IntRange, val legendRes: Int) {
     NORMAL(3..4, R.string.analysis_legend_normal),
     LOOSE(5..7, R.string.analysis_legend_loose);
 
-    val color: Color get() = bristolColor(types.first)
+    /**
+     * Color of the bars, striped for loose stools: green and orange look alike to some color-blind
+     * people. [density] sets the width of the stripes.
+     */
+    fun brush(density: Density): Brush {
+        val color = bristolColor(types.first)
+        if (this != LOOSE) return SolidColor(color)
+        val stripe = lerp(color, Color.White, 0.5f)
+        val period = with(density) { 4.dp.toPx() }
+        return Brush.linearGradient(
+            0f to color,
+            0.65f to color,
+            0.65f to stripe,
+            1f to stripe,
+            start = Offset.Zero,
+            end = Offset(period, period),
+            tileMode = TileMode.Repeated,
+        )
+    }
 }
 
 private val BAR_HEIGHT = 56.dp
@@ -138,9 +161,10 @@ private fun DayColumn(
                         val unit = size.height / scale
                         // Many stools: no gap left to separate the blocks.
                         val gap = 2.dp.toPx().coerceAtMost(unit / 4)
+                        val brushes = StoolCategory.entries.map { it.brush(this) }
                         stools.forEachIndexed { index, category ->
                             drawRoundRect(
-                                color = category.color,
+                                brush = brushes[category.ordinal],
                                 topLeft = Offset(0f, size.height - (index + 1) * unit + gap),
                                 size = Size(size.width, unit - gap),
                                 cornerRadius = CornerRadius(3.dp.toPx().coerceAtMost(unit / 3)),

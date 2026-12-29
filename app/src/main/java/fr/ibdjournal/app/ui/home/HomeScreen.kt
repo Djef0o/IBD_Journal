@@ -1,16 +1,13 @@
 package fr.ibdjournal.app.ui.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,14 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -47,6 +42,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -54,7 +51,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.QuickEntry
 import fr.ibdjournal.app.R
-import fr.ibdjournal.app.ui.ScreenHeader
 import fr.ibdjournal.app.ui.rememberSaveFeedback
 import fr.ibdjournal.app.ui.WeekBars
 import fr.ibdjournal.app.data.model.Flare
@@ -62,7 +58,6 @@ import fr.ibdjournal.app.data.model.Meal
 import fr.ibdjournal.app.data.model.Stool
 import fr.ibdjournal.app.data.model.DoseStatus
 import fr.ibdjournal.app.domain.DoseDue
-import fr.ibdjournal.app.ui.BorderedCard
 import fr.ibdjournal.app.ui.CardTitle
 import fr.ibdjournal.app.ui.calendar.CalendarUiState
 import fr.ibdjournal.app.ui.calendar.CalendarViewModel
@@ -213,7 +208,7 @@ fun HomeContent(
                 FlareCard(flare = ongoingFlare, today = today)
             }
 
-            WeekCard(
+            TodaySummary(
                 stoolsByDay = state.stoolsByDay,
                 mealsByDay = state.mealsByDay,
                 today = today,
@@ -251,12 +246,19 @@ fun HomeContent(
     }
 }
 
+/** The date in small, unlike the title of the other screens: today's count is what stands out. */
 @Composable
 private fun Header(onOpenSettings: () -> Unit, onEmergency: () -> Unit) {
-    ScreenHeader(
-        title = DateFormats.weekdayDayMonth(today()),
-        overline = stringResource(R.string.home_greeting),
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        Text(
+            text = DateFormats.weekdayDayMonth(today()),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
         IconButton(onClick = onEmergency) {
             Icon(
                 Icons.Outlined.MedicalInformation,
@@ -296,9 +298,9 @@ private fun FlareCard(flare: Flare, today: LocalDate) {
     }
 }
 
-/** Today's count, the last 7 days in bars and their figures. */
+/** Today's count in large, then the last 7 days in bars and their figures. */
 @Composable
-private fun WeekCard(
+private fun TodaySummary(
     stoolsByDay: Map<LocalDate, List<Stool>>,
     mealsByDay: Map<LocalDate, List<Meal>>,
     today: LocalDate,
@@ -310,22 +312,30 @@ private fun WeekCard(
     val stools = week.flatMap { stoolsByDay[it].orEmpty() }.filter { it.isRealStool }
     val todayCount = stools.count { it.date == today }
     val meals = week.sumOf { mealsByDay[it].orEmpty().size }
-    BorderedCard(shape = 24.dp) {
+    Column(Modifier.padding(horizontal = 4.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Text(
+                text = todayCount.toString(),
+                style = MaterialTheme.typography.displayLarge,
+                fontWeight = FontWeight.Bold,
+            )
             Column(Modifier.weight(1f)) {
-                CardTitle(stringResource(R.string.home_today))
                 Text(
-                    text = pluralStringResource(R.plurals.stools_count, todayCount, todayCount),
-                    style = MaterialTheme.typography.headlineSmall,
+                    text = pluralStringResource(R.plurals.stools_today, todayCount),
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
-            }
-            if (calm) {
-                Pill(text = stringResource(R.string.home_calm))
+                if (calm) {
+                    Text(
+                        text = stringResource(R.string.home_calm),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -342,22 +352,6 @@ private fun WeekCard(
             ).joinToString(" · ") { it.replace(' ', '\u00A0') },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun Pill(text: String) {
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
         )
     }
 }
@@ -380,9 +374,10 @@ private fun dosesBeforeFeed(doses: List<DoseDue>): Boolean {
     return awaiting || kept
 }
 
-/** The two entry buttons; the icon goes above the title when it would cut a word beside it. */
+/** The two entry buttons; the "+" goes above the title when it would cut a word beside it. */
 @Composable
 private fun ActionCards(onAddMeal: () -> Unit, onAddStool: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
     val meal = stringResource(R.string.home_action_meal)
     val stool = stringResource(R.string.home_action_stool)
     val titleWidth = longestWordWidth(
@@ -392,95 +387,49 @@ private fun ActionCards(onAddMeal: () -> Unit, onAddStool: () -> Unit) {
     BoxWithConstraints {
         val cardWidth = (maxWidth - ACTION_GAP) / 2
         val iconBeside = titleWidth <= cardWidth - ACTION_PADDING * 2 - ACTION_ICON - ACTION_ICON_GAP
-        Row(
-            modifier = Modifier.height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(ACTION_GAP),
-        ) {
-            ActionCard(
-                modifier = Modifier.weight(1f),
-                title = meal,
-                subtitle = stringResource(R.string.home_action_meal_sub),
-                icon = { Icon(Icons.Outlined.Restaurant, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                iconBeside = iconBeside,
-                accent = MaterialTheme.colorScheme.tertiary,
-                container = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
-                onClick = onAddMeal,
-            )
-            ActionCard(
-                modifier = Modifier.weight(1f),
-                title = stool,
-                subtitle = stringResource(R.string.home_action_stool_sub),
-                icon = { Icon(Icons.Outlined.WaterDrop, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                iconBeside = iconBeside,
-                accent = MaterialTheme.colorScheme.primary,
-                container = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                onClick = onAddStool,
-            )
+        Row(horizontalArrangement = Arrangement.spacedBy(ACTION_GAP)) {
+            ActionCard(meal, iconBeside, colors.tertiaryContainer, colors.onTertiaryContainer, onAddMeal, Modifier.weight(1f))
+            ActionCard(stool, iconBeside, colors.primaryContainer, colors.onPrimaryContainer, onAddStool, Modifier.weight(1f))
         }
     }
 }
 
 private val ACTION_GAP = 12.dp
 private val ACTION_PADDING = 14.dp
-private val ACTION_ICON = 38.dp
-private val ACTION_ICON_GAP = 10.dp
+private val ACTION_ICON = 22.dp
+private val ACTION_ICON_GAP = 8.dp
 
 @Composable
 private fun ActionCard(
-    modifier: Modifier = Modifier,
     title: String,
-    subtitle: String,
-    icon: @Composable () -> Unit,
     iconBeside: Boolean,
-    accent: Color,
     container: Color,
+    content: Color,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val badge: @Composable () -> Unit = {
-        Box(
-            modifier = Modifier
-                .size(ACTION_ICON)
-                .clip(RoundedCornerShape(12.dp))
-                .background(container),
-            contentAlignment = Alignment.Center,
-        ) {
-            androidx.compose.runtime.CompositionLocalProvider(
-                androidx.compose.material3.LocalContentColor provides accent
-            ) { icon() }
-        }
-    }
-    val heading: @Composable () -> Unit = {
+    val label: @Composable () -> Unit = {
+        Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.add), modifier = Modifier.size(ACTION_ICON))
         Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
     Surface(
         onClick = onClick,
-        // Same height for the cards of the row; grows with the font size.
-        modifier = modifier.fillMaxHeight(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        color = container,
+        contentColor = content,
     ) {
-        Column(modifier = Modifier.padding(ACTION_PADDING)) {
-            if (iconBeside) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(ACTION_ICON_GAP),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    badge()
-                    heading()
-                }
-                Spacer(Modifier.height(8.dp))
-            } else {
-                badge()
-                // Fixed gap, so that the titles stay level when one subtitle wraps.
-                Spacer(Modifier.height(10.dp))
-                heading()
-            }
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        if (iconBeside) {
+            Row(
+                modifier = Modifier.padding(horizontal = ACTION_PADDING, vertical = 18.dp),
+                horizontalArrangement = Arrangement.spacedBy(ACTION_ICON_GAP, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) { label() }
+        } else {
+            Column(
+                modifier = Modifier.padding(ACTION_PADDING),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) { label() }
         }
     }
 }
@@ -547,8 +496,13 @@ private fun ReminderCard(hour: Int, minute: Int) {
 /** Today's doses: quick confirmation, tapping the active status again cancels it. */
 @Composable
 private fun DosesCard(doses: List<DoseDue>, onDose: (DoseDue, DoseStatus) -> Unit) {
-    BorderedCard {
-        CardTitle(stringResource(R.string.home_doses_title))
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+    ) {
+        Column(Modifier.padding(18.dp)) {
+            CardTitle(stringResource(R.string.home_doses_title))
             doses.forEach { dose ->
                 Spacer(Modifier.height(10.dp))
                 // The buttons move below when the treatment does not fit beside them.
@@ -589,5 +543,6 @@ private fun DosesCard(doses: List<DoseDue>, onDose: (DoseDue, DoseStatus) -> Uni
                     }
                 }
             }
+        }
     }
 }

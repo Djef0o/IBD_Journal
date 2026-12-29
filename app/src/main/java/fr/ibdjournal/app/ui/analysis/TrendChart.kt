@@ -2,7 +2,6 @@ package fr.ibdjournal.app.ui.analysis
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -316,7 +315,7 @@ private fun SpanColumn(
                             var bottom = size.height
                             StoolCategory.entries.forEach { category ->
                                 val part = (span.perDay(category.types) * unit).toFloat()
-                                drawRect(category.color, Offset(left, bottom - part), Size(barWidth, part), alpha)
+                                drawRect(category.brush(this), Offset(left, bottom - part), Size(barWidth, part), alpha)
                                 bottom -= part
                             }
                         }

@@ -10,6 +10,8 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import dagger.hilt.android.HiltAndroidApp
 import fr.ibdjournal.app.data.AppPrefs
+import fr.ibdjournal.app.data.DiaryRepository
+import fr.ibdjournal.app.data.MealPhotoFetcher
 import fr.ibdjournal.app.notification.NotificationHelper
 import fr.ibdjournal.app.notification.PendingActions
 import fr.ibdjournal.app.notification.ReminderSource
@@ -50,6 +52,9 @@ class IBDJournalApp : Application(), Configuration.Provider {
     @Inject
     lateinit var autoLock: AutoLock
 
+    @Inject
+    lateinit var diaryRepository: DiaryRepository
+
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     // WorkManager: only to cancel work from older versions (old reminder,
@@ -80,10 +85,13 @@ class IBDJournalApp : Application(), Configuration.Provider {
         applicationScope.launch { removeLegacyCloudBackup() }
         applicationScope.launch { runCatching { publishShortcuts(this@IBDJournalApp) } }
 
-        // Default ImageLoader for Coil 3: local + network loading (Open Food Facts).
+        // Default ImageLoader for Coil 3: meal photos, local + network loading (Open Food Facts).
         SingletonImageLoader.setSafe { context ->
             ImageLoader.Builder(context)
-                .components { add(OkHttpNetworkFetcherFactory()) }
+                .components {
+                    add(MealPhotoFetcher.Factory(diaryRepository))
+                    add(OkHttpNetworkFetcherFactory())
+                }
                 .crossfade(true)
                 .build()
         }
