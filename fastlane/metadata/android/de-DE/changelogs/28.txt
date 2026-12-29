@@ -1,0 +1,4 @@
+Fotos deiner Mahlzeiten können jetzt in die verschlüsselte Sicherung: Setze beim Export das Häkchen. Auf einem neuen Handy kommen sie mit deinem Tagebuch zurück.
+Eine Sicherung mit Fotos braucht Version 1.26 oder neuer. Ohne Fotos ändert sich nichts.
+Neue Fotos brauchen viel weniger Platz und behalten den Aufnahmeort nicht mehr. Vorhandene Fotos bleiben unverändert.
+Behoben: „Heute“ steht nicht mehr oben bei einem anderen Tag.

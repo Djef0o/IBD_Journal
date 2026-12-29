@@ -1,0 +1,4 @@
+Meal photos can now be part of the encrypted backup: check the box when you export. They come back with your journal on a new phone.
+A backup with photos needs version 1.26 or later. Without photos, nothing changes.
+New photos take much less space and no longer keep the place where they were taken. Photos already in your journal are unchanged.
+Fixed: "Today" no longer appears at the top of another day.

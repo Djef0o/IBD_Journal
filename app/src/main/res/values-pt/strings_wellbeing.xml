@@ -8,7 +8,7 @@
     <string name="wellbeing_stress_scale">1 = calmo · 5 = muito estressado</string>
     <string name="wellbeing_mood">Humor</string>
     <string name="wellbeing_mood_scale">1 = muito baixo · 5 = muito bom</string>
-    <string name="wellbeing_period">Menstruação hoje</string>
+    <string name="wellbeing_period">Menstruação</string>
     <string name="wellbeing_factor_poor_sleep">Sono ruim (1–2)</string>
     <string name="wellbeing_factor_high_stress">Estresse alto (4–5)</string>
     <string name="wellbeing_factor_low_mood">Humor baixo (1–2)</string>

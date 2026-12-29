@@ -1,0 +1,4 @@
+Le foto dei pasti possono ora far parte del backup cifrato: seleziona la casella quando esporti. Tornano con il tuo diario su un nuovo telefono.
+Un backup con foto richiede la versione 1.26 o successiva. Senza foto non cambia nulla.
+Le nuove foto occupano molto meno spazio e non conservano più il luogo dello scatto. Quelle già nel diario non cambiano.
+Corretto: "Oggi" non compare più in alto in un altro giorno.

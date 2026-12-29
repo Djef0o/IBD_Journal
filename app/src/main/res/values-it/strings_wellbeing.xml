@@ -8,7 +8,7 @@
     <string name="wellbeing_stress_scale">1 = calmo · 5 = molto stressato</string>
     <string name="wellbeing_mood">Umore</string>
     <string name="wellbeing_mood_scale">1 = molto basso · 5 = ottimo</string>
-    <string name="wellbeing_period">Ciclo oggi</string>
+    <string name="wellbeing_period">Ciclo</string>
     <string name="wellbeing_factor_poor_sleep">Sonno scarso (1–2)</string>
     <string name="wellbeing_factor_high_stress">Stress alto (4–5)</string>
     <string name="wellbeing_factor_low_mood">Umore basso (1–2)</string>
