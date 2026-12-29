@@ -8,7 +8,7 @@
     <string name="wellbeing_stress_scale">1 = calm · 5 = very stressed</string>
     <string name="wellbeing_mood">Mood</string>
     <string name="wellbeing_mood_scale">1 = very low · 5 = very good</string>
-    <string name="wellbeing_period">Period today</string>
+    <string name="wellbeing_period">Period</string>
     <string name="wellbeing_factor_poor_sleep">Poor sleep (1–2)</string>
     <string name="wellbeing_factor_high_stress">High stress (4–5)</string>
     <string name="wellbeing_factor_low_mood">Low mood (1–2)</string>

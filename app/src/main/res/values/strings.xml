@@ -4,6 +4,7 @@
 
     <!-- Calendar -->
     <string name="today">Today</string>
+    <string name="back_to_today">Back to today</string>
     <string name="previous">Previous</string>
     <string name="next">Next</string>
 
