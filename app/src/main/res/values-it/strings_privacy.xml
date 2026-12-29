@@ -4,6 +4,12 @@
     <string name="backup_import_desc">Backup cifrato o vecchia esportazione non cifrata</string>
     <string name="backup_export_title">Proteggi il backup</string>
     <string name="backup_export_message">Il file viene cifrato con questa password. Ti servirà per importare il file.</string>
+    <string name="backup_photos_include">Includi le foto dei pasti</string>
+    <plurals name="backup_photos_detail">
+        <item quantity="one">%1$d foto, %2$s. Altrimenti resta solo su questo telefono.</item>
+        <item quantity="many">%1$d foto, %2$s. Altrimenti restano solo su questo telefono.</item>
+        <item quantity="other">%1$d foto, %2$s. Altrimenti restano solo su questo telefono.</item>
+    </plurals>
     <string name="backup_password">Password</string>
     <string name="backup_password_confirm">Conferma password</string>
     <string name="backup_password_min_length">Almeno %1$d caratteri</string>

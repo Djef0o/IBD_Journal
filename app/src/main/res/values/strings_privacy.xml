@@ -4,6 +4,12 @@
     <string name="backup_import_desc">Encrypted backup, or an older unencrypted export</string>
     <string name="backup_export_title">Protect the backup</string>
     <string name="backup_export_message">The file is encrypted with this password. You will need it to import the file.</string>
+    <string name="backup_photos_include">Include meal photos</string>
+    <!-- Number of photos, then their total size -->
+    <plurals name="backup_photos_detail">
+        <item quantity="one">%1$d photo, %2$s. Otherwise it stays only on this phone.</item>
+        <item quantity="other">%1$d photos, %2$s. Otherwise they stay only on this phone.</item>
+    </plurals>
     <string name="backup_password">Password</string>
     <string name="backup_password_confirm">Confirm password</string>
     <string name="backup_password_min_length">At least %1$d characters</string>

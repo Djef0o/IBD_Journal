@@ -4,6 +4,12 @@
     <string name="backup_import_desc">Backup criptografado ou exportação antiga sem criptografia</string>
     <string name="backup_export_title">Proteger o backup</string>
     <string name="backup_export_message">O arquivo é criptografado com esta senha. Você vai precisar dela para importar o arquivo.</string>
+    <string name="backup_photos_include">Incluir as fotos das refeições</string>
+    <plurals name="backup_photos_detail">
+        <item quantity="one">%1$d foto, %2$s. Senão, ela fica só neste celular.</item>
+        <item quantity="many">%1$d fotos, %2$s. Senão, elas ficam só neste celular.</item>
+        <item quantity="other">%1$d fotos, %2$s. Senão, elas ficam só neste celular.</item>
+    </plurals>
     <string name="backup_password">Senha</string>
     <string name="backup_password_confirm">Confirmar senha</string>
     <string name="backup_password_min_length">Pelo menos %1$d caracteres</string>

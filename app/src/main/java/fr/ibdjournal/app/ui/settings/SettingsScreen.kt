@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.text.format.DateFormat
+import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -39,6 +41,7 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenu
@@ -65,7 +68,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -85,6 +91,7 @@ import fr.ibdjournal.app.ui.emergency.EmergencyViewModel
 import androidx.compose.foundation.layout.Arrangement
 import fr.ibdjournal.app.data.Appearance
 import fr.ibdjournal.app.data.NotificationSettings
+import fr.ibdjournal.app.data.PhotoSummary
 import fr.ibdjournal.app.data.ThemeMode
 import fr.ibdjournal.app.data.ThemePalette
 import fr.ibdjournal.app.ui.DateFormats
@@ -469,8 +476,9 @@ private fun BackupSection(viewModel: SettingsViewModel = hiltViewModel()) {
             messageRes = if (current.csv) R.string.csv_password_message else R.string.backup_export_message,
             warningRes = if (current.csv) R.string.csv_password_warning else R.string.backup_password_warning,
             confirmRes = R.string.backup_export_choose_file,
-            onConfirm = { password ->
-                viewModel.setExportPassword(password)
+            photos = current.photos,
+            onConfirm = { password, withPhotos ->
+                viewModel.setExportPassword(password, withPhotos)
                 if (current.csv) {
                     csvExportLauncher.launch("ibd-journal-data-${today()}.zip")
                 } else {
@@ -479,28 +487,36 @@ private fun BackupSection(viewModel: SettingsViewModel = hiltViewModel()) {
             },
             onDismiss = viewModel::dismissBackup,
         )
-        is BackupState.Working -> AppAlertDialog(
-            onDismissRequest = {},
-            confirmButton = {},
-            text = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.size(24.dp))
-                    Spacer(Modifier.width(16.dp))
-                    Text(
-                        stringResource(
-                            if (current.exporting) R.string.backup_exporting else R.string.backup_importing
+        is BackupState.Working -> {
+            // Photos can take minutes: a screen that turns off would lock the journal meanwhile.
+            val view = LocalView.current
+            DisposableEffect(view) {
+                view.keepScreenOn = true
+                onDispose { view.keepScreenOn = false }
+            }
+            AppAlertDialog(
+                onDismissRequest = {},
+                confirmButton = {},
+                text = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(Modifier.size(24.dp))
+                        Spacer(Modifier.width(16.dp))
+                        Text(
+                            stringResource(
+                                if (current.exporting) R.string.backup_exporting else R.string.backup_importing
+                            )
                         )
-                    )
-                }
-            },
-        )
+                    }
+                },
+            )
+        }
         is BackupState.ImportPassword -> PasswordDialog(
             titleRes = R.string.backup_import_title,
             messageRes = R.string.backup_import_message,
             warningRes = null,
             confirmRes = R.string.backup_import_button,
             wrongPassword = current.wrongPassword,
-            onConfirm = viewModel::importWithPassword,
+            onConfirm = { password, _ -> viewModel.importWithPassword(password) },
             onDismiss = viewModel::dismissBackup,
         )
         is BackupState.Finished -> AppAlertDialog(
@@ -515,7 +531,7 @@ private fun BackupSection(viewModel: SettingsViewModel = hiltViewModel()) {
 
 /**
  * Password dialog: two fields with confirmation and a warning for exports, a single field
- * for imports ([warningRes] null).
+ * for imports ([warningRes] null). With [photos], a box to check to include them.
  */
 @Composable
 private fun PasswordDialog(
@@ -524,11 +540,13 @@ private fun PasswordDialog(
     warningRes: Int?,
     confirmRes: Int,
     wrongPassword: Boolean = false,
-    onConfirm: (String) -> Unit,
+    photos: PhotoSummary? = null,
+    onConfirm: (password: String, withPhotos: Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var password by remember { mutableStateOf("") }
     var confirmation by remember { mutableStateOf("") }
+    var withPhotos by remember { mutableStateOf(false) }
     val twoFields = warningRes != null
     val tooShort = password.length < MIN_PASSWORD_LENGTH
     val mismatch = confirmation.isNotEmpty() && confirmation != password
@@ -539,6 +557,10 @@ private fun PasswordDialog(
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(messageRes))
                 Spacer(Modifier.height(12.dp))
+                if (photos != null) {
+                    PhotosOption(photos, checked = withPhotos, onCheckedChange = { withPhotos = it })
+                    Spacer(Modifier.height(12.dp))
+                }
                 PasswordField(
                     value = password,
                     onValueChange = { password = it },
@@ -569,7 +591,7 @@ private fun PasswordDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onConfirm(password) },
+                onClick = { onConfirm(password, withPhotos) },
                 enabled = if (twoFields) !tooShort && confirmation == password else password.isNotEmpty(),
             ) {
                 Text(stringResource(confirmRes))
@@ -579,6 +601,31 @@ private fun PasswordDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
+}
+
+@Composable
+private fun PhotosOption(photos: PhotoSummary, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // The whole row reacts to the tap.
+        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.padding(end = 12.dp))
+        Column {
+            Text(stringResource(R.string.backup_photos_include), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = pluralStringResource(
+                    R.plurals.backup_photos_detail,
+                    photos.count,
+                    photos.count,
+                    Formatter.formatShortFileSize(LocalContext.current, photos.bytes),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
 }
 
 /** Tappable row with an icon, for the export, import and CSV actions. */

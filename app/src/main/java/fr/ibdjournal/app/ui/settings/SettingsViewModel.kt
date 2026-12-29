@@ -18,6 +18,7 @@ import fr.ibdjournal.app.data.WeighInSettings
 import kotlinx.datetime.DayOfWeek
 import fr.ibdjournal.app.data.DataBackupManager
 import fr.ibdjournal.app.data.NotificationSettings
+import fr.ibdjournal.app.data.PhotoSummary
 import fr.ibdjournal.app.data.ThemeMode
 import fr.ibdjournal.app.data.ThemePalette
 import fr.ibdjournal.app.notification.NotificationHelper
@@ -38,7 +39,7 @@ import kotlinx.coroutines.launch
 sealed interface BackupState {
     data object Idle : BackupState
     /** Password choice, before the file picker. */
-    data class ExportPassword(val csv: Boolean = false) : BackupState
+    data class ExportPassword(val csv: Boolean = false, val photos: PhotoSummary? = null) : BackupState
     /** Warning shown before the CSV export. */
     data object CsvWarning : BackupState
     /** Key derivation (a few seconds) then read/write. */
@@ -70,6 +71,7 @@ class SettingsViewModel @Inject constructor(
 
     /** Chosen password, kept for the duration of the file picker then cleared. */
     private var exportPassword: CharArray? = null
+    private var exportPhotos = false
     private var importUri: Uri? = null
 
     /** Last encrypted backup and reminder switch. */
@@ -119,7 +121,10 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun startExport() {
-        _backupState.value = BackupState.ExportPassword()
+        viewModelScope.launch {
+            val photos = backupManager.photoSummary().takeIf { it.count > 0 }
+            _backupState.value = BackupState.ExportPassword(photos = photos)
+        }
     }
 
     /** CSV export: a warning about the sensitivity of the data first, then the archive password. */
@@ -132,8 +137,9 @@ class SettingsViewModel @Inject constructor(
     }
 
     /** Password validated: the screen then opens the file picker. */
-    fun setExportPassword(password: String) {
+    fun setExportPassword(password: String, withPhotos: Boolean) {
         exportPassword = password.toCharArray()
+        exportPhotos = withPhotos
         _backupState.value = BackupState.Idle
     }
 
@@ -158,7 +164,7 @@ class SettingsViewModel @Inject constructor(
                 if (csv) {
                     csvExportManager.export(output, password)
                 } else {
-                    backupManager.exportData(output, password)
+                    backupManager.exportData(output, password, withPhotos = exportPhotos)
                     // Only the encrypted backup counts: the CSV archive cannot be restored.
                     appPrefs.markBackupDone(today())
                     reminders.scheduleBackupReminder()
