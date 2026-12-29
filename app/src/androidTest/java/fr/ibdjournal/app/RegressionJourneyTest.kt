@@ -69,6 +69,8 @@ class RegressionJourneyTest {
         // Onboarding: welcome, PIN set + confirm, profile and treatments skipped, tab tour,
         // notifications (permission pre-granted is not needed: this step only ends the flow).
         val next = s(R.string.onboarding_next)
+        // The app stays blank until its settings are read.
+        rule.waitUntil(15_000) { rule.onAllNodesWithText(next).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText(next).performClick()
         enterPin(next)
         enterPin(s(R.string.pin_validate))
