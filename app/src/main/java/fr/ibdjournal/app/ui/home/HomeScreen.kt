@@ -3,7 +3,6 @@ package fr.ibdjournal.app.ui.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -18,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.FilterChip
@@ -39,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -58,7 +55,10 @@ import fr.ibdjournal.app.data.model.Meal
 import fr.ibdjournal.app.data.model.Stool
 import fr.ibdjournal.app.data.model.DoseStatus
 import fr.ibdjournal.app.domain.DoseDue
+import fr.ibdjournal.app.ui.BigFigure
 import fr.ibdjournal.app.ui.CardTitle
+import fr.ibdjournal.app.ui.EntryButtons
+import fr.ibdjournal.app.ui.SoftCard
 import fr.ibdjournal.app.ui.calendar.CalendarUiState
 import fr.ibdjournal.app.ui.calendar.CalendarViewModel
 import fr.ibdjournal.app.ui.DateFormats
@@ -71,7 +71,6 @@ import fr.ibdjournal.app.ui.emergency.EmergencySheet
 import fr.ibdjournal.app.ui.emergency.EmergencyViewModel
 import fr.ibdjournal.app.ui.emergency.UrgentNeedCard
 import fr.ibdjournal.app.ui.formatDecimal
-import fr.ibdjournal.app.ui.longestWordWidth
 import fr.ibdjournal.app.domain.dayNumberOn
 import fr.ibdjournal.app.domain.isCalmSoFar
 import fr.ibdjournal.app.domain.now
@@ -216,7 +215,7 @@ fun HomeContent(
                 onOpenDay = onOpenDay,
             )
 
-            ActionCards(onAddMeal = onAddMeal, onAddStool = onAddStool)
+            EntryButtons(onAddMeal = onAddMeal, onAddStool = onAddStool)
 
             if (doses.isNotEmpty() && dosesFirst) {
                 DosesCard(doses = doses, onDose = onDose)
@@ -312,32 +311,14 @@ private fun TodaySummary(
     val stools = week.flatMap { stoolsByDay[it].orEmpty() }.filter { it.isRealStool }
     val todayCount = stools.count { it.date == today }
     val meals = week.sumOf { mealsByDay[it].orEmpty().size }
-    Column(Modifier.padding(horizontal = 4.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = todayCount.toString(),
-                style = MaterialTheme.typography.displayLarge,
-                fontWeight = FontWeight.Bold,
-            )
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = pluralStringResource(R.plurals.stools_today, todayCount),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                )
-                if (calm) {
-                    Text(
-                        text = stringResource(R.string.home_calm),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-        }
+    Column {
+        BigFigure(
+            value = todayCount.toString(),
+            label = pluralStringResource(R.plurals.stools_today, todayCount),
+            details = if (calm) stringResource(R.string.home_calm) else null,
+            style = MaterialTheme.typography.displayLarge,
+            detailsColor = MaterialTheme.colorScheme.primary,
+        )
         Spacer(Modifier.height(10.dp))
         WeekBars(stoolsByDay = stoolsByDay, today = today, onOpenDay = onOpenDay)
         Spacer(Modifier.height(10.dp))
@@ -352,6 +333,7 @@ private fun TodaySummary(
             ).joinToString(" · ") { it.replace(' ', '\u00A0') },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp),
         )
     }
 }
@@ -374,78 +356,13 @@ private fun dosesBeforeFeed(doses: List<DoseDue>): Boolean {
     return awaiting || kept
 }
 
-/** The two entry buttons; the "+" goes above the title when it would cut a word beside it. */
-@Composable
-private fun ActionCards(onAddMeal: () -> Unit, onAddStool: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val meal = stringResource(R.string.home_action_meal)
-    val stool = stringResource(R.string.home_action_stool)
-    val titleWidth = longestWordWidth(
-        listOf(meal, stool),
-        MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-    )
-    BoxWithConstraints {
-        val cardWidth = (maxWidth - ACTION_GAP) / 2
-        val iconBeside = titleWidth <= cardWidth - ACTION_PADDING * 2 - ACTION_ICON - ACTION_ICON_GAP
-        Row(horizontalArrangement = Arrangement.spacedBy(ACTION_GAP)) {
-            ActionCard(meal, iconBeside, colors.tertiaryContainer, colors.onTertiaryContainer, onAddMeal, Modifier.weight(1f))
-            ActionCard(stool, iconBeside, colors.primaryContainer, colors.onPrimaryContainer, onAddStool, Modifier.weight(1f))
-        }
-    }
-}
-
-private val ACTION_GAP = 12.dp
-private val ACTION_PADDING = 14.dp
-private val ACTION_ICON = 22.dp
-private val ACTION_ICON_GAP = 8.dp
-
-@Composable
-private fun ActionCard(
-    title: String,
-    iconBeside: Boolean,
-    container: Color,
-    content: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val label: @Composable () -> Unit = {
-        Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.add), modifier = Modifier.size(ACTION_ICON))
-        Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-    }
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
-        color = container,
-        contentColor = content,
-    ) {
-        if (iconBeside) {
-            Row(
-                modifier = Modifier.padding(horizontal = ACTION_PADDING, vertical = 18.dp),
-                horizontalArrangement = Arrangement.spacedBy(ACTION_ICON_GAP, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-            ) { label() }
-        } else {
-            Column(
-                modifier = Modifier.padding(ACTION_PADDING),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) { label() }
-        }
-    }
-}
-
 @Composable
 private fun EmptyFeed() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-    ) {
+    SoftCard {
         Text(
             text = stringResource(R.string.home_empty),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(18.dp),
         )
     }
 }
@@ -496,51 +413,45 @@ private fun ReminderCard(hour: Int, minute: Int) {
 /** Today's doses: quick confirmation, tapping the active status again cancels it. */
 @Composable
 private fun DosesCard(doses: List<DoseDue>, onDose: (DoseDue, DoseStatus) -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-    ) {
-        Column(Modifier.padding(18.dp)) {
-            CardTitle(stringResource(R.string.home_doses_title))
-            doses.forEach { dose ->
-                Spacer(Modifier.height(10.dp))
-                // The buttons move below when the treatment does not fit beside them.
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.padding(end = 8.dp)) {
-                        Text(
-                            text = listOf(dose.medication.name, dose.medication.dosage)
-                                .filter { it.isNotBlank() }
-                                .joinToString(" · "),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            text = DateFormats.time(dose.at.hour, dose.at.minute),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(
-                            selected = dose.status == DoseStatus.TAKEN,
-                            onClick = { onDose(dose, DoseStatus.TAKEN) },
-                            label = { Text(stringResource(R.string.dose_taken)) },
-                        )
-                        FilterChip(
-                            selected = dose.status == DoseStatus.MISSED,
-                            onClick = { onDose(dose, DoseStatus.MISSED) },
-                            label = { Text(stringResource(R.string.dose_missed)) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer,
-                            ),
-                        )
-                    }
+    SoftCard {
+        CardTitle(stringResource(R.string.home_doses_title))
+        doses.forEach { dose ->
+            Spacer(Modifier.height(10.dp))
+            // The buttons move below when the treatment does not fit beside them.
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.padding(end = 8.dp)) {
+                    Text(
+                        text = listOf(dose.medication.name, dose.medication.dosage)
+                            .filter { it.isNotBlank() }
+                            .joinToString(" · "),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = DateFormats.time(dose.at.hour, dose.at.minute),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(
+                        selected = dose.status == DoseStatus.TAKEN,
+                        onClick = { onDose(dose, DoseStatus.TAKEN) },
+                        label = { Text(stringResource(R.string.dose_taken)) },
+                    )
+                    FilterChip(
+                        selected = dose.status == DoseStatus.MISSED,
+                        onClick = { onDose(dose, DoseStatus.MISSED) },
+                        label = { Text(stringResource(R.string.dose_missed)) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer,
+                        ),
+                    )
                 }
             }
         }

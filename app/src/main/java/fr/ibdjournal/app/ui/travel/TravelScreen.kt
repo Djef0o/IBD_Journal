@@ -1,6 +1,5 @@
 package fr.ibdjournal.app.ui.travel
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -28,7 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,7 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ibdjournal.app.R
-import fr.ibdjournal.app.ui.BorderedCard
+import fr.ibdjournal.app.ui.SoftCard
 import fr.ibdjournal.app.ui.DividedRows
 import fr.ibdjournal.app.ui.SCREEN_MARGIN
 import fr.ibdjournal.app.ui.ScreenHeader
@@ -94,7 +91,7 @@ fun TravelScreen(onBack: () -> Unit, viewModel: TravelViewModel = hiltViewModel(
                 .padding(start = SCREEN_MARGIN, end = SCREEN_MARGIN, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            BorderedCard(padding = 0.dp) {
+            SoftCard(padding = 0.dp) {
                 DateRow(R.string.travel_departure, trip.departure) { pickDeparture = true }
                 DateRow(R.string.travel_return, trip.returnDate) { pickReturn = true }
 
@@ -232,17 +229,8 @@ private fun LineRow(line: TravelLine) {
 
 @Composable
 private fun NoteCard(textRes: Int) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Text(
-            text = stringResource(textRes),
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(14.dp),
-        )
+    SoftCard(shape = 16.dp, padding = 14.dp) {
+        Text(text = stringResource(textRes), style = MaterialTheme.typography.bodySmall)
     }
 }
 

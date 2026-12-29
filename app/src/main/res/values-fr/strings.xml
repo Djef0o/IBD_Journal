@@ -160,10 +160,6 @@
     <string name="analysis_type">Type %1$d</string>
     <string name="close">Fermer</string>
 
-    <plurals name="history_month_stools">
-        <item quantity="one">%1$d selle</item>
-        <item quantity="other">%1$d selles</item>
-    </plurals>
     <!-- À côté du nombre, affiché en grand -->
     <plurals name="stools_today" tools:ignore="ImpliedQuantity">
         <item quantity="one">selle aujourd’hui</item>

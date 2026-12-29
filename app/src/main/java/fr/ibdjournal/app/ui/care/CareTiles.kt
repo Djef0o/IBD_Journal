@@ -1,7 +1,6 @@
 package fr.ibdjournal.app.ui.care
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -50,6 +49,7 @@ import fr.ibdjournal.app.domain.isActiveOn
 import fr.ibdjournal.app.domain.ongoingOn
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.IconTile
+import fr.ibdjournal.app.ui.card
 import fr.ibdjournal.app.ui.longestWordWidth
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -195,15 +195,15 @@ private fun Tile(tile: TileContent, iconBeside: Boolean, modifier: Modifier) {
         Text(
             text = tile.status.text,
             style = MaterialTheme.typography.bodySmall,
-            color = if (alert) colors.error else colors.onSurfaceVariant,
+            color = if (alert) colors.onErrorContainer else colors.onSurfaceVariant,
         )
     }
     Surface(
         onClick = tile.onClick,
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
-        color = colors.surface,
-        border = BorderStroke(1.dp, colors.outlineVariant),
+        color = if (alert) colors.errorContainer.copy(alpha = 0.4f) else colors.card,
+        contentColor = if (alert) colors.onErrorContainer else colors.onSurface,
     ) {
         if (iconBeside) {
             Row(

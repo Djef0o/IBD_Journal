@@ -28,7 +28,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,7 +51,9 @@ import fr.ibdjournal.app.ui.StoolCategory
 import fr.ibdjournal.app.ui.WeekBars
 import fr.ibdjournal.app.data.model.Stool
 import fr.ibdjournal.app.domain.covers
-import fr.ibdjournal.app.ui.BorderedCard
+import fr.ibdjournal.app.ui.BigFigure
+import fr.ibdjournal.app.ui.SoftCard
+import fr.ibdjournal.app.ui.inset
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.calendar.BristolIcon
 import fr.ibdjournal.app.ui.formatDecimal
@@ -109,6 +110,17 @@ fun HistoryContent(
             modifier = Modifier.padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            val count = monthStools.count { it.isRealStool }
+            BigFigure(
+                value = count.toString(),
+                label = pluralStringResource(R.plurals.stools_label, count),
+                details = listOfNotNull(
+                    if (state.month == today().yearMonth) stringResource(R.string.history_month) else monthLabel,
+                    average?.let { stringResource(R.string.history_avg, formatDecimal(it)) },
+                    // Lines only break between the two.
+                ).joinToString(" · ") { it.replace(' ', '\u00A0') },
+            )
+
             MonthCard(
                 state = state,
                 onPreviousMonth = onPreviousMonth,
@@ -116,13 +128,17 @@ fun HistoryContent(
                 onOpenDay = onOpenDay,
             )
 
-            StatsCard(
-                stools = monthStools,
-                average = average,
-                showLastWeek = state.month == today().yearMonth,
-                stoolsByDay = state.stoolsByDay,
-                onOpenDay = onOpenDay,
-            )
+            if (state.month == today().yearMonth && monthStools.isNotEmpty()) {
+                SoftCard {
+                    Text(
+                        text = stringResource(R.string.history_chart_caption),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    WeekBars(stoolsByDay = state.stoolsByDay, today = today(), onOpenDay = onOpenDay)
+                }
+            }
 
             RecentDays(
                 stoolsByDay = state.stoolsByDay,
@@ -149,7 +165,7 @@ private fun MonthCard(
         (1..month.numberOfDays).map { month.onDay(it) }.filter { date -> state.flares.any { it.covers(date) } }.toSet()
     }
 
-    BorderedCard(shape = 24.dp, padding = 14.dp) {
+    SoftCard(shape = 24.dp, padding = 14.dp) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -233,7 +249,7 @@ private fun DayCell(
     val dayColor = lastType?.let { bristolColor(it) }
     val shape = RoundedCornerShape(11.dp)
     val background = dayColor?.copy(alpha = 0.16f)
-        ?: MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+        ?: MaterialTheme.colorScheme.inset
     val border = if (isToday) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)) else null
     // Two lines of text and the color bar: the cell grows with the font size. Summed from the
     // real line heights, because Android enlarges small text more than large text.
@@ -389,63 +405,6 @@ private fun Legend() {
 }
 
 @Composable
-private fun StatsCard(
-    stools: List<Stool>,
-    average: Double?,
-    showLastWeek: Boolean,
-    stoolsByDay: Map<LocalDate, List<Stool>>,
-    onOpenDay: (LocalDate) -> Unit,
-) {
-    BorderedCard {
-            Text(
-                text = stringResource(R.string.history_month).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(6.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stools.count { it.isRealStool }.let { pluralStringResource(R.plurals.history_month_stools, it, it) },
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                )
-                // Neutral colors: the average is a figure, not a verdict.
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                ) {
-                    Text(
-                        text = stringResource(
-                            R.string.history_avg,
-                            average?.let { formatDecimal(it) } ?: "—",
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                    )
-                }
-            }
-
-            if (showLastWeek && stools.isNotEmpty()) {
-                Spacer(Modifier.height(14.dp))
-                Text(
-                    text = stringResource(R.string.history_chart_caption),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(8.dp))
-                WeekBars(stoolsByDay = stoolsByDay, today = today(), onOpenDay = onOpenDay)
-            }
-    }
-}
-
-@Composable
 private fun RecentDays(
     stoolsByDay: Map<LocalDate, List<Stool>>,
     onOpenDay: (LocalDate) -> Unit,
@@ -464,7 +423,7 @@ private fun RecentDays(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
         )
-        BorderedCard(shape = 20.dp, padding = 0.dp) {
+        SoftCard(shape = 20.dp, padding = 0.dp) {
                 days.forEachIndexed { index, (date, stools) ->
                     val stool = stools.maxByOrNull { it.createdAt } ?: return@forEachIndexed
                     Row(
@@ -478,7 +437,7 @@ private fun RecentDays(
                             modifier = Modifier
                                 .size(36.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                                .background(MaterialTheme.colorScheme.inset),
                             contentAlignment = Alignment.Center,
                         ) {
                             BristolIcon(stool.bristolType, Modifier.size(26.dp))

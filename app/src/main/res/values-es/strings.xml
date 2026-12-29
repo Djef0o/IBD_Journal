@@ -161,11 +161,6 @@
     <string name="analysis_type">Tipo %1$d</string>
     <string name="close">Cerrar</string>
 
-    <plurals name="history_month_stools">
-        <item quantity="one">%1$d deposición</item>
-        <item quantity="many">%1$d deposiciones</item>
-        <item quantity="other">%1$d deposiciones</item>
-    </plurals>
     <plurals name="stools_today">
         <item quantity="one">deposición hoy</item>
         <item quantity="many">deposiciones hoy</item>

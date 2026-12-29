@@ -160,10 +160,6 @@
     <string name="analysis_type">Typ %1$d</string>
     <string name="close">Schließen</string>
 
-    <plurals name="history_month_stools">
-        <item quantity="one">%1$d Stuhlgang</item>
-        <item quantity="other">%1$d Stuhlgänge</item>
-    </plurals>
     <plurals name="stools_today">
         <item quantity="one">Stuhlgang heute</item>
         <item quantity="other">Stuhlgänge heute</item>

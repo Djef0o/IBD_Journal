@@ -51,7 +51,7 @@ import fr.ibdjournal.app.domain.TrendStep
 import fr.ibdjournal.app.domain.shareOf
 import fr.ibdjournal.app.domain.stoolSpans
 import fr.ibdjournal.app.domain.today
-import fr.ibdjournal.app.ui.BorderedCard
+import fr.ibdjournal.app.ui.SoftCard
 import fr.ibdjournal.app.ui.DateFormats
 import fr.ibdjournal.app.ui.StoolCategory
 import fr.ibdjournal.app.ui.WeekBars
@@ -99,7 +99,7 @@ internal fun TrendChart(
     val week = weeks.startingOn(openWeek)
     val onWeek = { span: StoolSpan -> openWeek = span.first.toEpochDays().takeUnless { it == openWeek } }
 
-    BorderedCard {
+    SoftCard {
         Text(
             text = stringResource(R.string.analysis_daily),
             style = MaterialTheme.typography.titleMedium,

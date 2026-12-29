@@ -160,10 +160,6 @@
     <string name="analysis_type">Type %1$d</string>
     <string name="close">Close</string>
 
-    <plurals name="history_month_stools">
-        <item quantity="one">%1$d stool</item>
-        <item quantity="other">%1$d stools</item>
-    </plurals>
     <!-- Beside the number, displayed in large -->
     <plurals name="stools_today">
         <item quantity="one">stool today</item>

@@ -161,11 +161,6 @@
     <string name="analysis_type">Tipo %1$d</string>
     <string name="close">Fechar</string>
 
-    <plurals name="history_month_stools">
-        <item quantity="one">%1$d evacuação</item>
-        <item quantity="many">%1$d evacuações</item>
-        <item quantity="other">%1$d evacuações</item>
-    </plurals>
     <!-- Ao lado do número, exibido em tamanho grande -->
     <plurals name="stools_today" tools:ignore="ImpliedQuantity">
         <item quantity="one">evacuação hoje</item>

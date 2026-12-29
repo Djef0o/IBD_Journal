@@ -25,7 +25,6 @@ import kotlinx.datetime.LocalDate
 @Composable
 fun DayExtrasCard(
     date: LocalDate,
-    modifier: Modifier = Modifier,
     viewModel: ExtraSymptomsViewModel = hiltViewModel(),
 ) {
     val flow = remember(date, viewModel) { viewModel.on(date) }
@@ -39,7 +38,6 @@ fun DayExtrasCard(
         key = "extras-$date",
         title = stringResource(R.string.extra_card_title),
         summary = summary,
-        modifier = modifier,
     ) {
         Text(
             text = stringResource(R.string.extra_card_hint),
