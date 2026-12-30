@@ -1,0 +1,3 @@
+No Histórico, deslize para a esquerda ou para a direita para ver o mês seguinte ou o anterior. As setas continuam funcionando.
+O mês fica visível no topo enquanto você rola a página.
+Corrigido: nos primeiros dias de um mês, os últimos 7 dias do Histórico mostravam vazios os dias do mês anterior. Seus dados não foram afetados.

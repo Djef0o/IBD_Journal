@@ -1,0 +1,3 @@
+In Cronologia, scorri a sinistra o a destra per vedere il mese successivo o precedente. Le frecce funzionano ancora.
+Il mese resta visibile in alto mentre scorri la pagina.
+Corretto: nei primi giorni di un mese, gli ultimi 7 giorni in Cronologia mostravano vuoti i giorni del mese precedente. I tuoi dati non erano interessati.
