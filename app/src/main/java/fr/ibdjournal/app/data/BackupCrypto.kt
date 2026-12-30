@@ -1,5 +1,6 @@
 package fr.ibdjournal.app.data
 
+import fr.ibdjournal.app.security.pbkdf2Key
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
@@ -12,9 +13,7 @@ import java.security.SecureRandom
 import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.CipherOutputStream
-import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
-import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
 /**
@@ -47,7 +46,6 @@ object BackupCrypto {
     val MAGIC_SIZE = MAGIC.size
     private const val SALT_BYTES = 16
     private const val IV_BYTES = 12
-    private const val KEY_BITS = 256
     private const val TAG_BITS = 128
     private const val TAG_BYTES = TAG_BITS / 8
     private const val TRANSFORMATION = "AES/GCM/NoPadding"
@@ -80,7 +78,7 @@ object BackupCrypto {
         val salt = ByteArray(SALT_BYTES).also(random::nextBytes)
         val iv = ByteArray(IV_BYTES).also(random::nextBytes)
         val header = header(MAGIC, iterations, salt, iv)
-        val cipher = cipher(Cipher.ENCRYPT_MODE, key(password, iterations, salt), iv, header)
+        val cipher = cipher(Cipher.ENCRYPT_MODE, pbkdf2Key(password, salt, iterations), iv, header)
         output.write(header)
         return CipherOutputStream(output, cipher)
     }
@@ -97,7 +95,7 @@ object BackupCrypto {
             val salt = ByteArray(SALT_BYTES).also(data::readFully)
             val iv = ByteArray(IV_BYTES).also(data::readFully)
             val header = header(MAGIC, iterations, salt, iv)
-            val cipher = cipher(Cipher.DECRYPT_MODE, key(password, iterations, salt), iv, header)
+            val cipher = cipher(Cipher.DECRYPT_MODE, pbkdf2Key(password, salt, iterations), iv, header)
             // GCM only releases the plaintext after verifying the tag: reading it fully is mandatory.
             return cipher.doFinal(data.readBytes())
         } catch (e: EOFException) {
@@ -115,7 +113,7 @@ object BackupCrypto {
     fun encryptChunked(output: OutputStream, password: CharArray, iterations: Int = ITERATIONS): OutputStream {
         val salt = ByteArray(SALT_BYTES).also(random::nextBytes)
         val header = header(CHUNKED_MAGIC, iterations, salt)
-        val key = key(password, iterations, salt)
+        val key = pbkdf2Key(password, salt, iterations)
         output.write(header)
         return ChunkedOutput(output, key, header)
     }
@@ -131,7 +129,7 @@ object BackupCrypto {
         try {
             val iterations = data.readIterations(CHUNKED_MAGIC)
             val salt = ByteArray(SALT_BYTES).also(data::readFully)
-            return ChunkedInput(input, key(password, iterations, salt), header(CHUNKED_MAGIC, iterations, salt))
+            return ChunkedInput(input, pbkdf2Key(password, salt, iterations), header(CHUNKED_MAGIC, iterations, salt))
         } catch (e: EOFException) {
             throw InvalidBackupException("Truncated header")
         }
@@ -153,20 +151,6 @@ object BackupCrypto {
             parts.forEach(::write)
         }
         return bytes.toByteArray()
-    }
-
-    private fun key(password: CharArray, iterations: Int, salt: ByteArray): SecretKeySpec {
-        val spec = PBEKeySpec(password, salt, iterations, KEY_BITS)
-        val keyBytes = try {
-            SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
-        } finally {
-            spec.clearPassword()
-        }
-        return try {
-            SecretKeySpec(keyBytes, "AES")
-        } finally {
-            keyBytes.fill(0)
-        }
     }
 
     private fun cipher(mode: Int, key: SecretKeySpec, iv: ByteArray, header: ByteArray): Cipher =

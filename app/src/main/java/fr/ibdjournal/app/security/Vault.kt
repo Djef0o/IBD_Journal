@@ -9,9 +9,7 @@ import java.security.SecureRandom
 import java.util.Base64
 import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
-import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
-import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -218,13 +216,13 @@ class Vault @Inject constructor(
 
     private fun VaultFile.withPin(pin: String, databaseKey: ByteArray): VaultFile {
         val newSalt = salt()
-        val inner = aesGcm(Cipher.ENCRYPT_MODE, pinKey(pin, newSalt, ITERATIONS), null, databaseKey)
+        val inner = aesGcm(Cipher.ENCRYPT_MODE, pbkdf2Key(pin.toCharArray(), newSalt, ITERATIONS), null, databaseKey)
         return copy(salt = encode(newSalt), iterations = ITERATIONS, pinWrapped = encode(KeystoreBox.seal(inner)))
     }
 
     private fun unwrap(vault: VaultFile, pin: String): ByteArray {
         val inner = KeystoreBox.open(decode(vault.pinWrapped))
-        return aesGcm(Cipher.DECRYPT_MODE, pinKey(pin, decode(vault.salt), vault.iterations), inner, null)
+        return aesGcm(Cipher.DECRYPT_MODE, pbkdf2Key(pin.toCharArray(), decode(vault.salt), vault.iterations), inner, null)
     }
 
     /** Encrypts [plain] (IV + ciphertext), or decrypts [sealed]. */
@@ -238,16 +236,6 @@ class Vault @Inject constructor(
             val input = checkNotNull(sealed)
             cipher.init(mode, key, GCMParameterSpec(TAG_BITS, input, 0, IV_BYTES))
             cipher.doFinal(input, IV_BYTES, input.size - IV_BYTES)
-        }
-    }
-
-    private fun pinKey(pin: String, salt: ByteArray, iterations: Int): SecretKeySpec {
-        val spec = PBEKeySpec(pin.toCharArray(), salt, iterations, KEY_BYTES * 8)
-        try {
-            val bytes = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
-            return SecretKeySpec(bytes, "AES")
-        } finally {
-            spec.clearPassword()
         }
     }
 
