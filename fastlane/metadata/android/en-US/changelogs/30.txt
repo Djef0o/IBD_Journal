@@ -1,0 +1,3 @@
+In History, swipe left or right to see the next or previous month. The arrows still work.
+The month stays visible at the top while you scroll.
+Fixed: in the first days of a month, the last 7 days in History showed the days of the previous month as empty. Your entries were not affected.

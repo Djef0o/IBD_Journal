@@ -1,0 +1,3 @@
+En Historial, desliza a la izquierda o a la derecha para ver el mes siguiente o el anterior. Las flechas siguen funcionando.
+El mes sigue visible arriba al desplazarte por la página.
+Corregido: en los primeros días de un mes, los últimos 7 días del Historial mostraban vacíos los días del mes anterior. Tus datos no se vieron afectados.

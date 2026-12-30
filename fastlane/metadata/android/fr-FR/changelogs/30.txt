@@ -1,0 +1,3 @@
+Dans Historique, glissez vers la gauche ou la droite pour voir le mois suivant ou précédent. Les flèches fonctionnent toujours.
+Le mois reste visible en haut quand vous faites défiler la page.
+Corrigé : dans les premiers jours d’un mois, les 7 derniers jours d’Historique affichaient comme vides les jours du mois précédent. Vos données n’étaient pas touchées.
