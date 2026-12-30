@@ -1,0 +1,3 @@
+Your journal opens faster after the PIN: the wait is about half as long in our tests. The protection is exactly the same.
+Encrypted backups also start faster, for exports and imports.
+Your PIN, your journal and your existing backups do not change.

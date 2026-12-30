@@ -1,0 +1,3 @@
+Il tuo diario si apre più in fretta dopo il PIN: nelle nostre prove l'attesa è circa la metà. La protezione è esattamente la stessa.
+Anche i backup cifrati partono più in fretta, sia in esportazione sia in importazione.
+Il tuo PIN, il tuo diario e i backup esistenti non cambiano.

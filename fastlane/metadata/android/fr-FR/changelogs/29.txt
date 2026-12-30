@@ -1,0 +1,3 @@
+Votre journal s’ouvre plus vite après le code PIN : l’attente est environ deux fois plus courte dans nos essais. La protection est exactement la même.
+Les sauvegardes chiffrées démarrent aussi plus vite, à l’export comme à l’import.
+Votre code PIN, votre journal et vos sauvegardes existantes ne changent pas.
