@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -14,9 +15,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,8 +34,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,103 +66,135 @@ import fr.ibdjournal.app.ui.calendar.BristolIcon
 import fr.ibdjournal.app.ui.formatDecimal
 import fr.ibdjournal.app.ui.theme.bristolColor
 import fr.ibdjournal.app.domain.today
+import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
 import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.monthsUntil
 import kotlinx.datetime.onDay
+import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 
+/** The pages are the months from January 1970 through the end of the century. */
+private val FIRST_MONTH = YearMonth(1970, 1)
+private val MONTH_PAGES = FIRST_MONTH.monthsUntil(YearMonth(2100, 1))
+
+private fun YearMonth.toPage(): Int = FIRST_MONTH.monthsUntil(this).coerceIn(0, MONTH_PAGES - 1)
+
+private fun monthOf(page: Int): YearMonth = FIRST_MONTH.plus(page, DateTimeUnit.MONTH)
+
+/** Calendar and figures of a month. A swipe or the arrows change the month. */
 @Composable
 fun HistoryScreen(
     onOpenDay: (LocalDate) -> Unit,
     viewModel: HistoryViewModel = hiltViewModel(),
 ) {
-    val state = viewModel.uiState.collectAsStateWithLifecycle().value
-    if (state == null) {
-        ScreenHeader(
-            title = stringResource(R.string.history_title),
-            overline = DateFormats.monthYear(today().yearMonth),
-        )
-        return
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val pager = rememberPagerState(initialPage = today().yearMonth.toPage()) { MONTH_PAGES }
+    val scope = rememberCoroutineScope()
+
+    // From halfway through a swipe: the months around the new one load before it ends.
+    LaunchedEffect(pager, viewModel) {
+        snapshotFlow { pager.currentPage }.collect { viewModel.showMonth(monthOf(it)) }
     }
 
-    HistoryContent(
-        state = state,
-        onPreviousMonth = viewModel::previousMonth,
-        onNextMonth = viewModel::nextMonth,
-        onOpenDay = onOpenDay,
-    )
-}
-
-@Composable
-fun HistoryContent(
-    state: HistoryUiState,
-    onPreviousMonth: () -> Unit,
-    onNextMonth: () -> Unit,
-    onOpenDay: (LocalDate) -> Unit,
-) {
-    val monthLabel = DateFormats.monthYear(state.month)
-
-    val monthStools = state.stoolsByDay.values.flatten()
-    val average = monthStools.filter { it.isRealStool }.map { it.bristolType }.average().takeIf { !it.isNaN() }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 28.dp),
-    ) {
-        ScreenHeader(title = stringResource(R.string.history_title), overline = monthLabel)
-
-        Column(
-            modifier = Modifier.padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            val count = monthStools.count { it.isRealStool }
-            BigFigure(
-                value = count.toString(),
-                label = pluralStringResource(R.plurals.stools_label, count),
-                details = listOfNotNull(
-                    if (state.month == today().yearMonth) stringResource(R.string.history_month) else monthLabel,
-                    average?.let { stringResource(R.string.history_avg, formatDecimal(it)) },
-                    // Lines only break between the two.
-                ).joinToString(" · ") { it.replace(' ', '\u00A0') },
-            )
-
-            MonthCard(
-                state = state,
-                onPreviousMonth = onPreviousMonth,
-                onNextMonth = onNextMonth,
-                onOpenDay = onOpenDay,
-            )
-
-            if (state.month == today().yearMonth && monthStools.isNotEmpty()) {
-                SoftCard {
-                    Text(
-                        text = stringResource(R.string.history_chart_caption),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    WeekBars(stoolsByDay = state.stoolsByDay, today = today(), onOpenDay = onOpenDay)
+    Column(Modifier.fillMaxSize()) {
+        ScreenHeader(
+            title = stringResource(R.string.history_title),
+            overline = DateFormats.monthYear(monthOf(pager.currentPage)),
+        )
+        BoxWithConstraints(Modifier.weight(1f)) {
+            val visibleHeight = maxHeight
+            // Around the pages: the calendar stays at the same height from one month to the next.
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                HorizontalPager(
+                    state = pager,
+                    // Swipes also work below a short month.
+                    modifier = Modifier.fillMaxWidth().heightIn(min = visibleHeight),
+                    verticalAlignment = Alignment.Top,
+                ) { page ->
+                    val month = monthOf(page)
+                    // Blank rather than a month that looks empty.
+                    if (state.loadedMonths?.contains(month) == true) {
+                        MonthContent(
+                            month = month,
+                            state = state,
+                            // Without animation: a tap on a moving page would only stop it.
+                            onPreviousMonth = { scope.launch { pager.scrollToPage(pager.currentPage - 1) } },
+                            onNextMonth = { scope.launch { pager.scrollToPage(pager.currentPage + 1) } },
+                            onOpenDay = onOpenDay,
+                        )
+                    }
                 }
             }
-
-            RecentDays(
-                stoolsByDay = state.stoolsByDay,
-                onOpenDay = onOpenDay,
-            )
         }
     }
 }
 
 @Composable
-private fun MonthCard(
+private fun MonthContent(
+    month: YearMonth,
     state: HistoryUiState,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onOpenDay: (LocalDate) -> Unit,
 ) {
-    val month = state.month
+    val stoolsByDay = remember(state.stoolsByDay, month) { state.stoolsByDay.filterKeys { it.yearMonth == month } }
+    val realStools = remember(stoolsByDay) { stoolsByDay.values.flatten().filter { it.isRealStool } }
+    val isCurrentMonth = month == today().yearMonth
+
+    Column(
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        val average = if (realStools.isEmpty()) null else realStools.map { it.bristolType }.average()
+        BigFigure(
+            value = realStools.size.toString(),
+            label = pluralStringResource(R.plurals.stools_label, realStools.size),
+            details = listOfNotNull(
+                if (isCurrentMonth) stringResource(R.string.history_month) else DateFormats.monthYear(month),
+                average?.let { stringResource(R.string.history_avg, formatDecimal(it)) },
+                // Lines only break between the two.
+            ).joinToString(" · ") { it.replace(' ', '\u00A0') },
+        )
+
+        MonthCard(
+            month = month,
+            state = state,
+            onPreviousMonth = onPreviousMonth,
+            onNextMonth = onNextMonth,
+            onOpenDay = onOpenDay,
+        )
+
+        if (isCurrentMonth && stoolsByDay.isNotEmpty()) {
+            SoftCard {
+                Text(
+                    text = stringResource(R.string.history_chart_caption),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
+                // All the stools read: these days can start in the previous month.
+                WeekBars(stoolsByDay = state.stoolsByDay, today = today(), onOpenDay = onOpenDay)
+            }
+        }
+
+        RecentDays(
+            stoolsByDay = stoolsByDay,
+            onOpenDay = onOpenDay,
+        )
+    }
+}
+
+@Composable
+private fun MonthCard(
+    month: YearMonth,
+    state: HistoryUiState,
+    onPreviousMonth: () -> Unit,
+    onNextMonth: () -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
+) {
     val firstDay = month.firstDay
     val leading = firstDay.dayOfWeek.isoDayNumber - 1
     val totalCells = leading + month.numberOfDays
