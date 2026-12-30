@@ -1,0 +1,3 @@
+Seu diário abre mais rápido depois do PIN: nos nossos testes, a espera é cerca de metade. A proteção é exatamente a mesma.
+Os backups criptografados também começam mais rápido, ao exportar e ao importar.
+Seu PIN, seu diário e seus backups existentes não mudam.

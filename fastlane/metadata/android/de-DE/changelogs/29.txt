@@ -1,0 +1,3 @@
+Dein Tagebuch öffnet sich nach der PIN schneller: In unseren Tests ist die Wartezeit etwa halb so lang. Der Schutz ist genau derselbe.
+Auch verschlüsselte Sicherungen starten schneller, beim Export wie beim Import.
+Deine PIN, dein Tagebuch und deine vorhandenen Sicherungen bleiben unverändert.
