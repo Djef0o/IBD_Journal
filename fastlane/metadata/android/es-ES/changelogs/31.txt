@@ -1,0 +1,4 @@
+Tratamientos: indica las dosis por caja. Con 2 inyecciones por caja, el aviso de pedido llega una vez por caja, no antes de cada inyección.
+Este aviso llega ahora a las 10:00, 7 días antes. La hora y los días se cambian en los ajustes avanzados de cada tratamiento.
+Un tratamiento nuevo se prevé a las 18:30. Los tuyos conservan su hora.
+Corregido: unas pocas inyecciones, suficientes para semanas, aparecían como existencias bajas.

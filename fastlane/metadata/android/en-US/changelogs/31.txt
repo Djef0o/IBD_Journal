@@ -1,0 +1,4 @@
+Treatments: enter the number of doses per box. With 2 injections per box, the order reminder comes once per box, not before each injection.
+This reminder now comes at 10:00, 7 days ahead. Change the time and the days in the advanced settings of each treatment.
+A new treatment is planned at 18:30. Yours keep their time.
+Fixed: a few injections in stock, enough for weeks, were shown as running low.

@@ -1,0 +1,4 @@
+Terapie: indica le dosi per confezione. Con 2 iniezioni per confezione, l'avviso di ordine arriva una volta per confezione, non prima di ogni iniezione.
+L'avviso ora arriva alle 10:00, 7 giorni prima. Ora e giorni si cambiano nelle impostazioni avanzate di ogni terapia.
+Una nuova terapia è prevista alle 18:30. Le tue mantengono la loro ora.
+Corretto: poche iniezioni in scorta, sufficienti per settimane, risultavano scorta bassa.

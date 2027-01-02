@@ -1,0 +1,4 @@
+Tratamentos: informe as doses por caixa. Com 2 injeções por caixa, o aviso de pedido chega uma vez por caixa, não antes de cada injeção.
+Esse aviso agora chega às 10:00, 7 dias antes. A hora e os dias são alterados nas configurações avançadas de cada tratamento.
+Um tratamento novo é previsto para as 18:30. Os seus mantêm a hora.
+Corrigido: poucas injeções em estoque, suficientes para semanas, apareciam como estoque baixo.
