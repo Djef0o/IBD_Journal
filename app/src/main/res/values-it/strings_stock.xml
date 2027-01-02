@@ -2,6 +2,7 @@
 <resources>
     <string name="stock_field">Assunzioni in scorta (facoltativo)</string>
     <string name="stock_field_hint">Scalato a ogni assunzione confermata. Modificalo quando ritiri una nuova confezione.</string>
+    <string name="stock_add_box">Aggiungi una confezione (+%1$d)</string>
     <string name="stock_low_field">Avvisami quando ne restano</string>
     <string name="stock_low_hint">Predefinito: 7.</string>
     <string name="stock_channel">Scorta bassa</string>

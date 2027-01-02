@@ -83,6 +83,10 @@
     <!-- Bestellerinnerung -->
     <string name="refill_alert_label">%1$d Tage vorher zum Bestellen erinnern</string>
     <string name="refill_hint_dose">Die Erinnerung kommt %1$d Tage vor jeder Einnahme.</string>
+    <string name="refill_hint_box">Die Erinnerung kommt %1$d Tage vor der ersten Dosis jeder Packung.</string>
+    <string name="refill_hint_counted">Die Erinnerung kommt %1$d Tage vor der ersten Einnahme, für die dein Vorrat nicht mehr reicht.</string>
+    <string name="box_doses">Dosen pro Packung (optional)</string>
+    <string name="box_next">Ich beginne eine neue Packung am</string>
     <string name="refill_stock_end">Vorrat reicht bis</string>
     <string name="refill_hint_stock">Die Erinnerung kommt %1$d Tage vor diesem Datum. Aktualisiere es bei jeder neuen Packung.</string>
     <string name="refill_next">Bestellung: Erinnerung %1$s</string>

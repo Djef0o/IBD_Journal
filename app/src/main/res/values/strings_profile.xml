@@ -83,6 +83,10 @@
     <!-- Order reminder -->
     <string name="refill_alert_label">Remind me %1$d days before to order</string>
     <string name="refill_hint_dose">The alert comes %1$d days before each dose.</string>
+    <string name="refill_hint_box">The alert comes %1$d days before the first dose of each box.</string>
+    <string name="refill_hint_counted">The alert comes %1$d days before the first dose your stock does not cover.</string>
+    <string name="box_doses">Doses per box (optional)</string>
+    <string name="box_next">I start a new box on</string>
     <string name="refill_stock_end">Stock runs out on</string>
     <string name="refill_hint_stock">The alert comes %1$d days before this date. Update it each time you renew your treatment.</string>
     <string name="refill_next">Order: alert %1$s</string>

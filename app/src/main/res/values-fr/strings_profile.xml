@@ -83,6 +83,10 @@
     <!-- Alerte de commande -->
     <string name="refill_alert_label">Me prévenir %1$d jours avant pour commander</string>
     <string name="refill_hint_dose">L\'alerte arrive %1$d jours avant chaque prise.</string>
+    <string name="refill_hint_box">L\'alerte arrive %1$d jours avant la première dose de chaque boîte.</string>
+    <string name="refill_hint_counted">L\'alerte arrive %1$d jours avant la première prise que votre stock ne couvre pas.</string>
+    <string name="box_doses">Doses par boîte (facultatif)</string>
+    <string name="box_next">J\'entame une nouvelle boîte le</string>
     <string name="refill_stock_end">Fin du stock le</string>
     <string name="refill_hint_stock">L\'alerte arrive %1$d jours avant cette date. Mettez-la à jour à chaque renouvellement.</string>
     <string name="refill_next">Commande : alerte %1$s</string>

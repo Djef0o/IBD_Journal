@@ -89,6 +89,77 @@ class RefillAlertTest {
         assertEquals(expected, alerts(weekly, box = 1, inCalendar = true, days = 84))
     }
 
+    /** Every 2 weeks from December 8: also on December 22, January 5 and 19, February 2 and 16. */
+    private val twoPerBox = Medication(
+        id = 1,
+        name = "Vedolizumab",
+        schedule = ReminderSchedule(startDate = LocalDate(2026, 12, 8), repeatEvery = 2, repeatUnit = RepeatUnit.WEEK),
+        refillAlert = true,
+        dosesPerBox = 2,
+    )
+
+    private fun Medication.nextAlerts(from: String, count: Int): List<LocalDateTime> =
+        generateSequence(nextRefillAlert(at(from)), ::nextRefillAlert).take(count).toList()
+
+    @Test
+    fun aBoxOfTwoInjectionsIsOrderedEveryFourWeeks() {
+        assertEquals(
+            listOf(at("2026-12-29T08:00"), at("2027-01-26T08:00"), at("2027-02-23T08:00")),
+            twoPerBox.nextAlerts("2026-12-10T10:00", 3),
+        )
+        // One dose per box: before each dose, as before.
+        assertEquals(
+            listOf(at("2026-12-15T08:00"), at("2026-12-29T08:00"), at("2027-01-12T08:00")),
+            twoPerBox.copy(dosesPerBox = 1).nextAlerts("2026-12-10T10:00", 3),
+        )
+    }
+
+    @Test
+    fun theDoseThatStartsABoxShiftsTheOrders() {
+        val expected = listOf(at("2027-01-12T08:00"), at("2027-02-09T08:00"))
+        assertEquals(expected, twoPerBox.copy(newBoxDate = LocalDate(2027, 1, 19)).nextAlerts("2027-01-02T10:00", 2))
+        // A box started in the past gives the same rhythm.
+        assertEquals(expected, twoPerBox.copy(newBoxDate = LocalDate(2026, 12, 22)).nextAlerts("2027-01-02T10:00", 2))
+        // No dose that day any more, after a change of schedule: back to the first dose.
+        assertEquals(
+            listOf(at("2027-01-26T08:00")),
+            twoPerBox.copy(newBoxDate = LocalDate(2027, 1, 20)).nextAlerts("2027-01-02T10:00", 1),
+        )
+    }
+
+    @Test
+    fun boxesOfMonthlyDosesFollowTheEndOfTheMonth() {
+        // January 31, February 28, March 31, April 30: the second box starts on April 30.
+        val monthly = twoPerBox.copy(
+            schedule = ReminderSchedule(startDate = LocalDate(2026, 1, 31), repeatUnit = RepeatUnit.MONTH),
+            newBoxDate = LocalDate(2026, 2, 28),
+        )
+        assertEquals(listOf(at("2026-04-23T08:00")), monthly.nextAlerts("2026-03-01T10:00", 1))
+    }
+
+    @Test
+    fun theDefaultLowStockOfSpacedDosesIsNotSevenInjections() {
+        val counted = twoPerBox.copy(stockDoses = 4)
+        assertFalse(counted.isLowStock)
+        // The reorder alert already covers the last one.
+        assertFalse(counted.copy(stockDoses = 1).isLowStock)
+        assertFalse(counted.copy(refillAlert = false, stockDoses = 2).isLowStock)
+        assertTrue(counted.copy(refillAlert = false, stockDoses = 1).isLowStock)
+        // A threshold the user chose still applies, and daily treatments keep the default.
+        assertTrue(counted.copy(lowStockDoses = 4).isLowStock)
+        assertTrue(treatment(7).isLowStock)
+        assertFalse(treatment(8).isLowStock)
+    }
+
+    @Test
+    fun theCalendarSeriesFollowsTheBoxes() {
+        val event = twoPerBox.refillEvent()!!
+        assertEquals(at("2026-12-01T08:00"), event.start)
+        assertEquals(4, event.repeatEvery)
+        assertEquals(RepeatUnit.WEEK, event.repeatUnit)
+        assertEquals(at("2027-01-12T08:00"), twoPerBox.copy(newBoxDate = LocalDate(2027, 1, 19)).refillEvent()!!.start)
+    }
+
     /**
      * Lives [days] days from November 1 the way the app does: the alert rings at the dose hour, the
      * dose is confirmed 5 minutes later, a box is bought once none or two are left, and the app

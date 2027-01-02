@@ -2,6 +2,7 @@
 <resources>
     <string name="stock_field">Doses em estoque (opcional)</string>
     <string name="stock_field_hint">Descontado a cada dose confirmada. Altere quando pegar uma caixa nova.</string>
+    <string name="stock_add_box">Adicionar uma caixa (+%1$d)</string>
     <string name="stock_low_field">Avise-me quando restarem</string>
     <string name="stock_low_hint">Padrão: 7.</string>
     <string name="stock_channel">Estoque baixo</string>

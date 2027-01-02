@@ -87,6 +87,10 @@
     <!-- Avviso di ordine -->
     <string name="refill_alert_label">Avvisami %1$d giorni prima per ordinare</string>
     <string name="refill_hint_dose">L\'avviso arriva %1$d giorni prima di ogni assunzione.</string>
+    <string name="refill_hint_box">L\'avviso arriva %1$d giorni prima della prima dose di ogni confezione.</string>
+    <string name="refill_hint_counted">L\'avviso arriva %1$d giorni prima della prima assunzione che la tua scorta non copre.</string>
+    <string name="box_doses">Dosi per confezione (facoltativo)</string>
+    <string name="box_next">Inizio una nuova confezione il</string>
     <string name="refill_stock_end">Fine della scorta</string>
     <string name="refill_hint_stock">L\'avviso arriva %1$d giorni prima di questa data. Aggiornala a ogni rinnovo.</string>
     <string name="refill_next">Ordine: avviso %1$s</string>

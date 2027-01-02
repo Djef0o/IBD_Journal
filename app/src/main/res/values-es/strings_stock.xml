@@ -2,6 +2,7 @@
 <resources>
     <string name="stock_field">Tomas en reserva (opcional)</string>
     <string name="stock_field_hint">Se descuenta cada vez que confirmas una toma. Cámbialo cuando recojas una caja nueva.</string>
+    <string name="stock_add_box">Añadir una caja (+%1$d)</string>
     <string name="stock_low_field">Avísame cuando queden</string>
     <string name="stock_low_hint">Por defecto: 7.</string>
     <string name="stock_channel">Reserva baja</string>

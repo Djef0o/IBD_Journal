@@ -26,7 +26,7 @@ import androidx.room.RoomDatabaseConstructor
         AppointmentEntity::class,
         WellbeingEntity::class,
     ],
-    version = 15,
+    version = 16,
     exportSchema = false,
 )
 @ConstructedBy(AppDatabaseConstructor::class)

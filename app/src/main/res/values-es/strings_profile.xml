@@ -87,6 +87,10 @@
     <!-- Aviso de pedido -->
     <string name="refill_alert_label">Avisarme %1$d días antes para pedirlo</string>
     <string name="refill_hint_dose">El aviso llega %1$d días antes de cada toma.</string>
+    <string name="refill_hint_box">El aviso llega %1$d días antes de la primera dosis de cada caja.</string>
+    <string name="refill_hint_counted">El aviso llega %1$d días antes de la primera toma que tus existencias no cubren.</string>
+    <string name="box_doses">Dosis por caja (opcional)</string>
+    <string name="box_next">Empiezo una caja nueva el</string>
     <string name="refill_stock_end">Fin de las existencias</string>
     <string name="refill_hint_stock">El aviso llega %1$d días antes de esta fecha. Actualízala cada vez que renueves el tratamiento.</string>
     <string name="refill_next">Pedido: aviso %1$s</string>

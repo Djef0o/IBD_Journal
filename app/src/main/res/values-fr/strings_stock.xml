@@ -2,6 +2,7 @@
 <resources>
     <string name="stock_field">Prises en stock (facultatif)</string>
     <string name="stock_field_hint">Décompté à chaque prise confirmée. Modifiez-le quand vous récupérez une nouvelle boîte.</string>
+    <string name="stock_add_box">Ajouter une boîte (+%1$d)</string>
     <string name="stock_low_field">Me prévenir quand il en reste</string>
     <string name="stock_low_hint">Par défaut : 7.</string>
     <string name="stock_channel">Stock bas</string>
