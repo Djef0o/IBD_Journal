@@ -7,6 +7,7 @@ import fr.ibdjournal.app.domain.RefillAlert
 import fr.ibdjournal.app.domain.refillAlertAt
 import fr.ibdjournal.app.domain.refillAlertGiven
 import fr.ibdjournal.app.domain.refillEvent
+import fr.ibdjournal.app.domain.stockOutAtAlert
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -20,13 +21,14 @@ import kotlinx.datetime.plus
 
 class RefillAlertTest {
 
-    /** At 08:00 since November 1, every day unless said otherwise. */
+    /** At 08:00 since November 1, every day unless said otherwise; the alert at the dose hour too. */
     private fun treatment(stock: Int?, every: Int = 1, unit: RepeatUnit = RepeatUnit.DAY) = Medication(
         id = 1,
         name = "Mesalazine",
         schedule = ReminderSchedule(startDate = LocalDate(2026, 11, 1), repeatEvery = every, repeatUnit = unit),
         refillAlert = true,
         stockDoses = stock,
+        refillHour = 8,
     )
 
     private fun at(text: String) = LocalDateTime.parse(text)
@@ -47,7 +49,7 @@ class RefillAlertTest {
     }
 
     @Test
-    fun aStockEnteredLateAlertsAtTheNextDoseHour() {
+    fun aStockEnteredLateAlertsAtTheNextAlertHour() {
         assertEquals(at("2026-11-21T08:00"), treatment(3).refillAlertAt(null, at("2026-11-20T10:00")))
         assertEquals(at("2026-11-20T08:00"), treatment(3).refillAlertAt(null, at("2026-11-20T06:00")))
         assertNull(treatment(3).copy(refillAlert = false).refillAlertAt(null, at("2026-11-20T10:00")))
@@ -89,6 +91,44 @@ class RefillAlertTest {
         assertEquals(expected, alerts(weekly, box = 1, inCalendar = true, days = 84))
     }
 
+    @Test
+    fun theAlertHourDoesNotChangeTheNumberOfAlerts() {
+        for (inCalendar in listOf(false, true)) {
+            // At 10:00 the dose of the day is taken, at 06:00 it is not.
+            assertEquals(listOf(6, 6, 6), alerts(treatment(30).copy(refillHour = 10), box = 30, inCalendar))
+            assertEquals(listOf(7, 7, 7), alerts(treatment(30).copy(refillHour = 6), box = 30, inCalendar))
+            val weekly = treatment(1, every = 1, unit = RepeatUnit.WEEK).copy(refillHour = 10)
+            assertEquals(List(12) { 0 }, alerts(weekly, box = 1, inCalendar, days = 84))
+        }
+    }
+
+    @Test
+    fun theAlertNamesTheSameMissingDoseWhetherTodaysIsTakenOrNot() {
+        // Alert on the 21st at 10:00 for the 28th: 7 left before today's dose, 6 after.
+        val alert = at("2026-11-21T10:00")
+        assertEquals(at("2026-11-28T08:00"), treatment(7).stockOutAtAlert(alert))
+        assertEquals(at("2026-11-28T08:00"), treatment(6).stockOutAtAlert(alert))
+        // Entered late: counted from now.
+        assertEquals(at("2026-11-24T08:00"), treatment(2).stockOutAtAlert(alert))
+        assertNull(treatment(null).stockOutAtAlert(alert))
+    }
+
+    @Test
+    fun ordersAreRemindedAtTenUnlessChosenOtherwise() {
+        // Injection in the evening: the order does not have to wait for it.
+        val evening = twoPerBox.copy(schedule = twoPerBox.schedule.copy(hour = 19), refillHour = 10)
+        assertEquals(
+            listOf(at("2026-12-29T10:00"), at("2027-01-26T10:00")),
+            evening.nextAlerts("2026-12-10T10:00", 2),
+        )
+        // The day of the alert, before and after its time.
+        assertEquals(listOf(at("2026-12-29T10:00")), evening.nextAlerts("2026-12-29T09:59", 1))
+        assertEquals(listOf(at("2027-01-26T10:00")), evening.nextAlerts("2026-12-29T10:00", 1))
+        assertEquals(at("2026-12-01T10:00"), evening.refillEvent()!!.start)
+        assertEquals(at("2026-12-01T17:30"), evening.copy(refillHour = 17, refillMinute = 30).refillEvent()!!.start)
+        assertEquals(10, Medication(name = "", schedule = evening.schedule).refillHour)
+    }
+
     /** Every 2 weeks from December 8: also on December 22, January 5 and 19, February 2 and 16. */
     private val twoPerBox = Medication(
         id = 1,
@@ -96,6 +136,7 @@ class RefillAlertTest {
         schedule = ReminderSchedule(startDate = LocalDate(2026, 12, 8), repeatEvery = 2, repeatUnit = RepeatUnit.WEEK),
         refillAlert = true,
         dosesPerBox = 2,
+        refillHour = 8,
     )
 
     private fun Medication.nextAlerts(from: String, count: Int): List<LocalDateTime> =
@@ -185,8 +226,8 @@ class RefillAlertTest {
     }
 
     /**
-     * Lives [days] days from November 1 the way the app does: the alert rings at the dose hour, the
-     * dose is confirmed 5 minutes later, a box is bought once none or two are left, and the app
+     * Lives [days] days from November 1 the way the app does: the alert rings at its hour, the dose
+     * is confirmed at 08:05, a box is bought once none or two are left, and the app
      * plans again after each change as well as every evening. Returns the intakes left at each alert.
      */
     private fun alerts(start: Medication, box: Int, inCalendar: Boolean, days: Int = 85): List<Int> {
@@ -210,16 +251,19 @@ class RefillAlertTest {
         plan(start.schedule.startDate.atTime(6, 0))
         for (day in 0 until days) {
             val date = start.schedule.startDate.plus(day, DateTimeUnit.DAY)
-            val hour = date.atTime(8, 0)
-            if (planned == hour) {
+            val alertHour = date.atTime(start.refillHour, 0)
+            fun ring() {
+                if (planned != alertHour) return
                 alerts += medication.stockDoses!!
-                if (!inCalendar) last = RefillAlert(medication.stockDoses!!, hour)
+                if (!inCalendar) last = RefillAlert(medication.stockDoses!!, alertHour)
                 planned = null
             }
-            if (medication.schedule.nextOccurrence(date.atTime(7, 59)) == hour) {
+            if (start.refillHour <= 8) ring()
+            if (medication.schedule.nextOccurrence(date.atTime(7, 59)) == date.atTime(8, 0)) {
                 medication = medication.copy(stockDoses = medication.stockDoses!! - 1)
                 plan(date.atTime(8, 5))
             }
+            if (start.refillHour > 8) ring()
             if (medication.stockDoses!! <= (if (box > 2) 2 else 0)) {
                 medication = medication.copy(stockDoses = medication.stockDoses!! + box)
                 plan(date.atTime(18, 0))

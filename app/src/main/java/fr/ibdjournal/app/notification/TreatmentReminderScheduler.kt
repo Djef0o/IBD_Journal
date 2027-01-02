@@ -31,6 +31,7 @@ import fr.ibdjournal.app.domain.refillAlertAt
 import fr.ibdjournal.app.domain.refillAlertGiven
 import fr.ibdjournal.app.domain.reminderAt
 import fr.ibdjournal.app.domain.steps
+import fr.ibdjournal.app.domain.stockOutAtAlert
 import fr.ibdjournal.app.domain.localDateTimeAt
 import fr.ibdjournal.app.domain.now
 import fr.ibdjournal.app.domain.occurrencesBetween
@@ -555,8 +556,7 @@ class TreatmentReminderScheduler @Inject constructor(
     /** "Remember to reorder": before the stock runs out at the posology, before the next intake or before the entered end date. */
     private fun showRefill(medication: Medication, after: LocalDateTime) {
         val texts = context.inAppLanguage()
-        // From the start of the day: at the dose hour, today's dose is still to be taken.
-        val text = medication.stockOutAt(after.date.atTime(0, 0))?.let { end ->
+        val text = medication.stockOutAtAlert(after)?.let { end ->
             texts.getString(R.string.refill_reminder_text_stock, medication.name, DateFormats.weekdayDayMonth(end.date, texts.textLocale))
         } ?: when (medication.refillBasis) {
             // The dose to order for, which is not the next one when the alert comes long before.

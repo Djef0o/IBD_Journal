@@ -83,17 +83,20 @@
     <!-- Alerte de commande -->
     <string name="refill_alert_label">Me rappeler de commander</string>
     <plurals name="refill_lead">
-        <item quantity="one">%1$d jour avant</item>
-        <item quantity="many">%1$d jours avant</item>
-        <item quantity="other">%1$d jours avant</item>
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
+        <item quantity="other">%1$d jours</item>
     </plurals>
-    <string name="refill_hint_dose">Compté avant chaque prise.</string>
-    <string name="refill_hint_box">Compté avant la première dose de chaque boîte.</string>
-    <string name="refill_hint_counted">Compté avant la première prise que votre stock ne couvre pas.</string>
+    <string name="refill_hint_dose">L\'alerte arrive %1$s avant chaque prise.</string>
+    <string name="refill_hint_box">L\'alerte arrive %1$s avant la première dose de chaque boîte.</string>
+    <string name="refill_hint_counted">L\'alerte arrive %1$s avant la première prise que votre stock ne couvre pas.</string>
+    <string name="refill_advanced">Paramètres avancés</string>
+    <string name="refill_lead_label">Jours d\'avance</string>
+    <string name="refill_time">Heure de l\'alerte</string>
     <string name="box_doses">Doses par boîte (facultatif)</string>
     <string name="box_next">J\'entame une nouvelle boîte le</string>
     <string name="refill_stock_end">Fin du stock le</string>
-    <string name="refill_hint_stock">Compté avant cette date. Mettez-la à jour à chaque renouvellement.</string>
+    <string name="refill_hint_stock">L\'alerte arrive %1$s avant cette date. Mettez-la à jour à chaque renouvellement.</string>
     <string name="refill_next">Commande : alerte %1$s</string>
     <string name="refill_reminder_title">Pensez à commander votre traitement</string>
     <string name="refill_reminder_text_dose">%1$s : pour la prise du %2$s</string>

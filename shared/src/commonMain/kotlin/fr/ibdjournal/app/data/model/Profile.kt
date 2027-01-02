@@ -70,6 +70,9 @@ data class ReminderSchedule(
 /** Lead time of the "remember to reorder" alert, in days, unless the user chooses otherwise. */
 const val DEFAULT_REFILL_LEAD_DAYS = 7
 
+/** Hour of that alert unless the user chooses otherwise: pharmacies are open, unlike at many dose hours. */
+const val DEFAULT_REFILL_HOUR = 10
+
 private const val DAYS_PER_WEEK = 7
 
 /** Intakes left at which the low-stock notification fires, unless the user chooses otherwise. */
@@ -86,7 +89,7 @@ enum class RefillBasis {
 
 /**
  * Tracked treatment, from the standard list or freely entered. [refillAlert] enables
- * the reorder alert, [refillLeadDays] days ahead; [stockEndDate] is only used in [RefillBasis.STOCK_END] mode. [stockDoses]:
+ * the reorder alert, [refillLeadDays] days ahead at [refillHour]:[refillMinute]; [stockEndDate] is only used in [RefillBasis.STOCK_END] mode. [stockDoses]:
  * intakes left, counted down as doses are confirmed taken (null: not counted); the low-stock
  * notification fires when it reaches [lowStockDoses]. [newBoxDate]: day of a dose that starts a box
  * of [dosesPerBox]; when null or no longer a dose day, the first dose does.
@@ -104,6 +107,8 @@ data class Medication(
     val dosesPerBox: Int = 1,
     val newBoxDate: LocalDate? = null,
     val refillLeadDays: Int = DEFAULT_REFILL_LEAD_DAYS,
+    val refillHour: Int = DEFAULT_REFILL_HOUR,
+    val refillMinute: Int = 0,
 ) {
     /** Intakes a week or more apart: [DEFAULT_LOW_STOCK_DOSES], a week of daily ones, would last for months. */
     val hasSpacedDoses: Boolean get() = daysPerDose?.let { it >= DAYS_PER_WEEK } == true
@@ -156,23 +161,22 @@ data class Medication(
             ?: RefillBasis.BEFORE_DOSE
 
     /**
-     * Next reorder alert strictly after [after], at the dose time, or null.
+     * Next reorder alert strictly after [after], at [refillHour]:[refillMinute], or null.
      * Counted stock wins: the alert lands [refillLeadDays] days before the first intake it does
-     * not cover. Without a counted stock: before a dose that starts a box (it must fall more than
-     * [refillLeadDays] days after [after]), or before the entered stock end date.
+     * not cover. Without a counted stock: before a dose that starts a box, or before the entered
+     * stock end date.
      */
     fun nextRefillAlert(after: LocalDateTime): LocalDateTime? {
         if (!refillAlert) return null
         val lead = DatePeriod(days = refillLeadDays)
-        val alert = stockOutAt(after)?.let { it.date.minus(lead).atTime(it.time) }
+        val needed = stockOutAt(after)?.date
             ?: when (refillBasis) {
-                RefillBasis.BEFORE_DOSE -> {
-                    val dose = nextBoxDose(after.date.plus(lead).atTime(after.time)) ?: return null
-                    dose.date.minus(lead).atTime(dose.time)
-                }
-                RefillBasis.STOCK_END -> stockEndDate?.minus(lead)?.atTime(schedule.hour, schedule.minute)
+                // As if the doses were at the alert time: the first one whose alert is still to come.
+                RefillBasis.BEFORE_DOSE -> copy(schedule = schedule.copy(hour = refillHour, minute = refillMinute))
+                    .nextBoxDose(after.date.plus(lead).atTime(after.time))?.date
+                RefillBasis.STOCK_END -> stockEndDate
             }
-        return alert?.takeIf { it > after }
+        return needed?.minus(lead)?.atTime(refillHour, refillMinute)?.takeIf { it > after }
     }
 }
 

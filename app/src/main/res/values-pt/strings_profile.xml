@@ -87,17 +87,20 @@
     <!-- Aviso de pedido -->
     <string name="refill_alert_label">Lembrar-me de pedir</string>
     <plurals name="refill_lead">
-        <item quantity="one">%1$d dia antes</item>
-        <item quantity="many">%1$d dias antes</item>
-        <item quantity="other">%1$d dias antes</item>
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d dias</item>
+        <item quantity="other">%1$d dias</item>
     </plurals>
-    <string name="refill_hint_dose">Contados antes de cada dose.</string>
-    <string name="refill_hint_box">Contados antes da primeira dose de cada caixa.</string>
-    <string name="refill_hint_counted">Contados antes da primeira dose que seu estoque não cobre.</string>
+    <string name="refill_hint_dose">O aviso chega %1$s antes de cada dose.</string>
+    <string name="refill_hint_box">O aviso chega %1$s antes da primeira dose de cada caixa.</string>
+    <string name="refill_hint_counted">O aviso chega %1$s antes da primeira dose que seu estoque não cobre.</string>
+    <string name="refill_advanced">Configurações avançadas</string>
+    <string name="refill_lead_label">Dias de antecedência</string>
+    <string name="refill_time">Hora do aviso</string>
     <string name="box_doses">Doses por caixa (opcional)</string>
     <string name="box_next">Começo uma caixa nova em</string>
     <string name="refill_stock_end">Fim do estoque</string>
-    <string name="refill_hint_stock">Contados antes desta data. Atualize-a a cada renovação.</string>
+    <string name="refill_hint_stock">O aviso chega %1$s antes desta data. Atualize-a a cada renovação.</string>
     <string name="refill_next">Pedido: aviso %1$s</string>
     <string name="refill_reminder_title">Hora de pedir seu tratamento</string>
     <string name="refill_reminder_text_dose">%1$s: para a dose de %2$s</string>

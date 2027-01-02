@@ -83,16 +83,20 @@
     <!-- Order reminder -->
     <string name="refill_alert_label">Remind me to order</string>
     <plurals name="refill_lead">
-        <item quantity="one">%1$d day before</item>
-        <item quantity="other">%1$d days before</item>
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
     </plurals>
-    <string name="refill_hint_dose">Counted back from each dose.</string>
-    <string name="refill_hint_box">Counted back from the first dose of each box.</string>
-    <string name="refill_hint_counted">Counted back from the first dose your stock does not cover.</string>
+    <!-- %1$s: refill_lead -->
+    <string name="refill_hint_dose">The alert comes %1$s before each dose.</string>
+    <string name="refill_hint_box">The alert comes %1$s before the first dose of each box.</string>
+    <string name="refill_hint_counted">The alert comes %1$s before the first dose your stock does not cover.</string>
+    <string name="refill_advanced">Advanced settings</string>
+    <string name="refill_lead_label">Days ahead</string>
+    <string name="refill_time">Alert time</string>
     <string name="box_doses">Doses per box (optional)</string>
     <string name="box_next">I start a new box on</string>
     <string name="refill_stock_end">Stock runs out on</string>
-    <string name="refill_hint_stock">Counted back from this date. Update it each time you renew your treatment.</string>
+    <string name="refill_hint_stock">The alert comes %1$s before this date. Update it each time you renew your treatment.</string>
     <string name="refill_next">Order: alert %1$s</string>
     <string name="refill_reminder_title">Time to order your treatment</string>
     <string name="refill_reminder_text_dose">%1$s: for the dose on %2$s</string>

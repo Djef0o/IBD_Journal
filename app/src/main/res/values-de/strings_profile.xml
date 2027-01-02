@@ -83,16 +83,19 @@
     <!-- Bestellerinnerung -->
     <string name="refill_alert_label">Ans Bestellen erinnern</string>
     <plurals name="refill_lead">
-        <item quantity="one">%1$d Tag vorher</item>
-        <item quantity="other">%1$d Tage vorher</item>
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
     </plurals>
-    <string name="refill_hint_dose">Jeweils vor der Einnahme.</string>
-    <string name="refill_hint_box">Jeweils vor der ersten Dosis einer Packung.</string>
-    <string name="refill_hint_counted">Vor der ersten Einnahme, für die dein Vorrat nicht mehr reicht.</string>
+    <string name="refill_hint_dose">Die Erinnerung kommt %1$s vor jeder Einnahme.</string>
+    <string name="refill_hint_box">Die Erinnerung kommt %1$s vor der ersten Dosis jeder Packung.</string>
+    <string name="refill_hint_counted">Die Erinnerung kommt %1$s vor der ersten Einnahme, für die dein Vorrat nicht mehr reicht.</string>
+    <string name="refill_advanced">Erweiterte Einstellungen</string>
+    <string name="refill_lead_label">Tage im Voraus</string>
+    <string name="refill_time">Uhrzeit der Erinnerung</string>
     <string name="box_doses">Dosen pro Packung (optional)</string>
     <string name="box_next">Ich beginne eine neue Packung am</string>
     <string name="refill_stock_end">Vorrat reicht bis</string>
-    <string name="refill_hint_stock">Vor diesem Datum. Aktualisiere es bei jeder neuen Packung.</string>
+    <string name="refill_hint_stock">Die Erinnerung kommt %1$s vor diesem Datum. Aktualisiere es bei jeder neuen Packung.</string>
     <string name="refill_next">Bestellung: Erinnerung %1$s</string>
     <string name="refill_reminder_title">Zeit, deine Behandlung zu bestellen</string>
     <string name="refill_reminder_text_dose">%1$s: für die Einnahme am %2$s</string>

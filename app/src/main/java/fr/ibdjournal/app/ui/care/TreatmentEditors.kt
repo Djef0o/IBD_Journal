@@ -20,6 +20,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
@@ -57,6 +59,7 @@ import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Checkup
 import fr.ibdjournal.app.data.model.CheckupType
 import fr.ibdjournal.app.data.model.DEFAULT_LOW_STOCK_DOSES
+import fr.ibdjournal.app.data.model.DEFAULT_REFILL_HOUR
 import fr.ibdjournal.app.data.model.DEFAULT_REFILL_LEAD_DAYS
 import fr.ibdjournal.app.data.model.Medication
 import fr.ibdjournal.app.data.model.ReminderSchedule
@@ -116,6 +119,8 @@ fun MedicationEditorSheet(
     }
     var newBoxDate by remember { mutableStateOf(initial?.newBoxDate) }
     var refillLeadDays by remember { mutableStateOf(initial?.refillLeadDays ?: DEFAULT_REFILL_LEAD_DAYS) }
+    var refillHour by remember { mutableStateOf(initial?.refillHour ?: DEFAULT_REFILL_HOUR) }
+    var refillMinute by remember { mutableStateOf(initial?.refillMinute ?: 0) }
     var stockText by remember { mutableStateOf(initial?.stockDoses?.toString().orEmpty()) }
     var lowStockText by remember {
         mutableStateOf(initial?.lowStockDoses?.takeIf { it != DEFAULT_LOW_STOCK_DOSES }?.toString().orEmpty())
@@ -133,6 +138,8 @@ fun MedicationEditorSheet(
         dosesPerBox = boxText.toIntOrNull()?.coerceAtLeast(1) ?: 1,
         newBoxDate = newBoxDate,
         refillLeadDays = refillLeadDays,
+        refillHour = refillHour,
+        refillMinute = refillMinute,
     )
     // In "end of stock" mode, the alert makes no sense without the date.
     val refillIncomplete = refillAlert && draft.refillBasis == RefillBasis.STOCK_END &&
@@ -193,6 +200,7 @@ fun MedicationEditorSheet(
             onStockEnd = { stockEndDate = it },
             onNewBox = { newBoxDate = it },
             onLeadDays = { refillLeadDays = it },
+            onTime = { hour, minute -> refillHour = hour; refillMinute = minute },
         )
         StockEditor(
             stock = stockText,
@@ -225,6 +233,7 @@ private fun RefillEditor(
     onStockEnd: (LocalDate) -> Unit,
     onNewBox: (LocalDate) -> Unit,
     onLeadDays: (Int) -> Unit,
+    onTime: (Int, Int) -> Unit,
 ) {
     var pickDate by remember { mutableStateOf(false) }
 
@@ -242,23 +251,15 @@ private fun RefillEditor(
             )
         }
         if (medication.refillAlert) {
-            val lead = medication.refillLeadDays
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = pluralStringResource(R.plurals.refill_lead, lead, lead),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.weight(1f),
-                )
-                CounterRow(value = lead, range = REFILL_LEAD_RANGE, onChange = onLeadDays)
-            }
+            val lead = pluralStringResource(R.plurals.refill_lead, medication.refillLeadDays, medication.refillLeadDays)
             when (medication.refillBasis) {
                 RefillBasis.BEFORE_DOSE -> when {
-                    medication.hasCountedStock -> Hint(stringResource(R.string.refill_hint_counted))
+                    medication.hasCountedStock -> Hint(stringResource(R.string.refill_hint_counted, lead))
                     medication.dosesPerBox > 1 && medication.schedule.repeatUnit != RepeatUnit.ONCE -> {
                         NewBoxPicker(medication, onNewBox)
-                        Hint(stringResource(R.string.refill_hint_box))
+                        Hint(stringResource(R.string.refill_hint_box, lead))
                     }
-                    else -> Hint(stringResource(R.string.refill_hint_dose))
+                    else -> Hint(stringResource(R.string.refill_hint_dose, lead))
                 }
                 RefillBasis.STOCK_END -> {
                     FieldRow(
@@ -268,10 +269,11 @@ private fun RefillEditor(
                     ) {
                         TextButton(onClick = { pickDate = true }) { Text(stringResource(R.string.modify)) }
                     }
-                    Hint(stringResource(R.string.refill_hint_stock))
+                    Hint(stringResource(R.string.refill_hint_stock, lead))
                 }
             }
             refillStatus(medication, lastAlert)?.let { Hint(it) }
+            RefillAdvanced(medication, onLeadDays, onTime)
         }
     }
 
@@ -281,6 +283,47 @@ private fun RefillEditor(
             maxDate = null,
             onDismiss = { pickDate = false },
             onPick = onStockEnd,
+        )
+    }
+}
+
+/** Folded until asked for: how many days ahead the reorder alert comes, and at what time. */
+@Composable
+private fun RefillAdvanced(medication: Medication, onLeadDays: (Int) -> Unit, onTime: (Int, Int) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    var pickTime by remember { mutableStateOf(false) }
+
+    TextButton(onClick = { expanded = !expanded }) {
+        Text(stringResource(R.string.refill_advanced))
+        Spacer(Modifier.width(4.dp))
+        Icon(
+            if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+            contentDescription = stringResource(if (expanded) R.string.day_card_collapse else R.string.day_card_expand),
+        )
+    }
+    if (expanded) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.refill_lead_label),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+            )
+            CounterRow(value = medication.refillLeadDays, range = REFILL_LEAD_RANGE, onChange = onLeadDays)
+        }
+        FieldRow(
+            label = stringResource(R.string.refill_time),
+            value = DateFormats.time(medication.refillHour, medication.refillMinute),
+        ) {
+            TextButton(onClick = { pickTime = true }) { Text(stringResource(R.string.modify)) }
+        }
+    }
+
+    if (pickTime) {
+        TimePickerDialogFor(
+            hour = medication.refillHour,
+            minute = medication.refillMinute,
+            onDismiss = { pickTime = false },
+            onPick = onTime,
         )
     }
 }

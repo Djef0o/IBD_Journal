@@ -87,17 +87,20 @@
     <!-- Avviso di ordine -->
     <string name="refill_alert_label">Ricordami di ordinare</string>
     <plurals name="refill_lead">
-        <item quantity="one">%1$d giorno prima</item>
-        <item quantity="many">%1$d giorni prima</item>
-        <item quantity="other">%1$d giorni prima</item>
+        <item quantity="one">%1$d giorno</item>
+        <item quantity="many">%1$d giorni</item>
+        <item quantity="other">%1$d giorni</item>
     </plurals>
-    <string name="refill_hint_dose">Contati prima di ogni assunzione.</string>
-    <string name="refill_hint_box">Contati prima della prima dose di ogni confezione.</string>
-    <string name="refill_hint_counted">Contati prima della prima assunzione che la tua scorta non copre.</string>
+    <string name="refill_hint_dose">L\'avviso arriva %1$s prima di ogni assunzione.</string>
+    <string name="refill_hint_box">L\'avviso arriva %1$s prima della prima dose di ogni confezione.</string>
+    <string name="refill_hint_counted">L\'avviso arriva %1$s prima della prima assunzione che la tua scorta non copre.</string>
+    <string name="refill_advanced">Impostazioni avanzate</string>
+    <string name="refill_lead_label">Giorni di anticipo</string>
+    <string name="refill_time">Ora dell\'avviso</string>
     <string name="box_doses">Dosi per confezione (facoltativo)</string>
     <string name="box_next">Inizio una nuova confezione il</string>
     <string name="refill_stock_end">Fine della scorta</string>
-    <string name="refill_hint_stock">Contati prima di questa data. Aggiornala a ogni rinnovo.</string>
+    <string name="refill_hint_stock">L\'avviso arriva %1$s prima di questa data. Aggiornala a ogni rinnovo.</string>
     <string name="refill_next">Ordine: avviso %1$s</string>
     <string name="refill_reminder_title">È ora di ordinare la tua terapia</string>
     <string name="refill_reminder_text_dose">%1$s: per l\'assunzione di %2$s</string>

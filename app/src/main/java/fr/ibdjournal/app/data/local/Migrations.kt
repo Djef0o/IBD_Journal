@@ -216,12 +216,14 @@ object Migrations {
         }
     }
 
-    /** Doses per box of a treatment, the dose that starts one, and the lead time of the reorder alert. */
+    /** Doses per box of a treatment, the dose that starts one, and when the reorder alert comes. */
     val MIGRATION_15_16 = object : Migration(15, 16) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("ALTER TABLE `medications` ADD COLUMN `dosesPerBox` INTEGER NOT NULL DEFAULT 1")
             db.execSQL("ALTER TABLE `medications` ADD COLUMN `newBoxEpochDay` INTEGER")
             db.execSQL("ALTER TABLE `medications` ADD COLUMN `refillLeadDays` INTEGER NOT NULL DEFAULT 7")
+            db.execSQL("ALTER TABLE `medications` ADD COLUMN `refillHour` INTEGER NOT NULL DEFAULT 10")
+            db.execSQL("ALTER TABLE `medications` ADD COLUMN `refillMinute` INTEGER NOT NULL DEFAULT 0")
         }
     }
 

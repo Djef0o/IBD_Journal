@@ -59,9 +59,11 @@ fun Medication.refillEvent(countedAlertAt: LocalDateTime? = null): CalendarEvent
         refillBasis == RefillBasis.BEFORE_DOSE ->
             return schedule.copy(
                 startDate = newBoxDate?.takeIf(schedule::occursOn) ?: schedule.startDate,
+                hour = refillHour,
+                minute = refillMinute,
                 repeatEvery = schedule.repeatEvery.coerceAtLeast(1) * dosesPerBox.coerceAtLeast(1),
             ).event(CalendarEventKind.REFILL, id, shiftDays = refillLeadDays)
-        else -> stockEndDate?.minus(DatePeriod(days = refillLeadDays))?.atTime(schedule.hour, schedule.minute)
+        else -> stockEndDate?.minus(DatePeriod(days = refillLeadDays))?.atTime(refillHour, refillMinute)
     } ?: return null
     return CalendarEventSpec(
         kind = CalendarEventKind.REFILL,
