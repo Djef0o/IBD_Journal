@@ -1,0 +1,4 @@
+Traitements : indiquez le nombre de doses par boîte. Avec 2 injections par boîte, le rappel de commande arrive une fois par boîte, et non avant chaque injection.
+Ce rappel arrive maintenant à 10 h, 7 jours avant. L’heure et le délai se changent dans les paramètres avancés de chaque traitement.
+Un nouveau traitement est prévu à 18 h 30. Les vôtres gardent leur heure.
+Corrigé : quelques injections en stock, assez pour des semaines, étaient signalées comme un stock bas.

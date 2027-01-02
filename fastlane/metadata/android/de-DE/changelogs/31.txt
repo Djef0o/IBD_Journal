@@ -1,0 +1,4 @@
+Behandlungen: Gib die Dosen pro Packung an. Bei 2 Spritzen pro Packung kommt die Bestellerinnerung einmal pro Packung, nicht vor jeder Spritze.
+Sie kommt jetzt um 10:00 Uhr, 7 Tage vorher. Uhrzeit und Tage änderst du in den erweiterten Einstellungen der Behandlung.
+Neue Behandlungen sind für 18:30 Uhr geplant. Deine behalten ihre Uhrzeit.
+Behoben: Einige Spritzen auf Vorrat, genug für Wochen, galten als knapp.
