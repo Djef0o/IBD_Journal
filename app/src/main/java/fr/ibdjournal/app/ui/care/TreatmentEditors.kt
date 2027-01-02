@@ -57,9 +57,9 @@ import fr.ibdjournal.app.R
 import fr.ibdjournal.app.data.model.Checkup
 import fr.ibdjournal.app.data.model.CheckupType
 import fr.ibdjournal.app.data.model.DEFAULT_LOW_STOCK_DOSES
+import fr.ibdjournal.app.data.model.DEFAULT_REFILL_LEAD_DAYS
 import fr.ibdjournal.app.data.model.Medication
 import fr.ibdjournal.app.data.model.ReminderSchedule
-import fr.ibdjournal.app.data.model.REFILL_LEAD_DAYS
 import fr.ibdjournal.app.data.model.RefillBasis
 import fr.ibdjournal.app.data.model.RepeatUnit
 import fr.ibdjournal.app.data.model.StandardMedication
@@ -85,6 +85,8 @@ private const val MAX_REPEAT_EVERY = 99
 private const val MAX_STOCK_DIGITS = 4
 
 private const val MAX_BOX_DIGITS = 3
+
+private val REFILL_LEAD_RANGE = 1..60
 
 /** Doses offered as the start of a box; more than any box of spaced-out doses holds. */
 private const val MAX_BOX_CHOICES = 12
@@ -113,6 +115,7 @@ fun MedicationEditorSheet(
         mutableStateOf(initial?.dosesPerBox?.takeIf { it > 1 }?.toString().orEmpty())
     }
     var newBoxDate by remember { mutableStateOf(initial?.newBoxDate) }
+    var refillLeadDays by remember { mutableStateOf(initial?.refillLeadDays ?: DEFAULT_REFILL_LEAD_DAYS) }
     var stockText by remember { mutableStateOf(initial?.stockDoses?.toString().orEmpty()) }
     var lowStockText by remember {
         mutableStateOf(initial?.lowStockDoses?.takeIf { it != DEFAULT_LOW_STOCK_DOSES }?.toString().orEmpty())
@@ -129,6 +132,7 @@ fun MedicationEditorSheet(
         lowStockDoses = lowStockText.toIntOrNull() ?: DEFAULT_LOW_STOCK_DOSES,
         dosesPerBox = boxText.toIntOrNull()?.coerceAtLeast(1) ?: 1,
         newBoxDate = newBoxDate,
+        refillLeadDays = refillLeadDays,
     )
     // In "end of stock" mode, the alert makes no sense without the date.
     val refillIncomplete = refillAlert && draft.refillBasis == RefillBasis.STOCK_END &&
@@ -188,6 +192,7 @@ fun MedicationEditorSheet(
             onRefillAlert = { refillAlert = it },
             onStockEnd = { stockEndDate = it },
             onNewBox = { newBoxDate = it },
+            onLeadDays = { refillLeadDays = it },
         )
         StockEditor(
             stock = stockText,
@@ -219,6 +224,7 @@ private fun RefillEditor(
     onRefillAlert: (Boolean) -> Unit,
     onStockEnd: (LocalDate) -> Unit,
     onNewBox: (LocalDate) -> Unit,
+    onLeadDays: (Int) -> Unit,
 ) {
     var pickDate by remember { mutableStateOf(false) }
 
@@ -231,19 +237,28 @@ private fun RefillEditor(
         ) {
             Checkbox(checked = medication.refillAlert, onCheckedChange = onRefillAlert)
             Text(
-                text = stringResource(R.string.refill_alert_label, REFILL_LEAD_DAYS),
+                text = stringResource(R.string.refill_alert_label),
                 style = MaterialTheme.typography.bodyLarge,
             )
         }
         if (medication.refillAlert) {
+            val lead = medication.refillLeadDays
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = pluralStringResource(R.plurals.refill_lead, lead, lead),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                CounterRow(value = lead, range = REFILL_LEAD_RANGE, onChange = onLeadDays)
+            }
             when (medication.refillBasis) {
                 RefillBasis.BEFORE_DOSE -> when {
-                    medication.hasCountedStock -> Hint(stringResource(R.string.refill_hint_counted, REFILL_LEAD_DAYS))
+                    medication.hasCountedStock -> Hint(stringResource(R.string.refill_hint_counted))
                     medication.dosesPerBox > 1 && medication.schedule.repeatUnit != RepeatUnit.ONCE -> {
                         NewBoxPicker(medication, onNewBox)
-                        Hint(stringResource(R.string.refill_hint_box, REFILL_LEAD_DAYS))
+                        Hint(stringResource(R.string.refill_hint_box))
                     }
-                    else -> Hint(stringResource(R.string.refill_hint_dose, REFILL_LEAD_DAYS))
+                    else -> Hint(stringResource(R.string.refill_hint_dose))
                 }
                 RefillBasis.STOCK_END -> {
                     FieldRow(
@@ -253,7 +268,7 @@ private fun RefillEditor(
                     ) {
                         TextButton(onClick = { pickDate = true }) { Text(stringResource(R.string.modify)) }
                     }
-                    Hint(stringResource(R.string.refill_hint_stock, REFILL_LEAD_DAYS))
+                    Hint(stringResource(R.string.refill_hint_stock))
                 }
             }
             refillStatus(medication, lastAlert)?.let { Hint(it) }

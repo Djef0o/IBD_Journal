@@ -51,7 +51,6 @@ import fr.ibdjournal.app.data.model.CheckupType
 import fr.ibdjournal.app.data.model.DoseLog
 import fr.ibdjournal.app.data.model.DoseStatus
 import fr.ibdjournal.app.data.model.Medication
-import fr.ibdjournal.app.data.model.REFILL_LEAD_DAYS
 import fr.ibdjournal.app.domain.RangePosition
 import fr.ibdjournal.app.domain.UpcomingCare
 import fr.ibdjournal.app.domain.doseAnswers
@@ -230,7 +229,7 @@ private fun StockGauge(medication: Medication) {
     val empty = medication.stockDoses == 0
     val runsOut = medication.stockOutAt(current)?.date
     val daysLeft = if (empty) 0 else runsOut?.let { current.date.daysUntil(it) }
-    val color = if (daysLeft != null && daysLeft <= REFILL_LEAD_DAYS) colors.error else colors.primary
+    val color = if (daysLeft != null && daysLeft <= medication.refillLeadDays) colors.error else colors.primary
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),

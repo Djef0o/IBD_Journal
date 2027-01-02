@@ -138,6 +138,30 @@ class RefillAlertTest {
     }
 
     @Test
+    fun theUserChoosesHowManyDaysAheadToOrder() {
+        // Boxes started on January 5 and February 2.
+        assertEquals(
+            listOf(at("2026-12-26T08:00"), at("2027-01-23T08:00")),
+            twoPerBox.copy(refillLeadDays = 10).nextAlerts("2026-12-10T10:00", 2),
+        )
+        // Longer than the time between two doses.
+        assertEquals(
+            listOf(at("2026-12-16T08:00"), at("2027-01-13T08:00")),
+            twoPerBox.copy(refillLeadDays = 20).nextAlerts("2026-12-10T10:00", 2),
+        )
+        // Counted stock: one left, for December 22, so January 5 is the first one missing.
+        assertEquals(
+            listOf(at("2027-01-02T08:00")),
+            twoPerBox.copy(refillLeadDays = 3, stockDoses = 1).nextAlerts("2026-12-10T10:00", 1),
+        )
+        // Daily treatment with an entered stock end.
+        val daily = treatment(null).copy(stockEndDate = LocalDate(2026, 12, 1), refillLeadDays = 15)
+        assertEquals(listOf(at("2026-11-16T08:00")), daily.nextAlerts("2026-11-02T10:00", 1))
+        assertEquals(at("2026-11-16T08:00"), daily.refillEvent()!!.start)
+        assertEquals(at("2026-11-28T08:00"), twoPerBox.copy(refillLeadDays = 10).refillEvent()!!.start)
+    }
+
+    @Test
     fun theDefaultLowStockOfSpacedDosesIsNotSevenInjections() {
         val counted = twoPerBox.copy(stockDoses = 4)
         assertFalse(counted.isLowStock)

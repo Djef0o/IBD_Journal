@@ -3,7 +3,6 @@ package fr.ibdjournal.app.domain
 import fr.ibdjournal.app.data.model.Checkup
 import fr.ibdjournal.app.data.model.Exam
 import fr.ibdjournal.app.data.model.Medication
-import fr.ibdjournal.app.data.model.REFILL_LEAD_DAYS
 import fr.ibdjournal.app.data.model.RefillBasis
 import fr.ibdjournal.app.data.model.ReminderSchedule
 import fr.ibdjournal.app.data.model.RepeatUnit
@@ -50,7 +49,7 @@ fun Medication.doseEvent(): CalendarEventSpec? =
     schedule.takeIf { it.enabled }?.event(CalendarEventKind.DOSE, id)
 
 /**
- * "Order" event: series shifted [REFILL_LEAD_DAYS] days before the first dose of each box, or a
+ * "Order" event: series shifted [Medication.refillLeadDays] days before the first dose of each box, or a
  * one-off event before the stock runs out. With a counted stock, at [countedAlertAt] (see [refillAlertAt]).
  */
 fun Medication.refillEvent(countedAlertAt: LocalDateTime? = null): CalendarEventSpec? {
@@ -61,8 +60,8 @@ fun Medication.refillEvent(countedAlertAt: LocalDateTime? = null): CalendarEvent
             return schedule.copy(
                 startDate = newBoxDate?.takeIf(schedule::occursOn) ?: schedule.startDate,
                 repeatEvery = schedule.repeatEvery.coerceAtLeast(1) * dosesPerBox.coerceAtLeast(1),
-            ).event(CalendarEventKind.REFILL, id, shiftDays = REFILL_LEAD_DAYS)
-        else -> stockEndDate?.minus(DatePeriod(days = REFILL_LEAD_DAYS))?.atTime(schedule.hour, schedule.minute)
+            ).event(CalendarEventKind.REFILL, id, shiftDays = refillLeadDays)
+        else -> stockEndDate?.minus(DatePeriod(days = refillLeadDays))?.atTime(schedule.hour, schedule.minute)
     } ?: return null
     return CalendarEventSpec(
         kind = CalendarEventKind.REFILL,

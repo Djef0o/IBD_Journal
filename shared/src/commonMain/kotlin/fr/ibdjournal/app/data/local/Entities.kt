@@ -267,9 +267,13 @@ data class MedicationEntity(
     /** Added in version 14: intakes left (null: not counted) and the threshold of the low-stock alert. */
     val stockDoses: Int? = null,
     @ColumnInfo(defaultValue = "7") val lowStockDoses: Int = 7,
-    /** Added in version 16: doses in a box, and the day of a dose that starts one (null: the first dose). */
+    /**
+     * Added in version 16: doses in a box, the day of a dose that starts one (null: the first dose),
+     * and how many days ahead the reorder alert comes.
+     */
     @ColumnInfo(defaultValue = "1") val dosesPerBox: Int = 1,
     val newBoxEpochDay: Long? = null,
+    @ColumnInfo(defaultValue = "7") val refillLeadDays: Int = 7,
 )
 
 @Entity(tableName = "checkups")
@@ -326,6 +330,7 @@ fun MedicationEntity.toMedication() = Medication(
     lowStockDoses = lowStockDoses,
     dosesPerBox = dosesPerBox,
     newBoxDate = newBoxEpochDay?.let { LocalDate.fromEpochDays(it) },
+    refillLeadDays = refillLeadDays,
 )
 
 fun Medication.toMedicationEntity() = MedicationEntity(
@@ -339,6 +344,7 @@ fun Medication.toMedicationEntity() = MedicationEntity(
     lowStockDoses = lowStockDoses,
     dosesPerBox = dosesPerBox,
     newBoxEpochDay = newBoxDate?.toEpochDays(),
+    refillLeadDays = refillLeadDays,
 )
 
 fun CheckupEntity.toCheckup() = Checkup(
