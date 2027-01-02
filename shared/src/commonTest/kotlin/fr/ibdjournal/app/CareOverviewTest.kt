@@ -55,7 +55,7 @@ class CareOverviewTest {
             ),
         )
         assertEquals(
-            listOf("2026-11-20T14:00", "2026-11-21T08:00", "2026-11-25T08:00", "2026-12-04T08:00"),
+            listOf("2026-11-20T14:00", "2026-11-21T08:00", "2026-11-25T08:00", "2026-12-04T10:00"),
             items.map { it.at.toString() },
         )
         assertEquals(listOf("Visit", "Dose", "Test", "Order"), items.map { it::class.simpleName })

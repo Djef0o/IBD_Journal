@@ -49,6 +49,7 @@
     <!-- Schedule -->
     <string name="reminder_enabled">Reminder</string>
     <string name="reminder_enabled_desc">Get a notification at the scheduled time</string>
+    <string name="reminder_enabled_at">Get a notification at %1$s</string>
     <string name="reminder_off">Reminder off</string>
     <string name="repeat_label">Repeat</string>
     <string name="repeat_unit_once">No repeat</string>
@@ -81,13 +82,26 @@
     <string name="checkup_reminder_text">Scheduled for today</string>
 
     <!-- Order reminder -->
-    <string name="refill_alert_label">Remind me %1$d days before to order</string>
-    <string name="refill_hint_dose">The alert comes %1$d days before each dose.</string>
+    <string name="refill_alert_label">Remind me to order</string>
+    <plurals name="refill_lead">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <!-- %1$s: refill_lead -->
+    <string name="refill_hint_dose">The alert comes %1$s before each dose.</string>
+    <string name="refill_hint_box">The alert comes %1$s before the first dose of each box.</string>
+    <string name="refill_hint_counted">The alert comes %1$s before the first dose your stock does not cover.</string>
+    <string name="treatment_advanced">Advanced settings</string>
+    <string name="dose_time">Dose time</string>
+    <string name="refill_lead_label">Days ahead to order</string>
+    <string name="refill_time">Order alert time</string>
+    <string name="box_doses">Doses per box (optional)</string>
+    <string name="box_next">I start a new box on</string>
     <string name="refill_stock_end">Stock runs out on</string>
-    <string name="refill_hint_stock">The alert comes %1$d days before this date. Update it each time you renew your treatment.</string>
+    <string name="refill_hint_stock">The alert comes %1$s before this date. Update it each time you renew your treatment.</string>
     <string name="refill_next">Order: alert %1$s</string>
     <string name="refill_reminder_title">Time to order your treatment</string>
-    <string name="refill_reminder_text_dose">%1$s: next dose %2$s</string>
+    <string name="refill_reminder_text_dose">%1$s: for the dose on %2$s</string>
     <string name="refill_reminder_text_stock">%1$s: stock runs out %2$s</string>
 
     <!-- Medication list -->

@@ -2,6 +2,7 @@
 <resources>
     <string name="stock_field">Intakes in stock (optional)</string>
     <string name="stock_field_hint">Counted down each time you confirm a dose as taken. Change it when you pick up a new box.</string>
+    <string name="stock_add_box">Add a box (+%1$d)</string>
     <string name="stock_low_field">Remind me when this many are left</string>
     <string name="stock_low_hint">Default: 7.</string>
     <string name="stock_channel">Low stock</string>

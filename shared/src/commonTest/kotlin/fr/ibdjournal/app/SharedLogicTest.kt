@@ -87,7 +87,7 @@ class ReminderScheduleTest {
             refillAlert = true,
         )
         assertEquals(RefillBasis.BEFORE_DOSE, injection.refillBasis)
-        assertEquals("2026-11-23T08:00", injection.nextRefillAlert(LocalDateTime.parse("2026-11-15T10:00")).toString())
+        assertEquals("2026-11-23T10:00", injection.nextRefillAlert(LocalDateTime.parse("2026-11-15T10:00")).toString())
     }
 
     @Test
@@ -99,24 +99,24 @@ class ReminderScheduleTest {
             stockEndDate = LocalDate.parse("2026-12-01"),
         )
         assertEquals(RefillBasis.STOCK_END, daily.refillBasis)
-        assertEquals("2026-11-24T08:00", daily.nextRefillAlert(LocalDateTime.parse("2026-11-15T10:00")).toString())
+        assertEquals("2026-11-24T10:00", daily.nextRefillAlert(LocalDateTime.parse("2026-11-15T10:00")).toString())
         // Alert in the past: nothing more until the end date is renewed.
-        assertNull(daily.nextRefillAlert(LocalDateTime.parse("2026-11-24T08:00")))
+        assertNull(daily.nextRefillAlert(LocalDateTime.parse("2026-11-24T10:00")))
     }
 
     @Test
     fun countedStockAlertsOnceBeforeTheStockRunsOut() {
         // Daily, 20 intakes left on Nov 15 after the dose: the first one missing is on Dec 6, the
-        // alert 7 days before, at the dose hour.
+        // alert 7 days before, at 10:00.
         val daily = Medication(
             name = "Mesalazine",
             schedule = schedule("2026-11-01", 1, RepeatUnit.DAY),
             refillAlert = true,
             stockDoses = 20,
         )
-        assertEquals("2026-11-29T08:00", daily.nextRefillAlert(LocalDateTime.parse("2026-11-15T10:00")).toString())
+        assertEquals("2026-11-29T10:00", daily.nextRefillAlert(LocalDateTime.parse("2026-11-15T10:00")).toString())
         // On the alert date, once the dose is taken: 6 left, the alert is past.
-        assertNull(daily.copy(stockDoses = 6).nextRefillAlert(LocalDateTime.parse("2026-11-29T08:05")))
+        assertNull(daily.copy(stockDoses = 6).nextRefillAlert(LocalDateTime.parse("2026-11-29T10:05")))
     }
 
     @Test
@@ -129,7 +129,7 @@ class ReminderScheduleTest {
             refillAlert = true,
             stockDoses = 4,
         )
-        assertEquals("2027-01-04T08:00", injection.nextRefillAlert(LocalDateTime.parse("2026-11-15T10:00")).toString())
+        assertEquals("2027-01-04T10:00", injection.nextRefillAlert(LocalDateTime.parse("2026-11-15T10:00")).toString())
     }
 
     @Test
@@ -146,7 +146,7 @@ class ReminderScheduleTest {
         assertEquals("dose:4", CalendarEventSpec.keyOf(dose.kind, dose.itemId))
         assertEquals("2026-11-02T08:00", dose.start.toString())
         // Refill series: same rhythm, 7 days before each dose.
-        assertEquals("2026-10-26T08:00", refill.start.toString())
+        assertEquals("2026-10-26T10:00", refill.start.toString())
         assertEquals(RepeatUnit.WEEK, refill.repeatUnit)
         assertEquals(2, refill.repeatEvery)
 
@@ -158,7 +158,7 @@ class ReminderScheduleTest {
             stockEndDate = LocalDate.parse("2026-12-01"),
         )
         assertNull(daily.doseEvent())
-        assertEquals("2026-11-24T08:00", daily.refillEvent()!!.start.toString())
+        assertEquals("2026-11-24T10:00", daily.refillEvent()!!.start.toString())
         assertEquals(RepeatUnit.ONCE, daily.refillEvent()!!.repeatUnit)
     }
 }

@@ -29,14 +29,24 @@ fun Medication.refillAlertGiven(last: RefillAlert?, now: LocalDateTime): Boolean
 
 /**
  * Reorder alert to set at [now], or null. With a counted stock, one per box: the planned alert, or
- * the next dose hour when that moment is already past (stock entered late, dose taken early).
+ * the next time of day for alerts when that moment is already past (stock entered late, dose taken early).
  */
 fun Medication.refillAlertAt(last: RefillAlert?, now: LocalDateTime): LocalDateTime? {
     if (!refillAlert || refillAlertGiven(last, now)) return null
     nextRefillAlert(now)?.let { return it }
     if (!hasCountedStock) return null
-    val today = now.date.atTime(schedule.hour, schedule.minute)
+    val today = now.date.atTime(refillHour, refillMinute)
     return if (today > now) today else now.date.plus(1, DateTimeUnit.DAY).atTime(today.time)
+}
+
+/**
+ * First intake the counted stock does not cover, for the text of the reorder alert given at [at]; null
+ * when not counted. The dose of that day may be taken or not, and only the lead time tells which.
+ */
+fun Medication.stockOutAtAlert(at: LocalDateTime): LocalDateTime? {
+    val ends = listOfNotNull(stockOutAt(at.date.atTime(0, 0)), stockOutAt(at))
+    val planned = at.date.plus(refillLeadDays, DateTimeUnit.DAY)
+    return ends.firstOrNull { it.date == planned } ?: ends.lastOrNull()
 }
 
 /** True when [after] has just fallen to its low-stock threshold or below, from above it. */

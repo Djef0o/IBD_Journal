@@ -14,19 +14,23 @@ import kotlinx.datetime.monthsUntil
 import kotlinx.datetime.plus
 
 /** True if the schedule has a dose on that day (months counted from the start, like reminders). */
-fun ReminderSchedule.occursOn(date: LocalDate): Boolean {
-    if (date < startDate) return false
+fun ReminderSchedule.occursOn(date: LocalDate): Boolean = occurrenceIndex(date) != null
+
+/** Rank of the dose of that day, 0 on the start date; null without a dose that day. */
+fun ReminderSchedule.occurrenceIndex(date: LocalDate): Int? {
+    if (date < startDate) return null
     val every = repeatEvery.coerceAtLeast(1)
+    fun rank(elapsed: Int, step: Int) = if (elapsed % step == 0) elapsed / step else null
     return when (repeatUnit) {
-        RepeatUnit.ONCE -> date == startDate
-        RepeatUnit.DAY -> startDate.daysUntil(date) % every == 0
-        RepeatUnit.WEEK -> startDate.daysUntil(date) % (7 * every) == 0
+        RepeatUnit.ONCE -> if (date == startDate) 0 else null
+        RepeatUnit.DAY -> rank(startDate.daysUntil(date), every)
+        RepeatUnit.WEEK -> rank(startDate.daysUntil(date), 7 * every)
         RepeatUnit.MONTH -> {
             // February 28 is only "0 months" after January 31: also test the following month.
             val months = startDate.monthsUntil(date)
-            listOf(months, months + 1).any { m ->
-                m % every == 0 && startDate.plus(m, DateTimeUnit.MONTH) == date
-            }
+            listOf(months, months + 1)
+                .firstOrNull { startDate.plus(it, DateTimeUnit.MONTH) == date }
+                ?.let { rank(it, every) }
         }
     }
 }

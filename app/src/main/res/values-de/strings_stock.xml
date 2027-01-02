@@ -2,6 +2,7 @@
 <resources>
     <string name="stock_field">Einnahmen auf Vorrat (optional)</string>
     <string name="stock_field_hint">Wird bei jeder bestätigten Einnahme abgezogen. Ändere den Wert, wenn du eine neue Packung holst.</string>
+    <string name="stock_add_box">Packung hinzufügen (+%1$d)</string>
     <string name="stock_low_field">Erinnere mich, wenn nur noch so viele übrig sind</string>
     <string name="stock_low_hint">Standard: 7.</string>
     <string name="stock_channel">Niedriger Vorrat</string>

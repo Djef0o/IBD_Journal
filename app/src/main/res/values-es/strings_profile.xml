@@ -50,6 +50,7 @@
     <!-- Planificación -->
     <string name="reminder_enabled">Recordatorio</string>
     <string name="reminder_enabled_desc">Recibir una notificación a la hora prevista</string>
+    <string name="reminder_enabled_at">Recibir una notificación a las %1$s</string>
     <string name="reminder_off">Recordatorio desactivado</string>
     <string name="repeat_label">Periodicidad</string>
     <string name="repeat_unit_once">Sin repetición</string>
@@ -85,13 +86,26 @@
     <string name="checkup_reminder_text">Previsto para hoy</string>
 
     <!-- Aviso de pedido -->
-    <string name="refill_alert_label">Avisarme %1$d días antes para pedirlo</string>
-    <string name="refill_hint_dose">El aviso llega %1$d días antes de cada toma.</string>
+    <string name="refill_alert_label">Recordarme que lo pida</string>
+    <plurals name="refill_lead">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <string name="refill_hint_dose">El aviso llega %1$s antes de cada toma.</string>
+    <string name="refill_hint_box">El aviso llega %1$s antes de la primera dosis de cada caja.</string>
+    <string name="refill_hint_counted">El aviso llega %1$s antes de la primera toma que tus existencias no cubren.</string>
+    <string name="treatment_advanced">Ajustes avanzados</string>
+    <string name="dose_time">Hora de la toma</string>
+    <string name="refill_lead_label">Días de antelación para pedir</string>
+    <string name="refill_time">Hora del aviso de pedido</string>
+    <string name="box_doses">Dosis por caja (opcional)</string>
+    <string name="box_next">Empiezo una caja nueva el</string>
     <string name="refill_stock_end">Fin de las existencias</string>
-    <string name="refill_hint_stock">El aviso llega %1$d días antes de esta fecha. Actualízala cada vez que renueves el tratamiento.</string>
+    <string name="refill_hint_stock">El aviso llega %1$s antes de esta fecha. Actualízala cada vez que renueves el tratamiento.</string>
     <string name="refill_next">Pedido: aviso %1$s</string>
     <string name="refill_reminder_title">Es hora de pedir tu tratamiento</string>
-    <string name="refill_reminder_text_dose">%1$s: próxima toma %2$s</string>
+    <string name="refill_reminder_text_dose">%1$s: para la toma del %2$s</string>
     <string name="refill_reminder_text_stock">%1$s: se acaba %2$s</string>
 
     <!-- Lista de medicamentos -->
