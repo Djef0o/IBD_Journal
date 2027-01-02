@@ -50,6 +50,7 @@
     <!-- Agendamento -->
     <string name="reminder_enabled">Lembrete</string>
     <string name="reminder_enabled_desc">Receber uma notificação no horário previsto</string>
+    <string name="reminder_enabled_at">Receber uma notificação às %1$s</string>
     <string name="reminder_off">Lembrete desativado</string>
     <string name="repeat_label">Periodicidade</string>
     <string name="repeat_unit_once">Sem repetição</string>
@@ -94,9 +95,10 @@
     <string name="refill_hint_dose">O aviso chega %1$s antes de cada dose.</string>
     <string name="refill_hint_box">O aviso chega %1$s antes da primeira dose de cada caixa.</string>
     <string name="refill_hint_counted">O aviso chega %1$s antes da primeira dose que seu estoque não cobre.</string>
-    <string name="refill_advanced">Configurações avançadas</string>
-    <string name="refill_lead_label">Dias de antecedência</string>
-    <string name="refill_time">Hora do aviso</string>
+    <string name="treatment_advanced">Configurações avançadas</string>
+    <string name="dose_time">Hora da dose</string>
+    <string name="refill_lead_label">Dias de antecedência para pedir</string>
+    <string name="refill_time">Hora do aviso de pedido</string>
     <string name="box_doses">Doses por caixa (opcional)</string>
     <string name="box_next">Começo uma caixa nova em</string>
     <string name="refill_stock_end">Fim do estoque</string>

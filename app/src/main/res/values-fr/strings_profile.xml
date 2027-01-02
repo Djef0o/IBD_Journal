@@ -49,6 +49,7 @@
     <!-- Planification -->
     <string name="reminder_enabled">Rappel</string>
     <string name="reminder_enabled_desc">Recevoir une notification à l\'heure prévue</string>
+    <string name="reminder_enabled_at">Recevoir une notification à %1$s</string>
     <string name="reminder_off">Rappel désactivé</string>
     <string name="repeat_label">Périodicité</string>
     <string name="repeat_unit_once">Une seule fois</string>
@@ -90,9 +91,10 @@
     <string name="refill_hint_dose">L\'alerte arrive %1$s avant chaque prise.</string>
     <string name="refill_hint_box">L\'alerte arrive %1$s avant la première dose de chaque boîte.</string>
     <string name="refill_hint_counted">L\'alerte arrive %1$s avant la première prise que votre stock ne couvre pas.</string>
-    <string name="refill_advanced">Paramètres avancés</string>
-    <string name="refill_lead_label">Jours d\'avance</string>
-    <string name="refill_time">Heure de l\'alerte</string>
+    <string name="treatment_advanced">Paramètres avancés</string>
+    <string name="dose_time">Heure de la prise</string>
+    <string name="refill_lead_label">Jours d\'avance pour commander</string>
+    <string name="refill_time">Heure de l\'alerte de commande</string>
     <string name="box_doses">Doses par boîte (facultatif)</string>
     <string name="box_next">J\'entame une nouvelle boîte le</string>
     <string name="refill_stock_end">Fin du stock le</string>

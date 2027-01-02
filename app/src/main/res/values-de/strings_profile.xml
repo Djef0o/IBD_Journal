@@ -49,6 +49,7 @@
     <!-- Planung -->
     <string name="reminder_enabled">Erinnerung</string>
     <string name="reminder_enabled_desc">Zur geplanten Zeit eine Benachrichtigung erhalten</string>
+    <string name="reminder_enabled_at">Um %1$s eine Benachrichtigung erhalten</string>
     <string name="reminder_off">Erinnerung aus</string>
     <string name="repeat_label">Wiederholung</string>
     <string name="repeat_unit_once">Keine Wiederholung</string>
@@ -89,9 +90,10 @@
     <string name="refill_hint_dose">Die Erinnerung kommt %1$s vor jeder Einnahme.</string>
     <string name="refill_hint_box">Die Erinnerung kommt %1$s vor der ersten Dosis jeder Packung.</string>
     <string name="refill_hint_counted">Die Erinnerung kommt %1$s vor der ersten Einnahme, für die dein Vorrat nicht mehr reicht.</string>
-    <string name="refill_advanced">Erweiterte Einstellungen</string>
-    <string name="refill_lead_label">Tage im Voraus</string>
-    <string name="refill_time">Uhrzeit der Erinnerung</string>
+    <string name="treatment_advanced">Erweiterte Einstellungen</string>
+    <string name="dose_time">Uhrzeit der Einnahme</string>
+    <string name="refill_lead_label">Tage im Voraus bestellen</string>
+    <string name="refill_time">Uhrzeit der Bestellerinnerung</string>
     <string name="box_doses">Dosen pro Packung (optional)</string>
     <string name="box_next">Ich beginne eine neue Packung am</string>
     <string name="refill_stock_end">Vorrat reicht bis</string>

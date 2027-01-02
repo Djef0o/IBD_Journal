@@ -50,6 +50,7 @@
     <!-- Pianificazione -->
     <string name="reminder_enabled">Promemoria</string>
     <string name="reminder_enabled_desc">Ricevi una notifica all\'ora prevista</string>
+    <string name="reminder_enabled_at">Ricevi una notifica alle %1$s</string>
     <string name="reminder_off">Promemoria disattivato</string>
     <string name="repeat_label">Frequenza</string>
     <string name="repeat_unit_once">Nessuna ripetizione</string>
@@ -94,9 +95,10 @@
     <string name="refill_hint_dose">L\'avviso arriva %1$s prima di ogni assunzione.</string>
     <string name="refill_hint_box">L\'avviso arriva %1$s prima della prima dose di ogni confezione.</string>
     <string name="refill_hint_counted">L\'avviso arriva %1$s prima della prima assunzione che la tua scorta non copre.</string>
-    <string name="refill_advanced">Impostazioni avanzate</string>
-    <string name="refill_lead_label">Giorni di anticipo</string>
-    <string name="refill_time">Ora dell\'avviso</string>
+    <string name="treatment_advanced">Impostazioni avanzate</string>
+    <string name="dose_time">Ora dell\'assunzione</string>
+    <string name="refill_lead_label">Giorni di anticipo per ordinare</string>
+    <string name="refill_time">Ora dell\'avviso di ordine</string>
     <string name="box_doses">Dosi per confezione (facoltativo)</string>
     <string name="box_next">Inizio una nuova confezione il</string>
     <string name="refill_stock_end">Fine della scorta</string>

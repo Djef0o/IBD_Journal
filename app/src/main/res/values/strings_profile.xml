@@ -49,6 +49,7 @@
     <!-- Schedule -->
     <string name="reminder_enabled">Reminder</string>
     <string name="reminder_enabled_desc">Get a notification at the scheduled time</string>
+    <string name="reminder_enabled_at">Get a notification at %1$s</string>
     <string name="reminder_off">Reminder off</string>
     <string name="repeat_label">Repeat</string>
     <string name="repeat_unit_once">No repeat</string>
@@ -90,9 +91,10 @@
     <string name="refill_hint_dose">The alert comes %1$s before each dose.</string>
     <string name="refill_hint_box">The alert comes %1$s before the first dose of each box.</string>
     <string name="refill_hint_counted">The alert comes %1$s before the first dose your stock does not cover.</string>
-    <string name="refill_advanced">Advanced settings</string>
-    <string name="refill_lead_label">Days ahead</string>
-    <string name="refill_time">Alert time</string>
+    <string name="treatment_advanced">Advanced settings</string>
+    <string name="dose_time">Dose time</string>
+    <string name="refill_lead_label">Days ahead to order</string>
+    <string name="refill_time">Order alert time</string>
     <string name="box_doses">Doses per box (optional)</string>
     <string name="box_next">I start a new box on</string>
     <string name="refill_stock_end">Stock runs out on</string>
